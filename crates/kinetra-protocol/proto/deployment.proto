@@ -1,0 +1,68 @@
+syntax = "proto3";
+package kinetra.deployment.v1;
+import "kinetra/control/v1/control.proto";
+
+// Bounded, sealed deployment-log artifact. The checksum detects corruption,
+// not malicious replacement. No control-worker message kind is assigned.
+message SealedJournal { bytes body = 1; bytes sha256 = 2; }
+message Journal {
+  uint32 version = 1;
+  bytes episode_id = 2;
+  bytes runtime_generation = 3;
+  bytes model_id = 4;
+  ResourceRequirement coordinator = 5;
+  repeated Receipt receipts = 6;
+  uint64 receipt_count = 7;
+}
+message ResourceRequirement { bytes resource_id = 1; uint64 generation = 2; uint64 units = 3; }
+message Snapshot { optional uint64 active = 1; optional uint64 rollback = 2; }
+enum Action {
+  ACTION_UNSPECIFIED = 0;
+  ACTION_INITIAL_LOAD = 1;
+  ACTION_UPGRADE = 2;
+  ACTION_ROLLBACK = 3;
+  ACTION_UNLOAD_ACTIVE = 4;
+  ACTION_UNLOAD_ROLLBACK = 5;
+  ACTION_CLEANUP_CANDIDATE = 6;
+}
+enum Failure {
+  FAILURE_UNSPECIFIED = 0;
+  FAILURE_RESOURCE_UNAVAILABLE = 1;
+  FAILURE_CANDIDATE_BACKEND = 2;
+  FAILURE_VALIDATION_MISMATCH = 3;
+  FAILURE_UNHEALTHY = 4;
+  FAILURE_LIFECYCLE = 5;
+  FAILURE_TIME = 6;
+  FAILURE_CLEANUP = 7;
+  FAILURE_ACTIVE_PRESENT = 8;
+  FAILURE_MODEL_MISMATCH = 9;
+  FAILURE_REVISION_NOT_NEWER = 10;
+  FAILURE_ROLLBACK_OCCUPIED = 11;
+  FAILURE_ROLLBACK_UNAVAILABLE = 12;
+  FAILURE_UNLOAD_BACKEND = 13;
+  FAILURE_RESOURCE_RELEASE = 14;
+  FAILURE_OPERATION_DEADLINE_EXCEEDED = 15;
+  FAILURE_CANDIDATE_CLEANUP_INCOMPLETE = 16;
+}
+message Rejection { Failure reason = 1; optional kinetra.control.v1.ModelBackendFailureCode backend_code = 2; }
+message LeaseEvidence {
+  ResourceRequirement requirement = 1;
+  kinetra.control.v1.ResourceLease lease = 2;
+}
+message Receipt {
+  bytes correlation_id = 1;
+  bytes execution_id = 2;
+  bytes model_id = 3;
+  Action action = 4;
+  uint64 target_revision = 5;
+  optional uint64 from_revision = 6;
+  Snapshot before = 7;
+  Snapshot after = 8;
+  kinetra.control.v1.Timestamp started_at = 9;
+  kinetra.control.v1.Timestamp completed_at = 10;
+  LeaseEvidence evidence = 11;
+  oneof outcome {
+    kinetra.control.v1.Empty committed = 12;
+    Rejection rejected = 13;
+  }
+}

@@ -1,0 +1,46 @@
+[package]
+name = "kinetra-mujoco-worker"
+description = "Process-isolated fixed-model MuJoCo execution worker for Kinetra"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+version = "0.4.2"
+publish = false
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = [
+    "kinetra-core",
+    "kinetra-platform",
+    "kinetra-protocol",
+    "kinetra-runtime",
+]
+layer = "native-entrypoint"
+
+[workspace]
+resolver = "3"
+
+[[bin]]
+name = "kinetra-mujoco-worker"
+path = "src/main.rs"
+
+[features]
+default = ["mujoco-worker-shared"]
+mujoco-worker-shared = []
+qualification-fault-injection = []
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+kinetra-platform = { version = "0.4.2", path = "../kinetra-platform" }
+kinetra-protocol = { version = "0.4.2", path = "../kinetra-protocol" }
+kinetra-runtime = { version = "0.4.2", path = "../kinetra-runtime" }
+mujoco-rs = { version = "=6.0.0", default-features = false }
+sha2 = { version = "=0.11.0", default-features = false }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"

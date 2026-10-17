@@ -1,0 +1,18 @@
+[package]
+name = "kinetra-runtime"
+description = "Trusted execution orchestration for Kinetra"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = ["kinetra-core"]
+layer = "runtime"
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+sha2 = "0.11.0"
+
+[lints]
+workspace = true

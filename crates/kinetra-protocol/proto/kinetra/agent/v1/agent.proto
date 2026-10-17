@@ -1,0 +1,463 @@
+syntax = "proto3";
+
+package kinetra.agent.v1;
+
+// The Agent edge schema is intentionally separate from the private worker
+// control schema. Authentication and transport encryption are supplied by the
+// adapter; these messages carry bounded semantic/session metadata and
+// explicitly typed state projections.
+message OpenSession {
+  bytes principal_id = 1;
+  bytes client_nonce = 2;
+  Timestamp requested_at = 3;
+  Timestamp valid_until = 4;
+}
+
+message SessionAccepted {
+  bytes session_id = 1;
+  Timestamp accepted_at = 2;
+  Timestamp valid_until = 3;
+  bytes capability_digest = 4;
+}
+
+message SessionRejected { RejectionCode code = 1; }
+
+message CapabilityRequest { bytes session_id = 1; }
+
+message CapabilitySnapshot {
+  bytes session_id = 1;
+  bytes capability_digest = 2;
+  repeated CapabilityDescriptor capabilities = 3;
+  repeated SkillDescriptor skills = 4;
+}
+
+message SessionHeartbeat {
+  bytes session_id = 1;
+  Timestamp received_at = 2;
+  Timestamp valid_until = 3;
+}
+
+// Invocation arguments are typed at the schema boundary. The runtime still
+// derives authority, resource leases, intents, and device scope internally.
+message InvokeSkill {
+  bytes session_id = 1;
+  bytes invocation_id = 2;
+  bytes correlation_id = 3;
+  bytes skill_id = 4;
+  uint64 revision = 5;
+  Timestamp requested_at = 6;
+  Timestamp deadline = 7;
+  oneof arguments {
+    MotionMoveTo motion_move_to = 8;
+    GripperCommand gripper = 9;
+    WorldMoveTo world_move_to = 10;
+  }
+}
+
+// Complete read selection; no caller-supplied replacement target, profile,
+// device scope or execution authority. Runtime independently rechecks its catalog.
+message WorldMoveTo {
+  uint64 scene_revision = 1;
+  WorldEntity entity = 2;
+}
+
+message MotionMoveTo {
+  bytes frame_id = 1;
+  double x_meters = 2;
+  double y_meters = 3;
+  double heading_radians = 4;
+}
+
+message GripperCommand {
+  GripperOperation operation = 1;
+  double value = 2;
+}
+
+message InvocationAccepted {
+  bytes session_id = 1;
+  bytes invocation_id = 2;
+  bytes execution_id = 3;
+  Timestamp accepted_at = 4;
+}
+
+// Admission rejection is terminal for the request and never represents a
+// physical execution result. It carries the original invocation identity so a
+// transport adapter can correlate a fail-closed response without exposing an
+// internal execution handle.
+message InvocationRejected {
+  bytes session_id = 1;
+  bytes invocation_id = 2;
+  RejectionCode code = 3;
+  Timestamp rejected_at = 4;
+}
+
+message InvocationProgress {
+  bytes session_id = 1;
+  bytes invocation_id = 2;
+  bytes execution_id = 3;
+  uint64 version = 4;
+  Timestamp observed_at = 5;
+  InvocationPhase phase = 6;
+}
+
+message InvocationReceipt {
+  bytes session_id = 1;
+  bytes invocation_id = 2;
+  bytes execution_id = 3;
+  InvocationOutcome outcome = 4;
+  Timestamp terminal_at = 5;
+  uint64 completed_primary_steps = 6;
+}
+
+// State reads are explicit, bounded projections. They carry provenance and
+// freshness metadata so an Agent can never mistake an unqualified value for a
+// decision-ready snapshot. Bulk sensor payloads remain outside this schema.
+message StateRequest {
+  bytes session_id = 1;
+  StateQuery query = 2;
+  Timestamp at = 3;
+}
+
+message StateResponse {
+  bytes session_id = 1;
+  Timestamp at = 2;
+  oneof state {
+    RobotKinematics robot_kinematics = 3;
+    WorldScene world_scene = 4;
+    GripperState gripper_state = 5;
+  }
+}
+
+// A deterministic state-read rejection is semantic admission evidence, not a
+// physical execution outcome. Internal source failures remain local errors.
+message StateRejected {
+  bytes session_id = 1;
+  RejectionCode code = 2;
+  Timestamp rejected_at = 3;
+}
+
+message RobotKinematics {
+  PlanarPoseSnapshot pose = 1;
+  PlanarVelocitySnapshot velocity = 2;
+}
+
+message PlanarPoseSnapshot {
+  bytes field_id = 1;
+  bytes source_id = 2;
+  uint64 version = 3;
+  Timestamp observed_at = 4;
+  Timestamp valid_until = 5;
+  PlanarPose value = 6;
+}
+
+message PlanarVelocitySnapshot {
+  bytes field_id = 1;
+  bytes source_id = 2;
+  uint64 version = 3;
+  Timestamp observed_at = 4;
+  Timestamp valid_until = 5;
+  PlanarVelocity value = 6;
+}
+
+message PlanarPose {
+  bytes frame_id = 1;
+  double x_meters = 2;
+  double y_meters = 3;
+  double heading_radians = 4;
+}
+
+message PlanarVelocity {
+  bytes frame_id = 1;
+  double x_meters_per_second = 2;
+  double y_meters_per_second = 3;
+  double yaw_radians_per_second = 4;
+}
+
+message WorldScene {
+  uint64 scene_revision = 1;
+  repeated WorldEntity entities = 2;
+}
+
+// One bounded gripper observation with the same provenance contract as robot
+// state. The value is semantic telemetry; it is not an actuator handle.
+message GripperState {
+  bytes field_id = 1;
+  bytes source_id = 2;
+  uint64 version = 3;
+  Timestamp observed_at = 4;
+  Timestamp valid_until = 5;
+  GripperObservation value = 6;
+}
+
+message GripperObservation {
+  bytes device_id = 1;
+  double width_millimetres = 2;
+  double force_newtons = 3;
+  double velocity_millimetres_per_second = 4;
+  bool contact = 5;
+}
+
+message WorldEntity {
+  bytes entity_id = 1;
+  WorldEntityClass class = 2;
+  double confidence = 3;
+  uint64 version = 4;
+  bytes source_id = 5;
+  Timestamp observed_at = 6;
+  Timestamp valid_until = 7;
+  oneof geometry {
+    PlanarPose point = 8;
+    PlanarBox box = 9;
+  }
+}
+
+message PlanarBox {
+  PlanarPose center = 1;
+  double half_extent_x_meters = 2;
+  double half_extent_y_meters = 3;
+}
+
+message CapabilityDescriptor {
+  bytes capability_id = 1;
+  LifecycleState required_lifecycle = 2;
+  OperatingMode required_mode = 3;
+  bool requires_configuration = 4;
+}
+
+message SkillDescriptor {
+  bytes skill_id = 1;
+  uint64 revision = 2;
+  repeated bytes required_capability_ids = 3;
+  bool cancellation_supported = 4;
+  // Trusted local route metadata. Absence means no invocable route is advertised.
+  // This profile describes acceptance limits; it grants no execution authority.
+  oneof argument_profile {
+    MotionMoveToProfile motion_move_to = 5;
+    GripperCommandProfile gripper = 6;
+    WorldMotionProfile world_move_to = 7;
+  }
+}
+
+message MotionMoveToProfile {}
+message GripperCommandProfile {}
+// Only point landmarks in this control frame are supported. No frame conversion.
+message WorldMotionProfile {
+  bytes control_frame_id = 1;
+  double minimum_confidence = 2;
+}
+
+message Timestamp { ClockKind kind = 1; bytes clock_id = 2; uint64 nanos = 3; }
+
+enum ClockKind {
+  CLOCK_KIND_UNSPECIFIED = 0;
+  CLOCK_KIND_MONOTONIC = 1;
+  CLOCK_KIND_REALTIME = 2;
+  CLOCK_KIND_SIMULATION = 3;
+  CLOCK_KIND_EXTERNAL = 4;
+}
+
+enum LifecycleState {
+  LIFECYCLE_STATE_UNSPECIFIED = 0;
+  LIFECYCLE_STATE_CREATED = 1;
+  LIFECYCLE_STATE_STARTING = 2;
+  LIFECYCLE_STATE_RUNNING = 3;
+  LIFECYCLE_STATE_DEGRADED = 4;
+  LIFECYCLE_STATE_FAILED = 5;
+  LIFECYCLE_STATE_STOPPING = 6;
+  LIFECYCLE_STATE_STOPPED = 7;
+}
+
+enum OperatingMode {
+  OPERATING_MODE_UNSPECIFIED = 0;
+  OPERATING_MODE_MANUAL = 1;
+  OPERATING_MODE_ASSISTED = 2;
+  OPERATING_MODE_AUTONOMOUS = 3;
+  OPERATING_MODE_MAINTENANCE = 4;
+  OPERATING_MODE_EMERGENCY_STOPPED = 5;
+}
+
+enum RejectionCode {
+  REJECTION_CODE_UNSPECIFIED = 0;
+  REJECTION_CODE_INVALID = 1;
+  REJECTION_CODE_BUSY = 2;
+  REJECTION_CODE_EXPIRED = 3;
+  REJECTION_CODE_UNAUTHORIZED = 4;
+}
+
+enum GripperOperation {
+  GRIPPER_OPERATION_UNSPECIFIED = 0;
+  GRIPPER_OPERATION_OPEN = 1;
+  GRIPPER_OPERATION_CLOSE_TO_WIDTH = 2;
+  GRIPPER_OPERATION_HOLD = 3;
+}
+
+enum InvocationPhase {
+  INVOCATION_PHASE_UNSPECIFIED = 0;
+  INVOCATION_PHASE_READY = 1;
+  INVOCATION_PHASE_EXECUTING = 2;
+  INVOCATION_PHASE_RECOVERY_PENDING = 3;
+  INVOCATION_PHASE_RECOVERING = 4;
+  INVOCATION_PHASE_CANCELLING = 5;
+  INVOCATION_PHASE_SUCCEEDED = 6;
+  INVOCATION_PHASE_FAILED = 7;
+  INVOCATION_PHASE_FAILED_RECOVERED = 8;
+  INVOCATION_PHASE_RECOVERY_FAILED = 9;
+  INVOCATION_PHASE_CANCELLED = 10;
+  INVOCATION_PHASE_LEASE_EXPIRED = 11;
+  INVOCATION_PHASE_DEADLINE_REACHED = 12;
+  INVOCATION_PHASE_NEEDS_INTERVENTION = 13;
+}
+
+enum InvocationOutcome {
+  INVOCATION_OUTCOME_UNSPECIFIED = 0;
+  INVOCATION_OUTCOME_SUCCEEDED = 1;
+  INVOCATION_OUTCOME_FAILED = 2;
+  INVOCATION_OUTCOME_FAILED_RECOVERED = 3;
+  INVOCATION_OUTCOME_RECOVERY_FAILED = 4;
+  INVOCATION_OUTCOME_CANCELLED = 5;
+  INVOCATION_OUTCOME_LEASE_EXPIRED = 6;
+  INVOCATION_OUTCOME_DEADLINE_REACHED = 7;
+  INVOCATION_OUTCOME_NEEDS_INTERVENTION = 8;
+}
+
+enum StateQuery {
+  STATE_QUERY_UNSPECIFIED = 0;
+  STATE_QUERY_ROBOT_KINEMATICS = 1;
+  STATE_QUERY_WORLD_SCENE = 2;
+  STATE_QUERY_GRIPPER_STATE = 3;
+}
+
+enum WorldEntityClass {
+  WORLD_ENTITY_CLASS_UNSPECIFIED = 0;
+  WORLD_ENTITY_CLASS_HUMAN = 1;
+  WORLD_ENTITY_CLASS_OBJECT = 2;
+  WORLD_ENTITY_CLASS_OBSTACLE = 3;
+  WORLD_ENTITY_CLASS_LANDMARK = 4;
+  WORLD_ENTITY_CLASS_UNKNOWN = 5;
+}
+
+// Explicit task contract version. This is a declaration, not acceptance,
+// execution authority, or a completion receipt. Legacy InvokeSkill is unchanged.
+message TaskDeclaration {
+  uint32 version = 1;
+  bytes task_id = 2;
+  bytes session_id = 3;
+  bytes principal_id = 4;
+  Timestamp declared_at = 5;
+  Timestamp deadline = 6;
+  repeated bytes visit_entity_ids = 7;
+  bytes home_entity_id = 8;
+  TaskLimits limits = 9;
+}
+
+// Cumulative ceilings shared by all revisions. Missing/zero learning ceilings
+// disable learning work; no decoder may infer extra permission from absence.
+message TaskLimits {
+  uint32 motion_attempts = 1;
+  uint32 recoveries = 2;
+  uint32 model_calls = 3;
+  uint32 queries = 4;
+  uint32 searches = 5;
+  uint32 candidates = 6;
+  uint32 trials = 7;
+}
+
+// Independent body version; declaration must equal the authenticated original task.
+// No caller-selected robot, principal scope, file path or body profile.
+message MemoryQueryRequest {
+  uint32 version = 1;
+  bytes query_id = 2;
+  bytes original_task_declaration = 3;
+  Timestamp requested_at = 4;
+  string terms = 5;
+}
+message MemoryQueryResponse {
+  uint32 version = 1;
+  MemoryQueryRequest request = 2;
+  bytes principal_id = 3;
+  bytes robot_id = 4;
+  uint32 ordinal = 5;
+  uint32 query_ordinal = 6;
+  Timestamp completed_at = 7;
+  uint64 wall_elapsed_nanos = 8;
+  optional MemoryQueryConditions conditions = 9;
+  optional Timestamp retention_now = 10;
+  MemoryQueryHealth health = 11;
+  // Exact MemoryArchive v1 hit snapshot, max eight records and zero tombstones.
+  optional bytes historical_hits_archive = 12;
+  uint32 omitted_count = 13;
+  MemoryQueryExclusions exclusions = 14;
+}
+message MemoryQueryConditions { uint64 body_version = 1; uint64 skill_revision = 2; }
+message MemoryQueryExclusions {
+  uint32 task_scope = 1;
+  uint32 conditions = 2;
+  uint32 expired = 3;
+  uint32 clock_uncertain = 4;
+  uint32 source_missing = 5;
+  uint32 source_corrupt = 6;
+  uint32 source_unchecked = 7;
+  uint32 keywords = 8;
+}
+enum MemoryQueryHealth {
+  MEMORY_QUERY_HEALTH_UNSPECIFIED = 0;
+  MEMORY_QUERY_HEALTH_AVAILABLE = 1;
+  MEMORY_QUERY_HEALTH_DEGRADED = 2;
+  MEMORY_QUERY_HEALTH_STORAGE_UNAVAILABLE = 3;
+  MEMORY_QUERY_HEALTH_SOURCE_UNAVAILABLE = 4;
+  MEMORY_QUERY_HEALTH_CAPACITY_UNAVAILABLE = 5;
+}
+message MemoryQueryRejected {
+  uint32 version = 1;
+  MemoryQueryRequest request = 2;
+  Timestamp rejected_at = 3;
+  MemoryQueryRejectionCode code = 4;
+  optional MemoryQueryCharge charge = 5;
+  // Original local wait through rejection; absent if never admitted or unmeasurable.
+  optional uint64 wall_elapsed_nanos = 6;
+}
+message MemoryQueryCharge { uint32 ordinal = 1; uint32 query_ordinal = 2; }
+enum MemoryQueryRejectionCode {
+  MEMORY_QUERY_REJECTION_CODE_UNSPECIFIED = 0;
+  MEMORY_QUERY_REJECTION_CODE_BINDING = 1;
+  MEMORY_QUERY_REJECTION_CODE_EXPIRED = 2;
+  MEMORY_QUERY_REJECTION_CODE_CLOSED = 3;
+  MEMORY_QUERY_REJECTION_CODE_EXHAUSTED = 4;
+  MEMORY_QUERY_REJECTION_CODE_CONDITIONS_CHANGED = 5;
+  MEMORY_QUERY_REJECTION_CODE_CAPACITY = 6;
+  MEMORY_QUERY_REJECTION_CODE_INVALID = 7;
+}
+
+// Independent Context read version. Caller cannot choose scope/profile or sources.
+message ContextQueryRequest {
+  uint32 version = 1;
+  bytes context_id = 2;
+  bytes original_task_declaration = 3;
+  Timestamp requested_at = 4;
+}
+message ContextQueryResponse {
+  uint32 version = 1;
+  ContextQueryRequest request = 2;
+  uint32 query_ordinal = 3;
+  uint64 wall_elapsed_nanos = 4;
+  // Complete unchanged ContextArchive v1; historical assertions, never restored authority.
+  bytes context_archive = 5;
+}
+message ContextQueryRejected {
+  uint32 version = 1;
+  ContextQueryRequest request = 2;
+  Timestamp rejected_at = 3;
+  ContextQueryRejectionCode code = 4;
+  optional uint32 query_ordinal = 5;
+  optional uint64 wall_elapsed_nanos = 6;
+}
+enum ContextQueryRejectionCode {
+  CONTEXT_QUERY_REJECTION_CODE_UNSPECIFIED = 0;
+  CONTEXT_QUERY_REJECTION_CODE_BINDING = 1;
+  CONTEXT_QUERY_REJECTION_CODE_EXPIRED = 2;
+  CONTEXT_QUERY_REJECTION_CODE_CLOSED = 3;
+  CONTEXT_QUERY_REJECTION_CODE_EXHAUSTED = 4;
+  CONTEXT_QUERY_REJECTION_CODE_PROFILE_CHANGED = 5;
+  CONTEXT_QUERY_REJECTION_CODE_CAPACITY = 6;
+  CONTEXT_QUERY_REJECTION_CODE_INVALID = 7;
+}

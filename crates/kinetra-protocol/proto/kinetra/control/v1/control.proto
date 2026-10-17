@@ -1,0 +1,749 @@
+syntax = "proto3";
+
+package kinetra.control.v1;
+
+message Hello { bytes challenge = 1; string role = 2; bytes configuration_digest = 3; }
+message HelloAccepted {
+  bytes challenge = 1; string build = 2; string role = 3; bytes session_id = 4;
+  bytes capability_digest = 5; uint32 invocation_budget = 6;
+  uint32 event_capacity = 7; repeated bytes clock_ids = 8;
+}
+message HelloRejected { RejectionCode code = 1; }
+message DiscoveryRequest {}
+message DiscoverySnapshot {
+  bytes capability_digest = 1;
+  repeated CapabilityDescriptor capabilities = 2;
+  repeated SkillDescriptor skills = 3;
+}
+message CapabilityDescriptor {
+  bytes capability_id = 1;
+  bytes device_id = 2;
+  LifecycleState required_lifecycle = 3;
+  OperatingMode required_mode = 4;
+  bool requires_configuration = 5;
+}
+message SkillDescriptor {
+  bytes skill_id = 1;
+  uint64 revision = 2;
+  repeated bytes required_capability_ids = 3;
+  bool cancellation_supported = 4;
+}
+message MoveToSkillInvocation {
+  double x_meters = 1; double y_meters = 2; double yaw_radians = 3;
+  uint64 max_duration_nanos = 4; bytes frame_id = 5;
+}
+// Selects an owner-local trusted entity. No coordinates, calibration or actuator
+// command may be supplied here; selection and authority remain owner decisions.
+message WorldMoveToSkillInvocation {
+  bytes entity_id = 1;
+  uint64 max_duration_nanos = 2;
+}
+message GripperSkillInvocation {
+  oneof intent {
+    Empty open = 1;
+    GripperCloseToWidth close_to_width = 2;
+    GripperHold hold = 3;
+  }
+  uint64 max_duration_nanos = 4;
+}
+message GripperCloseToWidth { double width_millimetres = 1; }
+message GripperHold { double force_newtons = 1; }
+message InvocationAccepted { bytes invocation_id = 1; bytes execution_id = 2; }
+message InvocationRejected { RejectionCode code = 1; }
+message SessionHeartbeat { bytes session_id = 1; }
+message CancellationRequest { bytes invocation_id = 1; }
+message ExecutionEventBatch {
+  uint64 first_sequence = 1; repeated ExecutionEvent events = 2;
+  VerifiedMotionReceipt terminal_receipt = 3;
+  ExecutionTerminalReceipt non_success_receipt = 4;
+  VerifiedGripperReceipt gripper_receipt = 5;
+}
+message ExecutionEvent {
+  uint64 sequence = 1; bytes event_id = 2; bytes episode_id = 3;
+  bytes execution_id = 4; Timestamp recorded_at = 5;
+  oneof payload {
+    SkillInvoked skill_invoked = 10;
+    CapabilityEvaluated capability_evaluated = 11;
+    IntentProposed intent_proposed = 12;
+    Requested requested = 13;
+    AuthorityAllowed authority_allowed = 14;
+    IntentAllowed intent_allowed = 15;
+    PermitIssued permit_issued = 16;
+    WatchdogArmed watchdog_armed = 17;
+    PolicyProduced policy_produced = 18;
+    CommandAllowed command_allowed = 19;
+    PermitUsed permit_used = 20;
+    Dispatched dispatched = 21;
+    Acknowledged acknowledged = 22;
+    Observed observed = 23;
+    VerificationCompleted verification_completed = 24;
+    CancellationRequested cancellation_requested = 25;
+    FallbackStarted fallback_started = 26;
+    FallbackVerified fallback_verified = 27;
+    Terminal terminal = 28;
+    RecordingDegraded recording_degraded = 29;
+    WatchdogHeartbeat watchdog_heartbeat = 30;
+    WatchdogExpired watchdog_expired = 31;
+    ModelStateInferenceRequested model_state_inference_requested = 32;
+    ModelStateInferenceCompleted model_state_inference_completed = 33;
+    GripperObserved gripper_observed = 34;
+    DeadlineExceeded deadline_exceeded = 35;
+    IntentIntervention intent_clamped = 36;
+    IntentIntervention intent_rejected = 37;
+    CommandIntervention command_clamped = 38;
+    CommandIntervention command_rejected = 39;
+    CommandInterrupted command_interrupted = 40;
+    ResourceLeaseExpired resource_lease_expired = 41;
+    EmergencyStopLatched emergency_stop_latched = 42;
+    AuthorityRejected authority_rejected = 43;
+    AdmissionLeaseExpired admission_lease_expired = 44;
+    JointObserved joint_observed = 45;
+    JointIntentProposed joint_intent_proposed = 46;
+    JointCommandPrepared joint_command_prepared = 47;
+    JointStopReserved joint_stop_reserved = 48;
+    JointArrivalStopSubmitted joint_arrival_stop_submitted = 49;
+    JointCompletionReceived joint_completion_received = 50;
+    JointHoldingDeadlineReached joint_holding_deadline_reached = 51;
+    JointFaultStopBound joint_fault_stop_bound = 52;
+    JointOwnerFailureDetected joint_owner_failure_detected = 53;
+    JointObservationChecked joint_observation_checked = 54;
+    JointCompletionDeadlineReached joint_completion_deadline_reached = 55;
+    JointStopAdmissionRejected joint_stop_admission_rejected = 56;
+    JointArrivalStopAdmissionRejected joint_arrival_stop_admission_rejected = 57;
+    JointArrivalStopAdmitted joint_arrival_stop_admitted = 58;
+    JointRecordingHandoffFailed joint_recording_handoff_failed = 59;
+    WorldIntentProposed world_intent_proposed = 60;
+    WorldMotionChecked world_motion_checked = 61;
+    WorldCommandPrepared world_command_prepared = 62;
+    WorldModelPublicationBound world_model_publication_bound = 63;
+    WorldFrameEntity world_frame_entity = 64;
+    WorldFrameCommitted world_frame_committed = 65;
+    WorldVisualPublicationBound world_visual_publication_bound = 66;
+    VisualMotionChecked visual_motion_checked = 67;
+    WorldEntityInvalidated world_entity_invalidated = 68;
+    CalibrationAcceptanceRecorded calibration_acceptance_recorded = 69;
+    SkillFailed skill_failed = 70;
+  }
+}
+message Timestamp { ClockKind kind = 1; bytes clock_id = 2; uint64 nanos = 3; }
+message PlanarPose {
+  bytes frame_id = 1; double x_meters = 2; double y_meters = 3;
+  double heading_radians = 4;
+}
+message PlanarVelocity {
+  bytes frame_id = 1; double x_meters_per_second = 2;
+  double y_meters_per_second = 3; double yaw_radians_per_second = 4;
+}
+message Health { HealthStatus status = 1; Timestamp observed_at = 2; }
+message CapabilityEvidence {
+  Health health = 1; LifecycleState lifecycle = 2; OperatingMode operating_mode = 3;
+  optional uint64 configuration_revision = 4; Timestamp valid_until = 5;
+}
+message CapabilityAvailability {
+  bytes capability_id = 1; Timestamp evaluated_at = 2; CapabilityStatus status = 3;
+  CapabilityEvidence evidence = 4;
+}
+message SkillFailed { bytes invocation_id = 1; Timestamp occurred_at = 2; }
+message SkillInvoked {
+  bytes invocation_id = 1; bytes intent_id = 2; bytes skill_id = 3;
+  uint64 revision = 4; bytes principal_id = 5; bytes session_id = 6;
+  bytes capability_id = 7; Timestamp invoked_at = 8; Timestamp deadline = 9;
+}
+message CapabilityEvaluated {
+  bytes invocation_id = 1; CapabilityAvailability availability = 2;
+}
+message MotionIntent {
+  oneof value { StopIntent stop = 1; PlanarPose move_to = 2; }
+}
+message StopIntent {}
+message IntentProposed {
+  bytes invocation_id = 1; Timestamp invoked_at = 2; bytes execution_id = 3;
+  bytes intent_id = 4; bytes skill_id = 5; uint64 revision = 6;
+  bytes principal_id = 7; bytes session_id = 8;
+  CapabilityAvailability availability = 9; Timestamp proposed_at = 10;
+  Timestamp deadline = 11; MotionIntent intent = 12;
+}
+message Requested {
+  bytes intent_id = 1; bytes principal_id = 2; bytes capability_id = 3;
+  bytes device_id = 4; Timestamp requested_at = 5;
+}
+message AuthorityEvaluation {
+  bytes authority_id = 1; bytes principal_id = 2; bytes capability_id = 3;
+  bytes device_id = 4; Timestamp evaluated_at = 5; Timestamp valid_until = 6;
+}
+message AuthorityAllowed { AuthorityEvaluation evaluation = 1; }
+message SafetyEvaluation {
+  Timestamp evaluated_at = 1; bytes state_source_id = 2; uint64 state_version = 3;
+}
+message SafetyFinding {
+  bytes rule_id = 1; SafetyReason reason = 2; SafetyEvaluation evaluation = 3;
+}
+message IntentAllowed { SafetyEvaluation evaluation = 1; }
+message IntentIntervention { SafetyFinding finding = 1; }
+message CommandIntervention { bytes action_id = 1; SafetyFinding finding = 2; }
+message CommandInterrupted { bytes action_id = 1; SafetyFinding finding = 2; OrphanBehavior orphan_behavior = 3; }
+message DeadlineExceeded { ExecutionStage stage = 1; Timestamp deadline_at = 2; Timestamp detected_at = 3; }
+// No permit was published. Lease times use the control clock; rejected_at uses
+// the execution clock. Cross-clock subtraction is never meaningful.
+message AdmissionLeaseExpired {
+  bytes session_id = 1; Timestamp heartbeat_at = 2; Timestamp valid_until = 3;
+  Timestamp checked_at = 4; Timestamp rejected_at = 5;
+}
+message ResourceLeaseExpired {
+  bytes resource_id = 1; uint64 generation = 2;
+  Timestamp valid_until = 3; Timestamp detected_at = 4; Timestamp handled_at = 5;
+}
+message EmergencyStopLatched { bytes rule_id = 1; Timestamp latched_at = 2; Timestamp detected_at = 3; }
+message AuthorityRejected { AuthorityEvaluation evaluation = 1; AuthorityReason reason = 2; }
+enum AuthorityReason {
+  AUTHORITY_REASON_UNSPECIFIED = 0;
+  AUTHORITY_REASON_PRINCIPAL_UNAVAILABLE = 1;
+  AUTHORITY_REASON_CAPABILITY_NOT_ALLOWED = 2;
+  AUTHORITY_REASON_OPERATING_MODE = 3;
+  AUTHORITY_REASON_SESSION_INVALID = 4;
+  AUTHORITY_REASON_DEVICE_SCOPE_UNAVAILABLE = 5;
+}
+message PermitSubject {
+  bytes execution_id = 1; bytes intent_id = 2; bytes principal_id = 3;
+  bytes authority_id = 4;
+}
+message PermitScope {
+  bytes capability_id = 1; bytes device_id = 2; OrphanBehavior orphan_behavior = 3;
+}
+message PermitValidity {
+  Timestamp issued_at = 1; Timestamp expires_at = 2; uint32 use_limit = 3;
+}
+message PermitStateEvidence {
+  SafetyEvaluation evaluation = 1; SafetyFinding finding = 2;
+}
+message PermitIssued {
+  PermitSubject subject = 1; PermitScope scope = 2; PermitValidity validity = 3;
+  PermitStateEvidence evidence = 4; ResourceLease resource_lease = 5;
+}
+message WatchdogArmed {
+  bytes session_id = 1; Timestamp valid_until = 2; Timestamp armed_at = 3;
+  Timestamp heartbeat_at = 4;
+}
+message WatchdogHeartbeat {
+  bytes session_id = 1; Timestamp valid_until = 2; Timestamp received_at = 3;
+  Timestamp applied_at = 4;
+}
+message WatchdogExpired {
+  bytes session_id = 1; Timestamp valid_until = 2; Timestamp detected_at = 3;
+  Timestamp handled_at = 4;
+}
+message PolicyProduced {
+  bytes action_id = 1; bytes policy_id = 2; Timestamp produced_at = 3;
+  bytes state_source_id = 4; uint64 state_version = 5;
+}
+message CommandAllowed { bytes action_id = 1; SafetyEvaluation evaluation = 2; }
+message PermittedActionEvidence {
+  bytes action_id = 1; SafetyEvaluation command_evaluation = 2;
+  SafetyFinding command_finding = 3; PermitStateEvidence permit_evidence = 4;
+  PermitScope scope = 5; PermitSubject subject = 6; Timestamp used_at = 7;
+  PermitValidity validity = 8; ResourceLease resource_lease = 9;
+}
+message ResourceLease {
+  bytes resource_id = 1; uint64 generation = 2; bytes execution_id = 3;
+  uint64 units = 4; uint32 priority = 5; Timestamp granted_at = 6;
+  Timestamp valid_until = 7;
+}
+message PermitUsed { PermittedActionEvidence evidence = 1; uint32 remaining_uses = 2; }
+message Dispatched { bytes action_id = 1; bytes device_id = 2; Timestamp dispatched_at = 3; }
+message DeviceDispatchAck {
+  bytes device_id = 1; bytes execution_id = 2; bytes intent_id = 3;
+  bytes action_id = 4; Timestamp dispatched_at = 5; Timestamp acknowledged_at = 6;
+}
+message Acknowledged { DeviceDispatchAck acknowledgement = 1; }
+message MotionObservation {
+  bytes device_id = 1; Timestamp observed_at = 2; PlanarPose pose = 3;
+  PlanarVelocity velocity = 4;
+}
+message Observed { MotionObservation observation = 1; }
+message GripperObservation {
+  bytes device_id = 1; Timestamp observed_at = 2; double width_millimetres = 3;
+  double force_newtons = 4; double velocity_millimetres_per_second = 5;
+  bool contact = 6;
+}
+message GripperObserved { GripperObservation observation = 1; }
+message VerificationCompleted {
+  VerificationConclusion conclusion = 1; Timestamp verified_at = 2;
+}
+message CancellationDisposition {
+  oneof value {
+    Empty controlled_stop = 1;
+    bytes adopted_stop_action_id = 2;
+    Empty already_stopping = 3;
+  }
+}
+message CancellationRequested {
+  CancellationReason reason = 1;
+  CancellationDisposition disposition = 2;
+  Timestamp requested_at = 3;
+}
+message RecordingDegraded { Timestamp detected_at = 1; }
+message FallbackStarted {
+  bytes action_id = 1; FallbackTrigger trigger = 2;
+  OrphanBehavior orphan_behavior = 3; Timestamp started_at = 4;
+}
+message FallbackVerified {
+  bytes action_id = 1; VerificationConclusion conclusion = 2;
+  Timestamp verified_at = 3;
+}
+message ExecutionFailed {
+  ExecutionStage stage = 1; ExecutionFailureReason reason = 2;
+  Timestamp occurred_at = 3;
+}
+message ExecutionInterrupted {
+  SafetyFinding finding = 1; OrphanBehavior orphan_behavior = 2;
+  Timestamp occurred_at = 3;
+}
+message ExecutionCancelled {
+  CancellationReason reason = 1; Timestamp occurred_at = 2;
+}
+message ExecutionTerminalReceipt {
+  bytes execution_id = 1; bytes intent_id = 2; Timestamp recorded_at = 3;
+  oneof termination {
+    ExecutionFailed failed = 10;
+    ExecutionInterrupted interrupted = 11;
+    ExecutionCancelled cancelled = 12;
+  }
+}
+message Terminal { ExecutionTerminalReceipt receipt = 1; }
+message Empty {}
+message VerifiedMotionReceipt {
+  PermittedActionEvidence action_evidence = 1;
+  DeviceDispatchAck acknowledgement = 2; MotionObservation observation = 3;
+  PlanarPose target = 4; PlanarPose verified_observation = 5;
+  double position_error_meters = 6; double heading_error_radians = 7;
+  double linear_speed_meters_per_second = 8;
+  double yaw_speed_radians_per_second = 9;
+  Timestamp verified_at = 10; Timestamp recorded_at = 11;
+}
+message GripperMismatch {
+  GripperBoundStatus force = 1; GripperBoundStatus velocity = 2;
+  optional GripperBoundStatus width = 3;
+}
+message VerifiedGripperReceipt {
+  PermittedActionEvidence action_evidence = 1;
+  DeviceDispatchAck acknowledgement = 2; GripperObservation observation = 3;
+  GripperObservation verified_observation = 4;
+  optional double target_width_millimetres = 5;
+  optional double width_error_millimetres = 6;
+  optional double force_error_newtons = 7;
+  double velocity_millimetres_per_second = 8;
+  GripperMismatch mismatch = 9;
+  VerificationConclusion conclusion = 10;
+  Timestamp verified_at = 11; Timestamp recorded_at = 12;
+}
+message EvidenceAck {
+  uint64 contiguous_sequence = 1;
+  bytes episode_id = 2;
+}
+message WorkerHeartbeat { uint64 completed_control_cycles = 1; }
+message GracefulShutdown {}
+message WorkerDraining { DrainReason reason = 1; }
+message ModelStateFieldLineage {
+  bytes field_id = 1; bytes source_id = 2; uint64 version = 3;
+  Timestamp observed_at = 4; Timestamp valid_until = 5;
+}
+message ModelStateTransportLineage {
+  Timestamp at = 1; repeated ModelStateFieldLineage fields = 2;
+}
+message ModelStateTransportInput {
+  bytes model_id = 1; uint64 model_revision = 2; bytes inference_id = 3;
+  bytes execution_id = 4; Timestamp requested_at = 5; Timestamp deadline = 6;
+  ModelStateTransportLineage state = 7;
+}
+message ModelStateInferenceRequest { ModelStateTransportInput input = 1; }
+message ModelStateInferenceRequested { ModelStateTransportInput input = 1; }
+message ModelBackendFailure { ModelBackendFailureCode code = 1; Timestamp occurred_at = 2; }
+message ModelStateInferenceResult {
+  ModelStateTransportInput input = 1;
+  oneof outcome {
+    Timestamp completed_at = 10;
+    ModelBackendFailure backend_failed = 11;
+    Timestamp deadline_missed_at = 12;
+    Timestamp unavailable_at = 13;
+  }
+}
+message ModelStateInferenceCompleted { ModelStateInferenceResult result = 1; }
+
+enum RejectionCode {
+  REJECTION_CODE_UNSPECIFIED = 0; REJECTION_CODE_INVALID = 1;
+  REJECTION_CODE_BUSY = 2; REJECTION_CODE_DRAINING = 3;
+  REJECTION_CODE_UNAUTHORIZED = 4;
+}
+enum ModelBackendFailureCode {
+  MODEL_BACKEND_FAILURE_CODE_UNSPECIFIED = 0;
+  MODEL_BACKEND_FAILURE_CODE_ARTIFACT_LOAD = 1;
+  MODEL_BACKEND_FAILURE_CODE_ARTIFACT_DIGEST_MISMATCH = 2;
+  MODEL_BACKEND_FAILURE_CODE_SCHEMA_MISMATCH = 3;
+  MODEL_BACKEND_FAILURE_CODE_KNOWN_ANSWER_MISMATCH = 4;
+  MODEL_BACKEND_FAILURE_CODE_EXECUTION_TARGET_UNAVAILABLE = 5;
+  MODEL_BACKEND_FAILURE_CODE_INFERENCE = 6;
+  MODEL_BACKEND_FAILURE_CODE_INVALID_OUTPUT = 7;
+  MODEL_BACKEND_FAILURE_CODE_CANCELLATION = 8;
+}
+enum DrainReason {
+  DRAIN_REASON_UNSPECIFIED = 0; DRAIN_REASON_REQUESTED = 1;
+  DRAIN_REASON_PARENT_LOST = 2; DRAIN_REASON_EVIDENCE_PRESSURE = 3;
+  DRAIN_REASON_BUDGET_EXHAUSTED = 4;
+}
+enum ClockKind {
+  CLOCK_KIND_UNSPECIFIED = 0; CLOCK_KIND_MONOTONIC = 1; CLOCK_KIND_REALTIME = 2;
+  CLOCK_KIND_SIMULATION = 3; CLOCK_KIND_EXTERNAL = 4;
+}
+enum HealthStatus {
+  HEALTH_STATUS_UNSPECIFIED = 0; HEALTH_STATUS_UNKNOWN = 1; HEALTH_STATUS_HEALTHY = 2;
+  HEALTH_STATUS_DEGRADED = 3; HEALTH_STATUS_UNHEALTHY = 4;
+}
+enum LifecycleState {
+  LIFECYCLE_STATE_UNSPECIFIED = 0; LIFECYCLE_STATE_CREATED = 1;
+  LIFECYCLE_STATE_STARTING = 2; LIFECYCLE_STATE_RUNNING = 3;
+  LIFECYCLE_STATE_DEGRADED = 4; LIFECYCLE_STATE_FAILED = 5;
+  LIFECYCLE_STATE_STOPPING = 6; LIFECYCLE_STATE_STOPPED = 7;
+}
+enum OperatingMode {
+  OPERATING_MODE_UNSPECIFIED = 0; OPERATING_MODE_MANUAL = 1;
+  OPERATING_MODE_ASSISTED = 2; OPERATING_MODE_AUTONOMOUS = 3;
+  OPERATING_MODE_MAINTENANCE = 4; OPERATING_MODE_EMERGENCY_STOPPED = 5;
+}
+enum CapabilityStatus {
+  CAPABILITY_STATUS_UNSPECIFIED = 0; CAPABILITY_STATUS_AVAILABLE = 1;
+}
+enum SafetyReason {
+  SAFETY_REASON_UNSPECIFIED = 0; SAFETY_REASON_UNAUTHORIZED = 1;
+  SAFETY_REASON_CAPABILITY_UNAVAILABLE = 2; SAFETY_REASON_FRAME_MISMATCH = 3;
+  SAFETY_REASON_WORKSPACE_LIMIT = 4; SAFETY_REASON_VELOCITY_LIMIT = 5;
+  SAFETY_REASON_JOINT_LIMIT = 6; SAFETY_REASON_THERMAL_LIMIT = 7;
+  SAFETY_REASON_BATTERY_LIMIT = 8; SAFETY_REASON_STALE_STATE = 9;
+  SAFETY_REASON_INVALID_STATE_TIME = 10; SAFETY_REASON_DEADLINE_EXCEEDED = 11;
+  SAFETY_REASON_WATCHDOG_EXPIRED = 12; SAFETY_REASON_EMERGENCY_STOP = 13;
+  SAFETY_REASON_INVALID_COMMAND = 14; SAFETY_REASON_DEVICE_UNHEALTHY = 15;
+}
+enum OrphanBehavior {
+  ORPHAN_BEHAVIOR_UNSPECIFIED = 0; ORPHAN_BEHAVIOR_CONTROLLED_STOP = 1;
+  ORPHAN_BEHAVIOR_HOLD_POSITION = 2; ORPHAN_BEHAVIOR_SAFE_STAND = 3;
+  ORPHAN_BEHAVIOR_TORQUE_OFF = 4; ORPHAN_BEHAVIOR_OPERATOR_TAKEOVER = 5;
+}
+enum VerificationConclusion {
+  VERIFICATION_CONCLUSION_UNSPECIFIED = 0; VERIFICATION_CONCLUSION_VERIFIED = 1;
+  VERIFICATION_CONCLUSION_OUTCOME_MISMATCH = 2;
+}
+enum GripperBoundStatus {
+  GRIPPER_BOUND_STATUS_UNSPECIFIED = 0;
+  GRIPPER_BOUND_STATUS_WITHIN_TOLERANCE = 1;
+  GRIPPER_BOUND_STATUS_EXCEEDED = 2;
+}
+enum CancellationReason {
+  CANCELLATION_REASON_UNSPECIFIED = 0; CANCELLATION_REASON_CALLER_REQUESTED = 1;
+  CANCELLATION_REASON_SESSION_ENDED = 2; CANCELLATION_REASON_SUPERSEDED = 3;
+  CANCELLATION_REASON_SHUTDOWN = 4;
+}
+enum FallbackTrigger {
+  FALLBACK_TRIGGER_UNSPECIFIED = 0; FALLBACK_TRIGGER_POLICY_FAILURE = 1;
+  FALLBACK_TRIGGER_COMMAND_SAFETY = 2; FALLBACK_TRIGGER_WATCHDOG_EXPIRED = 3;
+  FALLBACK_TRIGGER_PERMIT_RESERVE = 4; FALLBACK_TRIGGER_DEADLINE_EXCEEDED = 5;
+  FALLBACK_TRIGGER_EMERGENCY_STOP = 6; FALLBACK_TRIGGER_CANCELLATION = 7;
+  FALLBACK_TRIGGER_RECORDING_DEGRADED = 8;
+  FALLBACK_TRIGGER_RESOURCE_LEASE_EXPIRED = 9;
+  FALLBACK_TRIGGER_WORLD_PRECONDITION = 10;
+}
+enum ExecutionStage {
+  EXECUTION_STAGE_UNSPECIFIED = 0; EXECUTION_STAGE_SKILL = 1;
+  EXECUTION_STAGE_CAPABILITY = 2; EXECUTION_STAGE_REQUESTED = 3;
+  EXECUTION_STAGE_AUTHORITY = 4; EXECUTION_STAGE_INTENT_SAFETY = 5;
+  EXECUTION_STAGE_PERMIT = 6; EXECUTION_STAGE_POLICY = 7;
+  EXECUTION_STAGE_SUPERVISOR = 8; EXECUTION_STAGE_COMMAND_SAFETY = 9;
+  EXECUTION_STAGE_DISPATCH = 10; EXECUTION_STAGE_ACKNOWLEDGEMENT = 11;
+  EXECUTION_STAGE_OBSERVATION = 12; EXECUTION_STAGE_VERIFICATION = 13;
+  EXECUTION_STAGE_RECORDING = 14;
+}
+enum ExecutionFailureReason {
+  EXECUTION_FAILURE_REASON_UNSPECIFIED = 0;
+  EXECUTION_FAILURE_REASON_SKILL_FAILED = 1;
+  EXECUTION_FAILURE_REASON_CAPABILITY_UNAVAILABLE = 2;
+  EXECUTION_FAILURE_REASON_DEADLINE_EXCEEDED = 3;
+  EXECUTION_FAILURE_REASON_STATE_UNAVAILABLE = 4;
+  EXECUTION_FAILURE_REASON_AUTHORITY_DENIED = 5;
+  EXECUTION_FAILURE_REASON_INTENT_REJECTED = 6;
+  EXECUTION_FAILURE_REASON_POLICY_FAILED = 7;
+  EXECUTION_FAILURE_REASON_COMMAND_REJECTED = 8;
+  EXECUTION_FAILURE_REASON_PERMIT_INVALID = 9;
+  EXECUTION_FAILURE_REASON_DEVICE_FAILED = 10;
+  EXECUTION_FAILURE_REASON_ACKNOWLEDGEMENT_MISSING = 11;
+  EXECUTION_FAILURE_REASON_OBSERVATION_INVALID = 12;
+  EXECUTION_FAILURE_REASON_VERIFICATION_INVALID = 13;
+  EXECUTION_FAILURE_REASON_RECORDING_DEGRADED = 14;
+  EXECUTION_FAILURE_REASON_FALLBACK_UNAVAILABLE = 15;
+  EXECUTION_FAILURE_REASON_FALLBACK_FAILED = 16;
+  EXECUTION_FAILURE_REASON_WORLD_PRECONDITION_FAILED = 17;
+}
+
+// Signed electrical current is not torque. This is state evidence, not an actuator command.
+message JointObserved {
+  bytes device_id = 1;
+  Timestamp observed_at = 2;
+  double position_radians = 3;
+  double velocity_radians_per_second = 4;
+  double current_amperes = 5;
+  bytes state_source = 6;
+  uint64 state_version = 7;
+  Timestamp valid_until = 8;
+}
+
+message JointIntentProposed {
+  bytes invocation_id = 1; Timestamp invoked_at = 2; bytes execution_id = 3;
+  bytes intent_id = 4; bytes skill_id = 5; uint64 revision = 6;
+  bytes principal_id = 7; bytes session_id = 8;
+  CapabilityAvailability availability = 9; Timestamp proposed_at = 10;
+  Timestamp deadline = 11; optional double target_radians = 12;
+}
+
+// Copyable evidence only; this message cannot authorize a device write.
+message JointCommandPrepared {
+  PermittedActionEvidence evidence = 1;
+  oneof action {
+    double velocity_radians_per_second = 2;
+    StopIntent stop = 3;
+  }
+  Timestamp dispatch_before = 4;
+}
+
+// Reservation evidence, never a request to submit or write the Stop.
+message JointStopReserved {
+  bytes primary_action_id = 1;
+  JointCommandPrepared stop = 2;
+}
+
+message JointArrivalStopSubmitted {
+  bytes primary_action_id = 1;
+  bytes stop_action_id = 2;
+  Timestamp submitted_at = 3;
+  Timestamp complete_before = 4;
+}
+
+// Successfully routed owner evidence; failure never establishes physical stopping.
+message JointCompletionReceived {
+  oneof completion {
+    DeviceDispatchAck acknowledged = 1;
+    JointDeviceFailed failed = 2;
+    JointDeviceSuperseded superseded = 3;
+  }
+  Timestamp received_at = 4;
+}
+message JointDeviceFailed {
+  bytes action_id = 1;
+  Timestamp detected_at = 2;
+  JointDeviceFailure reason = 3;
+}
+message JointDeviceSuperseded {
+  bytes action_id = 1;
+  Timestamp superseded_at = 2;
+}
+enum JointDeviceFailure {
+  JOINT_DEVICE_FAILURE_UNSPECIFIED = 0;
+  JOINT_DEVICE_FAILURE_TRANSPORT = 1;
+  JOINT_DEVICE_FAILURE_TIMEOUT = 2;
+  JOINT_DEVICE_FAILURE_CLOCK = 3;
+  JOINT_DEVICE_FAILURE_EXPIRED = 4;
+  JOINT_DEVICE_FAILURE_REJECTED = 5;
+}
+
+message JointHoldingDeadlineReached {
+  bytes action_id = 1;
+  Timestamp deadline = 2;
+  Timestamp detected_at = 3;
+}
+
+message JointFaultStopBound {
+  bytes primary_action_id = 1;
+  bytes stop_action_id = 2;
+  Timestamp submitted_at = 3;
+  Timestamp complete_before = 4;
+  Timestamp bound_at = 5;
+}
+
+// Exact accepted non-ACK completion plus the later supervision decision time.
+message JointOwnerFailureDetected {
+  JointCompletionReceived completion = 1;
+  Timestamp detected_at = 2;
+}
+
+// Explicit owner comparison time, distinct from acquisition and recording.
+message JointObservationChecked {
+  JointObserved state = 1;
+  Timestamp checked_at = 2;
+}
+
+// First timeout detection and later fault supervision are distinct operations.
+message JointCompletionDeadlineReached {
+  bytes action_id = 1;
+  ExecutionStage stage = 2;
+  Timestamp deadline = 3;
+  Timestamp detected_at = 4;
+  Timestamp supervised_at = 5;
+}
+
+// Refusal has an entry sample and a valid post-return observation, never an ACK.
+message JointStopAdmissionRejected {
+  bytes primary_action_id = 1;
+  bytes stop_action_id = 2;
+  Timestamp attempted_at = 3;
+  Timestamp complete_before = 4;
+  Timestamp observed_at = 5;
+}
+
+// Normal arrival selected a Stop; owner refusal never establishes physical stopping.
+message JointArrivalStopAdmissionRejected {
+  bytes primary_action_id = 1;
+  bytes stop_action_id = 2;
+  Timestamp selected_at = 3;
+  Timestamp attempted_at = 4;
+  Timestamp complete_before = 5;
+  Timestamp observed_at = 6;
+}
+
+// Arrival decision and accepted owner entry are separate operations.
+message JointArrivalStopAdmitted {
+  bytes primary_action_id = 1;
+  bytes stop_action_id = 2;
+  Timestamp selected_at = 3;
+  Timestamp submitted_at = 4;
+  Timestamp complete_before = 5;
+}
+
+// Offline handoff report, never actuator admission or storage persistence.
+message JointRecordingHandoffFailed {
+  // 1 = Full, 2 = Closed; zero and unknown values are invalid.
+  uint32 reason = 1;
+  uint64 first_local_sequence = 2;
+  Timestamp reported_at = 3;
+}
+
+// Complete small World domain evidence, never image/tensor payload bytes.
+message WorldEntityRecord {
+  bytes entity_id = 1; WorldEntityClass class = 2; optional double confidence = 3;
+  bytes source_id = 4; uint64 state_version = 5;
+  Timestamp observed_at = 6; Timestamp valid_until = 7;
+  oneof geometry { PlanarPose point = 8; WorldEntityBox box = 9; }
+}
+message WorldEntityBox {
+  PlanarPose pose = 1; optional double half_extent_x_meters = 2;
+  optional double half_extent_y_meters = 3;
+}
+message WorldEntitySelection { WorldEntityRecord record = 1; uint64 scene_revision = 2; }
+message WorldIntentProposed {
+  bytes invocation_id = 1; Timestamp invoked_at = 2; bytes execution_id = 3;
+  bytes intent_id = 4; bytes skill_id = 5; uint64 revision = 6;
+  bytes principal_id = 7; bytes session_id = 8; CapabilityAvailability availability = 9;
+  Timestamp proposed_at = 10; Timestamp deadline = 11; WorldEntitySelection selection = 12;
+}
+message WorldMotionChecked {
+  bytes intent_id = 1; WorldEntitySelection selection = 2;
+  oneof stage { Empty admission = 3; bytes command_action_id = 4; Empty verification = 5; }
+  bytes control_frame_id = 6; optional double minimum_confidence = 7;
+  uint64 current_revision = 8; WorldEntityRecord current_entity = 9;
+  Timestamp checked_at = 10; WorldMotionCheckDecision decision = 11;
+}
+enum WorldEntityClass {
+  WORLD_ENTITY_CLASS_UNSPECIFIED = 0; WORLD_ENTITY_CLASS_HUMAN = 1;
+  WORLD_ENTITY_CLASS_OBJECT = 2; WORLD_ENTITY_CLASS_OBSTACLE = 3;
+  WORLD_ENTITY_CLASS_LANDMARK = 4; WORLD_ENTITY_CLASS_UNKNOWN = 5;
+}
+enum WorldMotionCheckDecision {
+  WORLD_MOTION_CHECK_DECISION_UNSPECIFIED = 0; WORLD_MOTION_CHECK_DECISION_ALLOWED = 1;
+  WORLD_MOTION_CHECK_DECISION_SCENE_CHANGED = 2; WORLD_MOTION_CHECK_DECISION_ABSENT_ENTITY = 3;
+  WORLD_MOTION_CHECK_DECISION_RECORD_CHANGED = 4; WORLD_MOTION_CHECK_DECISION_INVALID_TIME = 5;
+  WORLD_MOTION_CHECK_DECISION_EXPIRED = 6; WORLD_MOTION_CHECK_DECISION_FRAME_MISMATCH = 7;
+  WORLD_MOTION_CHECK_DECISION_INSUFFICIENT_CONFIDENCE = 8;
+}
+
+// Small exact command witness; authority and selection joins are replay rules.
+// World target and device velocity can intentionally use different frames.
+message WorldCommandPrepared {
+  bytes intent_id = 1;
+  bytes action_id = 2;
+  PlanarPose target = 3;
+  Timestamp prepared_at = 4;
+  oneof action {
+    Empty stop = 5;
+    PlanarVelocity apply_velocity = 6;
+  }
+}
+
+// Selection-origin witness in a consuming execution. Nested input execution
+// remains the original inference owner identity, not rewritten to the motion ID.
+message WorldModelPublicationBound {
+  WorldEntitySelection selection = 1;
+  ModelStateTransportInput input = 2;
+  Timestamp completed_at = 3;
+  Timestamp published_at = 4;
+  Timestamp payload_valid_until = 5;
+}
+
+// Incremental catalog update, visible only after all ordered entries and commit.
+message WorldFrameMetadata {
+  bytes commit_event_id = 1; uint64 previous_revision = 2; uint64 revision = 3;
+  uint32 entity_count = 4; Timestamp published_at = 5;
+}
+message WorldFrameEntity { WorldFrameMetadata frame = 1; uint32 index = 2; WorldEntityRecord record = 3; }
+message WorldFrameCommitted { WorldFrameMetadata frame = 1; }
+
+// Fixed RGB-marker profile metadata only. Payload bytes remain external.
+message VisionBulkReference {
+  bytes namespace = 1; bytes runtime_generation = 2; uint64 pool_generation = 3;
+  uint32 slot_index = 4; uint64 slot_generation = 5; uint32 kind = 6;
+  uint32 schema_revision = 7; uint64 byte_length = 8; repeated uint32 dimensions = 9;
+  bytes source_id = 10; uint64 state_version = 11; Timestamp observed_at = 12;
+  Timestamp valid_until = 13; bytes digest = 14; bytes frame_id = 15;
+}
+message VisionRectification { uint32 kind = 1; bytes configuration_digest = 2; }
+message VisionImage { VisionBulkReference reference = 1; VisionRectification rectification = 2; }
+message VisionPreparation { VisionImage image = 1; VisionBulkReference tensor = 2; Timestamp prepared_at = 3; }
+message VisionPixel { double x = 1; double y = 2; }
+message VisionDetection { repeated uint32 bounds = 1; uint32 area = 2; VisionPixel centroid = 3; double mean_probability = 4; }
+message PlanarImageCalibration {
+  bytes calibration_id = 1; bytes source_id = 2; uint64 version = 3;
+  Timestamp observed_at = 4; Timestamp valid_until = 5; bytes camera_frame = 6;
+  bytes target_frame = 7; uint32 width = 8; uint32 height = 9;
+  VisionRectification rectification = 10; VisionPixel region_minimum = 11;
+  VisionPixel region_maximum = 12; repeated double pixel_to_plane = 13;
+}
+message VisualProjectionEvidence {
+  VisionPreparation preparation = 1; PlanarImageCalibration calibration = 2;
+  VisionDetection detection = 3; WorldEntityRecord record = 4; Timestamp processed_at = 5;
+}
+message WorldVisualPublicationBound {
+  WorldEntitySelection selection = 1; ModelStateTransportInput input = 2;
+  VisualProjectionEvidence projection = 3; bytes artifact_digest = 4;
+  bytes image_field = 5; bytes calibration_field = 6;
+  Timestamp completed_at = 7; Timestamp published_at = 8;
+}
+
+message VisualMotionChecked {
+  bytes intent_id = 1; PlanarImageCalibration selected = 2; PlanarImageCalibration current = 3;
+  oneof stage { Empty admission = 4; bytes command_action_id = 5; Empty verification = 6; }
+  Timestamp checked_at = 7; uint32 decision = 8;
+}
+
+// Atomic accepted absence. Original provenance is retained; no implicit deletion.
+message WorldEntityInvalidated {
+  WorldEntitySelection selection = 1;
+  uint64 revision = 2;
+  uint32 reason = 3;
+  Timestamp invalidated_at = 4;
+}
+
+// Owner source and revision are independent of the nested calibration producer.
+// Exactly one change is required. No image bytes or actuator authority are present.
+message CalibrationAcceptanceRecorded {
+  bytes owner_source_id = 1;
+  uint64 revision = 2;
+  Timestamp accepted_at = 3;
+  oneof change {
+    PlanarImageCalibration accepted = 4;
+    uint32 invalidation_reason = 5; // 1 withdrawn, 2 camera changed, 3 qualification rejected
+  }
+}

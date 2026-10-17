@@ -1,0 +1,18 @@
+[package]
+name = "kinetra-zenoh-qualification"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# This is a qualification-only nested workspace. It is intentionally not a
+# member of the portable Kinetra workspace and must never be linked into the
+# actuator runtime.
+[workspace]
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../../../crates/kinetra-core" }
+kinetra-runtime = { version = "0.4.2", path = "../../../crates/kinetra-runtime" }
+sha2 = "0.11.0"
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "time"] }
+zenoh = { version = "1.10.0", default-features = false, features = ["shared-memory", "unstable", "transport_tcp"] }
+zenoh-buffers = "1.10.0"

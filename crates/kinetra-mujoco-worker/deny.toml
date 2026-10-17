@@ -1,0 +1,22 @@
+[licenses]
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "Unicode-3.0",
+]
+confidence-threshold = 1.0
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+
+[sources]
+unknown-git = "deny"
+unknown-registry = "deny"
+
+[advisories]
+unmaintained = "all"
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2024-0436", reason = "Approved temporary exception for this excluded macOS MuJoCo qualification worker only; paste is an unconditional upstream dependency of mujoco-rs 6.0.0. Review and remove by 2026-12-31; no vulnerability or unsoundness advisories are covered." },
+]

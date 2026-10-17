@@ -1,0 +1,206 @@
+syntax = "proto3";
+package kinetra.episode.v1;
+import "kinetra/control/v1/control.proto";
+
+// Offline, single-execution evidence envelope. No worker message kind is assigned.
+// SHA-256 detects corruption, not malicious replacement or source authenticity.
+message SealedArchive { bytes body = 1; bytes sha256 = 2; }
+message Archive {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes episode_id = 4;
+  bytes execution_id = 5;
+  // Each entry is one canonical kinetra.control.v1.ExecutionEvent (protocol 1.2).
+  // Bytes let the reader bound each event before allocating nested DTOs.
+  repeated bytes events = 6;
+  // Optional complete kinetra.deployment.v1.SealedJournal; never an unfinished stream.
+  optional bytes deployment_journal = 7;
+  uint64 event_count = 8;
+}
+
+// Original task declaration and measured historical home, before any task work.
+// This is neither a terminal task journal nor authentication or action authority.
+message TaskOriginArchive {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes task_declaration = 4;
+  TaskHomeObservation home = 5;
+  uint64 state_version = 6;
+  bytes state_source_id = 7;
+  kinetra.control.v1.Timestamp observed_at = 8;
+  kinetra.control.v1.Timestamp valid_until = 9;
+}
+
+// Explicit scalar presence preserves IEEE signed zero as measured. Missing
+// scalars never become silently defaulted physical feedback.
+message TaskHomeObservation {
+  bytes device_id = 1;
+  kinetra.control.v1.Timestamp observed_at = 2;
+  bytes pose_frame_id = 3;
+  bytes velocity_frame_id = 4;
+  optional double x_meters = 5;
+  optional double y_meters = 6;
+  optional double heading_radians = 7;
+  optional double x_meters_per_second = 8;
+  optional double y_meters_per_second = 9;
+  optional double yaw_radians_per_second = 10;
+}
+
+// Complete source-frame prefix: no physical terminal is implied.
+message WorldSourceArchive {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes episode_id = 4;
+  bytes execution_id = 5;
+  repeated bytes events = 6;
+  uint64 event_count = 8;
+}
+// Offline join container. Runtime replay must validate the semantic relationship.
+// The outer SealedArchive seals this message; each member is bounded separately.
+message WorldLinkedArchive {
+  uint32 version = 1;
+  bytes execution_archive = 2;
+  bytes source_archive = 3;
+}
+
+// Independent owner calibration transitions; no physical terminal is implied.
+// The trusted owner is supplied independently when decoding this source.
+message CalibrationSourceArchive {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes episode_id = 4;
+  bytes execution_id = 5;
+  repeated bytes events = 6;
+  uint64 event_count = 8;
+}
+
+// Offline three-stream bundle. Each member remains independently bounded.
+// Decode requires separately configured calibration owner identity; semantic
+// replay and outcome validation remain runtime responsibilities.
+message VisualLinkedArchive {
+  uint32 version = 1;
+  bytes world_archive = 2;
+  bytes calibration_archive = 3;
+}
+
+// Independently supplied offline replay configuration, never an archive member.
+// Presence is required even for zero-valued verification tolerances.
+message VisualReplayTrust {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes calibration_owner = 4;
+  bytes control_frame = 5;
+  optional double minimum_confidence = 6;
+  optional double position_tolerance = 7;
+  optional double heading_tolerance = 8;
+  optional double linear_speed_tolerance = 9;
+  optional double yaw_speed_tolerance = 10;
+  ReplayModelDescriptor model = 11;
+  bytes entity_id = 12;
+  bytes producer_id = 13;
+  bytes image_field = 14;
+  bytes calibration_field = 15;
+  bytes camera_source = 16;
+  bytes preparer_source = 17;
+  kinetra.control.v1.PlanarImageCalibration calibration = 18;
+}
+message ReplayModelResource {
+  bytes resource_id = 1;
+  uint64 generation = 2;
+  uint64 units = 3;
+}
+message ReplayModelDescriptor {
+  bytes model_id = 1;
+  uint64 revision = 2;
+  bytes artifact_digest = 3;
+  bytes backend_id = 4;
+  bytes policy_id = 5;
+  uint64 maximum_input_bytes = 6;
+  uint64 maximum_output_bytes = 7;
+  uint32 policy_contract_revision = 8;
+  uint64 maximum_inference_nanos = 9;
+  uint32 cpu_threads = 10;
+  uint64 maximum_memory_bytes = 11;
+  bytes execution_target = 12;
+  ReplayModelResource cpu_resource = 13;
+  ReplayModelResource memory_resource = 14;
+  ReplayModelResource execution_resource = 15;
+  bytes fallback_policy = 16;
+}
+
+// Offline binding of an external raw probability tensor to an actual archived
+// publication. No raw tensor bytes, live message or execution authority exists.
+message VisualModelOutput {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes episode_id = 4;
+  bytes execution_id = 5;
+  kinetra.control.v1.WorldVisualPublicationBound publication = 6;
+  bytes output_sha256 = 7;
+}
+
+// Historical retention time for original visual input bytes, tied to a complete
+// publication by its canonical SHA. This records no raw bytes or authority.
+message VisualInputCapture {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes episode_id = 4;
+  bytes execution_id = 5;
+  bytes publication_sha256 = 6;
+  kinetra.control.v1.Timestamp captured_at = 7;
+}
+
+// Offline prepublication attempt. Pending is explicitly incomplete; no physical
+// episode, World publication or execution authority is synthesized.
+message VisualAttempt {
+  uint32 version = 1;
+  VisualReplayTrust configured = 2;
+  kinetra.control.v1.ModelStateTransportInput request = 3;
+  kinetra.control.v1.VisionPreparation preparation = 4;
+  kinetra.control.v1.PlanarImageCalibration requested_calibration = 5;
+  bytes image_field = 6;
+  bytes calibration_field = 7;
+  kinetra.control.v1.ResourceLease cpu_lease = 8;
+  kinetra.control.v1.ResourceLease memory_lease = 9;
+  kinetra.control.v1.ResourceLease execution_lease = 10;
+  kinetra.control.v1.Timestamp attempted_at = 11;
+  kinetra.control.v1.Timestamp captured_at = 12;
+  kinetra.control.v1.Timestamp native_completed_at = 13;
+  bytes output_sha256 = 14;
+  // 0 pending, 1 candidate, 2 rejected; rejected reason is a closed v1 category.
+  uint32 status = 15;
+  uint32 rejection = 16;
+  kinetra.control.v1.VisualProjectionEvidence candidate = 17;
+  string diagnostic = 18;
+}
+
+// Independent pre-admission metadata. It asserts no physical action or outcome.
+// Never infer launch policy from this file; bind it to external launch/call scope.
+message WorldSessionPreparation {
+  uint32 version = 1;
+  bytes runtime_id = 2;
+  bytes runtime_generation = 3;
+  bytes correlation_id = 4;
+  kinetra.control.v1.WorldIntentProposed proposal = 5;
+  kinetra.control.v1.AuthorityEvaluation authority = 6;
+  kinetra.control.v1.Timestamp heartbeat_at = 7;
+  kinetra.control.v1.Timestamp lease_until = 8;
+  uint64 heartbeat_window_nanos = 9;
+}
+
+// Bounded accepted transition source bytes. Integrity is not authentication,
+// physical success, full model/ingress journal completeness, or a resume permit.
+// Each record requires independent versioned codec/causal validation after reopen.
+message TaskTransitionArchive {
+  uint32 version = 1;
+  bytes original_task_origin = 2;
+  uint32 produced_count = 3;
+  repeated bytes records = 4;
+}

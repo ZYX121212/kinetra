@@ -1,0 +1,23 @@
+/target/
+*.log
+.DS_Store
+
+
+# Rebuildable outputs in nested crates and qualification tools
+target/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+node_modules/
+
+# Local experiment results and configuration
+/tmp/
+/output/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx

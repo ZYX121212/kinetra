@@ -1,0 +1,22 @@
+[package]
+name = "kinetra-sim"
+description = "Simulation adapters for Kinetra domain contracts"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = ["kinetra-core"]
+allowed-test-kinetra-dependencies = ["kinetra-onnx", "kinetra-runtime"]
+layer = "adapter"
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+kinetra-onnx = { version = "0.4.2", path = "../kinetra-onnx" }
+kinetra-runtime = { version = "0.4.2", path = "../kinetra-runtime" }

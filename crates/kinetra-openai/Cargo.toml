@@ -1,0 +1,29 @@
+[package]
+name = "kinetra-openai"
+description = "Bounded non-control OpenAI Responses adapter for Kinetra"
+edition.workspace = true
+license.workspace = true
+rust-version = "1.88"
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = ["kinetra-agent", "kinetra-core", "kinetra-protocol"]
+layer = "model-adapter"
+
+[lints]
+workspace = true
+
+[dependencies]
+kinetra-agent = { version = "0.4.2", path = "../kinetra-agent" }
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+kinetra-protocol = { version = "0.4.2", path = "../kinetra-protocol" }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+reqwest-native = { version = "0.13", package = "reqwest", default-features = false, features = ["rustls", "json", "stream", "query"] }
+runifold = { version = "=0.10.1", default-features = false }
+runifold-providers = { version = "=0.10.1", features = ["openai"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+tokio = { version = "1.53.2", features = ["net", "rt", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1.53.2", features = ["rt", "macros", "time", "process", "io-util"] }

@@ -1,0 +1,39 @@
+[package]
+name = "kinetra-worker"
+description = "Process-isolated deterministic Kinetra execution worker"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = ["kinetra-agent", "kinetra-core", "kinetra-onnx", "kinetra-platform", "kinetra-protocol", "kinetra-runtime", "kinetra-sim"]
+layer = "entrypoint"
+allowed-test-kinetra-dependencies = ["kinetra-hardware"]
+
+[[bin]]
+name = "kinetra-worker"
+path = "src/main.rs"
+
+[features]
+default = []
+mujoco-worker-shared = []
+
+[dependencies]
+kinetra-agent = { version = "0.4.2", path = "../kinetra-agent" }
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+kinetra-onnx = { version = "0.4.2", path = "../kinetra-onnx" }
+kinetra-platform = { version = "0.4.2", path = "../kinetra-platform" }
+kinetra-protocol = { version = "0.4.2", path = "../kinetra-protocol" }
+kinetra-runtime = { version = "0.4.2", path = "../kinetra-runtime" }
+kinetra-sim = { version = "0.4.2", path = "../kinetra-sim" }
+serde_json = "1.0.151"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+kinetra-hardware = { version = "0.4.2", path = "../kinetra-hardware", features = ["xl330-serial"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dev-dependencies]
+rustix = { version = "=1.1.4", default-features = false, features = ["std", "fs", "termios", "pty"] }

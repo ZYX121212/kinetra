@@ -1,0 +1,29 @@
+[package]
+name = "kinetra-cli"
+description = "Command-line tools for Kinetra"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = [
+    "kinetra-core",
+    "kinetra-onnx",
+    "kinetra-runtime",
+    "kinetra-sim",
+]
+layer = "entrypoint"
+
+[[bin]]
+name = "kinetra"
+path = "src/main.rs"
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+kinetra-onnx = { version = "0.4.2", path = "../kinetra-onnx" }
+kinetra-runtime = { version = "0.4.2", path = "../kinetra-runtime" }
+kinetra-sim = { version = "0.4.2", path = "../kinetra-sim" }
+
+[lints]
+workspace = true

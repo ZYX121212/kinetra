@@ -1,0 +1,27 @@
+[package]
+name = "kinetra-hardware"
+description = "Device-owner safety guards and physical adapter boundary for Kinetra"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+layer = "hardware-adapter"
+allowed-kinetra-dependencies = ["kinetra-core"]
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+
+[lints]
+workspace = true
+
+[target."cfg(unix)".dev-dependencies]
+rustix = { version = "=1.1.4", default-features = false, features = ["std", "fs", "termios", "pty"] }
+serial2 = { version = "=0.2.38", default-features = false, features = ["unix"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+rustix = { version = "=1.1.4", default-features = false, features = ["std", "fs", "termios"], optional = true }
+
+[features]
+xl330-serial = ["dep:rustix"]

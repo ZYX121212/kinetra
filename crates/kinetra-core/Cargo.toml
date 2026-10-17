@@ -1,0 +1,14 @@
+[package]
+name = "kinetra-core"
+description = "Domain contracts for the Kinetra Physical AI runtime"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = []
+layer = "domain"
+
+[lints]
+workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "kinetra-agent"
+description = "Capability-limited Agent edge adapter for Kinetra"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = ["kinetra-core", "kinetra-protocol", "kinetra-runtime"]
+layer = "adapter"
+allowed-test-kinetra-dependencies = ["kinetra-sim", "kinetra-onnx"]
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+kinetra-protocol = { version = "0.4.2", path = "../kinetra-protocol" }
+kinetra-runtime = { version = "0.4.2", path = "../kinetra-runtime" }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+kinetra-onnx = { path = "../kinetra-onnx" }
+kinetra-sim = { path = "../kinetra-sim" }

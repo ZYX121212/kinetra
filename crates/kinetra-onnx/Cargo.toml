@@ -1,0 +1,23 @@
+[package]
+name = "kinetra-onnx"
+description = "CPU ONNX Runtime adapters for Kinetra motion, state and image contracts"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.kinetra]
+allowed-kinetra-dependencies = ["kinetra-core"]
+allowed-test-kinetra-dependencies = ["kinetra-runtime"]
+layer = "adapter"
+
+[dependencies]
+kinetra-core = { version = "0.4.2", path = "../kinetra-core" }
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "load-dynamic"] }
+sha2 = "0.11.0"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+kinetra-runtime = { version = "0.4.2", path = "../kinetra-runtime" }
