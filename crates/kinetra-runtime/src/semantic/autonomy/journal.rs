@@ -89,6 +89,19 @@ pub enum TaskTransition<I> {
         /// Ready after a visit, Completed only after the evaluator's final proof.
         phase: TaskPlanPhase,
     },
+    /// Goal accepted from a separately captured independent owner measurement.
+    GoalObserved {
+        /// Complete comparison claim; replay still requires an independent source.
+        measurement: kinetra_core::TaskGoalObservation,
+        /// Original sealed successful child.
+        execution: kinetra_core::ExecutionId,
+        /// Original child intent identity.
+        intent: kinetra_core::IntentId,
+        /// Original independent measurement source to join during replay.
+        observation: kinetra_core::EventId,
+        /// Ready after visits, Completed only after the declared final goal.
+        phase: TaskPlanPhase,
+    },
 }
 impl<I: Copy> TaskTransition<I> {
     pub(super) fn plan_bound(

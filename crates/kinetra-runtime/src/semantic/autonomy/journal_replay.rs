@@ -150,6 +150,17 @@ impl TaskJournalReplay {
     ) -> Result<TaskReplaySummary, TaskReplayError> {
         let context =
             TaskReplayWorldContext::new(expected, home, capabilities, profile, goal_config);
+        Self::world_with_context(context, input, physical)
+    }
+    /// Replays typed original records with an explicitly selected goal evidence policy.
+    /// The caller independently binds every measurement source and original root.
+    /// # Errors
+    /// Rejects incomplete, foreign or changed records, physical results or goal sources.
+    pub fn world_with_context(
+        context: TaskReplayWorldContext<'_>,
+        input: TaskReplayInput<'_>,
+        physical: &[WorldChildOutcome],
+    ) -> Result<TaskReplaySummary, TaskReplayError> {
         reconstruct(
             context,
             input.declaration,
@@ -200,6 +211,22 @@ fn reconstruct(
     physical: &[WorldChildOutcome],
     mut check_record: impl FnMut(&TaskJournalRecord<WorldMotionIntent>) -> bool,
 ) -> Result<TaskReplaySummary, TaskReplayError> {
+    if let Some(sources) = context.goal_observations {
+        if sources.len() > 32
+            || sources.len() > usize::from(context.expected.limits().motion_attempts())
+        {
+            return Err(TaskReplayError::Bounds);
+        }
+        for (i, source) in sources.iter().enumerate() {
+            if source.task() != context.expected.identity()
+                || sources[..i].iter().any(|old| {
+                    old.id() == source.id() || old.execution_id() == source.execution_id()
+                })
+            {
+                return Err(TaskReplayError::GoalObservationSource);
+            }
+        }
+    }
     let record_count = records.len();
     if declaration != context.expected {
         return Err(TaskReplayError::Declaration);
@@ -233,8 +260,7 @@ fn reconstruct(
             &record,
             physical,
             &mut consumed,
-            context.capabilities,
-            context.profile,
+            context,
         )?;
         if task.journal().produced_count() != before + 1 {
             return Err(TaskReplayError::Record { sequence });
@@ -257,6 +283,19 @@ fn reconstruct(
     if consumed[..physical.len()].iter().any(|used| !used) {
         return Err(TaskReplayError::UnusedPhysical);
     }
+    if let Some(sources) = context.goal_observations {
+        let accepted = task
+            .journal()
+            .records()
+            .filter_map(|r| match r.transition() {
+                TaskTransition::GoalObserved { observation, .. } => Some(*observation),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        if sources.iter().any(|s| !accepted.contains(&s.id())) {
+            return Err(TaskReplayError::UnusedGoalObservation);
+        }
+    }
     Ok(TaskReplaySummary {
         phase: task.phase(),
         completion: goal.completion(),
@@ -271,9 +310,10 @@ fn apply(
     record: &TaskReplayOperationRecord,
     physical: &[WorldChildOutcome],
     consumed: &mut [bool; 32],
-    capabilities: &CapabilityRegistry,
-    profile: &WorldMotionProfile,
+    context: TaskReplayWorldContext<'_>,
 ) -> Result<(), TaskReplayError> {
+    let capabilities = context.capabilities;
+    let profile = context.profile;
     let at = record.at;
     match &record.operation {
         TaskReplayOperation::ReserveWork { kind } => {
@@ -347,7 +387,13 @@ fn apply(
             task.stop(*reason, at)
                 .map_err(|e| TaskReplayError::Task(Box::new(e)))?;
         }
+        TaskReplayOperation::AcceptObservedGoal { .. } => {
+            apply_observed_goal(task, goal, context, physical, consumed, record)?;
+        }
         TaskReplayOperation::AcceptGoal { execution, intent } => {
+            if context.goal_observations.is_some() {
+                return Err(TaskReplayError::MissingGoalObservation);
+            }
             let i = physical
                 .iter()
                 .position(|o| {
@@ -362,6 +408,47 @@ fn apply(
                 .map_err(|e| TaskReplayError::Goal(Box::new(e)))?;
         }
     }
+    Ok(())
+}
+fn apply_observed_goal(
+    task: &mut TaskPlanCoordinator<WorldMotionIntent>,
+    goal: &mut VisitAndReturnEvaluator,
+    context: TaskReplayWorldContext<'_>,
+    physical: &[WorldChildOutcome],
+    consumed: &[bool; 32],
+    record: &TaskReplayOperationRecord,
+) -> Result<(), TaskReplayError> {
+    let TaskReplayOperation::AcceptObservedGoal {
+        execution,
+        intent,
+        observation,
+    } = &record.operation
+    else {
+        return Err(TaskReplayError::MissingGoalObservation);
+    };
+    let sources = context
+        .goal_observations
+        .ok_or(TaskReplayError::MissingGoalObservation)?;
+    let matching = sources
+        .iter()
+        .filter(|s| {
+            s.id() == *observation && s.execution_id() == *execution && s.intent_id() == *intent
+        })
+        .collect::<Vec<_>>();
+    if matching.len() != 1 {
+        return Err(TaskReplayError::MissingGoalObservation);
+    }
+    let i = physical
+        .iter()
+        .position(|o| {
+            o.settlement().execution_id() == *execution && o.settlement().intent_id() == *intent
+        })
+        .ok_or(TaskReplayError::MissingPhysical)?;
+    if !consumed[i] {
+        return Err(TaskReplayError::MissingPhysical);
+    }
+    goal.apply_observation(task, &physical[i], matching[0], record.at)
+        .map_err(|e| TaskReplayError::Goal(Box::new(e)))?;
     Ok(())
 }
 fn unsubmitted(
@@ -411,6 +498,13 @@ const fn work_kinds() -> [TaskWorkKind; 7] {
 /// Named independent task replay rejection preserving original causes.
 #[derive(Debug)]
 pub enum TaskReplayError {
+    /// Explicit goal measurement policy/source was not independently supplied.
+    MissingGoalObservation,
+    /// Independent observation source is duplicated or belongs to a foreign task.
+    GoalObservationSource,
+    /// An independently selected goal source was not consumed by the original record.
+    UnusedGoalObservation,
+
     /// Source or physical outcome count exceeds immutable finite ceilings.
     Bounds,
     /// Producer loss or count mismatch cannot be hidden by a retained prefix.

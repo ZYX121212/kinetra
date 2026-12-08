@@ -228,6 +228,7 @@ async fn real_loopback_runifold_translates_both_protocols_and_original_results()
             .expect("http");
         let mut c = conversation(provider);
         let client = BrainClient {
+            strict_client: None,
             client: OpenAiClient::new(config)
                 .with_http_client(http)
                 .with_capabilities(ModelCapabilities {
@@ -458,3 +459,172 @@ fn per_response_input_limit_preserves_original_admission_and_poisoned_continuati
         }
     }
 }
+
+#[test]
+fn native_learning_tool_guidance_preserves_exact_offers_schemas_and_budget_bounds() {
+    for provider in [BrainProvider::OpenAi, BrainProvider::DeepSeek] {
+        for kind in [
+            ToolKind::ReadContext,
+            ToolKind::DiscoverCapabilities,
+            ToolKind::SearchReferences,
+            ToolKind::SubmitDanceCandidate,
+            ToolKind::TrialDanceCandidate,
+            ToolKind::ExecuteDanceCandidate,
+        ] {
+            let tools = AllowedTools::new(&[kind]).expect("independent one-tool allowlist");
+            let original_schema = tools.schemas()[0]["parameters"].clone();
+            let mut conversation = BrainConversation::new(
+                BrainConfig::new(provider, "fixture-model").expect("config"),
+                "Controlled native request inspection; no actual provider or execution.",
+                tools,
+                Instant::now() + Duration::from_secs(5),
+            )
+            .expect("bounded conversation");
+            let request = conversation.begin().expect("native request");
+            assert_eq!(request.tools.len(), 1);
+            let tool = &request.tools[0];
+            assert_eq!(tool.name, kind.name());
+            assert_eq!(tool.input_schema, original_schema);
+            assert_eq!(
+                request.tool_choice,
+                runifold::model::ToolChoice::Named {
+                    name: kind.name().into(),
+                }
+            );
+            assert!(tool.description.is_ascii() && tool.description.len() < 1024);
+            assert!(tool.metadata.is_empty());
+            assert_eq!(request.generation.max_output_tokens, Some(2000));
+            if kind == ToolKind::SubmitDanceCandidate {
+                assert!(
+                    tool.description.contains("RELATIVE") || tool.description.contains("relative")
+                );
+                assert!(tool.description.contains("BOTH linear and angular"));
+                assert!(tool.description.contains("settling/verification"));
+                assert!(
+                    tool.description
+                        .contains("Rejection consumes original budget")
+                );
+                assert!(tool.input_schema["properties"].get("duration_ms").is_none());
+                assert_eq!(
+                    tool.input_schema["properties"]["cues"]["items"]["properties"]["heading_milliradians"]
+                        ["maximum"],
+                    500
+                );
+            }
+            if kind == ToolKind::ReadContext {
+                assert!(
+                    tool.description
+                        .contains("not a fresh observation or permission")
+                );
+            }
+            if kind == ToolKind::ExecuteDanceCandidate {
+                assert!(tool.description.contains("verified formal result"));
+            }
+            assert!(input_budget::request_record(&request).is_ok());
+            assert_eq!(conversation.usage().turns, 1);
+            assert!(conversation.begin().is_err());
+            assert_eq!(conversation.usage().turns, 1);
+        }
+    }
+}
+
+fn evidence_conversation(kinds: &[ToolKind]) -> BrainConversation {
+    let original =
+        crate::learning_context_declaration(include_str!("learning_context_actual_bootstrap.json"))
+            .expect("original typed task");
+    BrainConversation::for_learning_evidence_task(
+        BrainConfig::new(BrainProvider::DeepSeek, "deepseek-v4-pro").expect("config"),
+        &original,
+        "Controlled original task; no provider invocation or execution.",
+        AllowedTools::new(kinds).expect("tools"),
+        Instant::now() + Duration::from_secs(5),
+    )
+    .expect("explicit learning conversation")
+}
+#[test]
+fn window16_requests_a_native_tool_and_retains_exact_single_tool_choice() {
+    let kinds = [
+        ToolKind::SubmitDanceCandidate,
+        ToolKind::ReadEvidence,
+        ToolKind::ReadMemory,
+    ];
+    let mut current = evidence_conversation(&kinds);
+    let request = current.begin().expect("new request");
+    assert_eq!(request.tool_choice, runifold::model::ToolChoice::Required);
+    assert_eq!(
+        request.provider_options["deepseek"]["thinking"]["type"],
+        "disabled"
+    );
+    let [ContentPart::Text { text }] = request
+        .messages
+        .last()
+        .expect("current offer")
+        .content
+        .as_slice()
+    else {
+        panic!("current offer text");
+    };
+    let offer: serde_json::Value = serde_json::from_str(text).expect("frame");
+    assert_eq!(offer["tool_choice"], json!({"type":"required"}));
+    assert_eq!(
+        request.metadata["kinetra_state_window"]["profile"]["version"],
+        25
+    );
+    let mut legacy = evidence_conversation(&kinds);
+    legacy.rules.history = window::HistoryMode::LearningEvidenceRecovery;
+    assert_eq!(
+        legacy.begin().expect("legacy request").tool_choice,
+        runifold::model::ToolChoice::Auto
+    );
+    let mut single = evidence_conversation(&[ToolKind::ReadContext]);
+    assert_eq!(
+        single.begin().expect("single request").tool_choice,
+        runifold::model::ToolChoice::Named {
+            name: "read_context".into()
+        }
+    );
+}
+#[test]
+fn window16_original_v15_text_and_broken_markup_cannot_become_tool_or_completion() {
+    let original: ModelResponse = serde_json::from_str(include_str!(
+        "learning_evidence_actual_window15_response.json"
+    ))
+    .expect("original text-only native response");
+    assert_eq!(original.finish_reason, FinishReason::Stop);
+    assert_eq!(original.usage.output_tokens, 285);
+    let kinds = [
+        ToolKind::SubmitDanceCandidate,
+        ToolKind::ReadEvidence,
+        ToolKind::ReadMemory,
+    ];
+    let mut old = evidence_conversation(&kinds);
+    old.rules.history = window::HistoryMode::LearningEvidenceRecovery;
+    old.begin().expect("original v15 request");
+    assert!(
+        old.accept(original.clone()).is_ok(),
+        "original v15 acceptance remains unchanged; Supervisor still refuses completion"
+    );
+    let mut current = evidence_conversation(&kinds);
+    current.begin().expect("required request");
+    let before = current.messages.clone();
+    assert!(matches!(
+        current.accept(original),
+        Err(OpenAiError::InvalidResponse)
+    ));
+    assert_eq!(current.messages, before);
+    assert!(current.pending.is_none());
+    assert!(current.seen.is_empty());
+    assert_eq!(current.usage().turns, 1);
+    assert_eq!(current.usage().tokens, 10_000);
+    assert_eq!(current.usage().tool_calls, 0);
+    assert!(matches!(
+        current.begin(),
+        Err(OpenAiError::UncertainResponse)
+    ));
+}
+
+#[path = "brain_research_capacity_tests.rs"]
+mod research_capacity;
+
+#[path = "brain_native_selector_tests.rs"]
+mod native_selectors;

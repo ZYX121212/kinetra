@@ -19,6 +19,7 @@ where
             &conversation.original_context,
             conversation.deadline,
             conversation.maximum_tokens,
+            conversation.rules,
         )
         .map_err(record_error)?;
     let checked = std::time::Instant::now();
@@ -79,6 +80,7 @@ pub(super) async fn tool_result(
             &conversation.original_context,
             conversation.deadline,
             conversation.maximum_tokens,
+            conversation.rules,
         )
         .map_err(record_error)?;
     // Guard before creating a result record; wrong/duplicate caller identities do

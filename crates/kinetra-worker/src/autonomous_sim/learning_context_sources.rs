@@ -170,12 +170,17 @@ impl Catalog {
         let mut materials = Vec::with_capacity(self.items.len());
         for item in &self.items {
             let bytes = cold(&self.directory, &item.pin, until)?;
-            let document: Value = build(
+            // Validate JSON without reserializing its numbers or changing original bytes.
+            let _: Value = build(
                 "cold bounded source material",
                 serde_json::from_slice(&bytes),
             )?;
-            materials.push(json!({"cause":format!("{:032x}",item.source.record().cause().as_u128()),
-                "kind":format!("{:?}",item.source.kind()),"sha256":item.pin.digest,"document":document}));
+            let original = build("original UTF-8 source material", String::from_utf8(bytes))?;
+            materials.push(
+                json!({"cause":format!("{:032x}",item.source.record().cause().as_u128()),
+                "kind":format!("{:?}",item.source.kind()),"sha256":item.pin.digest,
+                "encoding":"original-json-utf8-v1","document_json":original}),
+            );
             for child in &item.children {
                 cold(&self.directory, child, until)?;
                 physical_children += usize::from(child.episode.is_some());
@@ -196,6 +201,98 @@ impl Catalog {
             manifest: self.manifest(),
             materials,
         })
+    }
+    /// Recheck a selected historical record against the current owner catalog and pins.
+    /// Without an operator binding, Memory is refused.
+    #[cfg(test)]
+    pub(in crate::autonomous_sim::learning_session) fn evidence(
+        &self,
+        current: &Self,
+        request: &kinetra_protocol::LearningEvidenceRequest,
+        until: Instant,
+    ) -> Result<Value, OwnerError> {
+        self.evidence_with_access(current, request, until, None)
+    }
+    pub(in crate::autonomous_sim::learning_session) fn evidence_with_access(
+        &self,
+        current: &Self,
+        request: &kinetra_protocol::LearningEvidenceRequest,
+        until: Instant,
+        access: Option<&mut crate::autonomous_sim::evidence::MemoryEvidenceReader>,
+    ) -> Result<Value, OwnerError> {
+        self.check_root()?;
+        current.check_root()?;
+        if self.task != current.task
+            || self.inode != current.inode
+            || self.directory != current.directory
+        {
+            return Err(OwnerError::Scope);
+        }
+        let item = self
+            .items
+            .get(usize::from(request.source_index()))
+            .ok_or(OwnerError::Scope)?;
+        if item.pin.digest != request.source_sha256()
+            || !current
+                .items
+                .iter()
+                .any(|now| now.source == item.source && now.pin.digest == item.pin.digest)
+        {
+            return Err(OwnerError::Scope);
+        }
+        let bytes = cold(&self.directory, &item.pin, until)?;
+        let document = build("original evidence UTF-8", std::str::from_utf8(&bytes))?;
+        let _: Value = build("original evidence JSON", serde_json::from_str(document))?;
+        for child in &item.children {
+            cold(&self.directory, child, until)?;
+        }
+        let memory_access = if item.source.kind() == LearningContextSourceKind::MemoryReply {
+            Some(build(
+                "current selected Memory access",
+                access
+                    .ok_or(OwnerError::Scope)?
+                    .verify(document, self.task, until),
+            )?)
+        } else {
+            None
+        };
+        let start = usize::try_from(request.offset()).map_err(|_| OwnerError::Scope)?;
+        if start >= document.len() || !document.is_char_boundary(start) {
+            return Err(OwnerError::Scope);
+        }
+        let mut end = start
+            .checked_add(usize::from(request.maximum_bytes()))
+            .ok_or(OwnerError::Scope)?
+            .min(document.len());
+        while !document.is_char_boundary(end) {
+            end -= 1;
+        }
+        if end == start {
+            return Err(OwnerError::Scope);
+        }
+        self.check_root()?;
+        current.check_root()?;
+        if Instant::now() >= until {
+            return Err(OwnerError::Scope);
+        }
+        let source = item.source;
+        let mut value = json!({"source_index":request.source_index(),"source_sha256":item.pin.digest,
+            "source_bytes":bytes.len(),"kind":format!("{:?}",source.kind()),
+            "original_record":{"task_id":format!("{:032x}",source.task().id().as_u128()),
+                "session_id":format!("{:032x}",source.task().session().as_u128()),
+                "cause":format!("{:032x}",source.record().cause().as_u128()),"version":source.record().version(),
+                "recorded_at_nanos":source.recorded_at().as_nanos(),
+                "clock_kind":"simulation","clock_id":format!("{:032x}",source.recorded_at().domain().id().get()),
+                "declared_at_nanos":source.task().declared_at().as_nanos(),"task_deadline_nanos":source.task().deadline().as_nanos(),
+                "principal_id":format!("{:032x}",source.task().principal().as_u128()),
+                "revision":source.revision().map(SkillRevision::get)},
+            "original_manifest_record":self.manifest()["sources"][usize::from(request.source_index())],
+            "offset":start,"next_offset":end,"returned_bytes":end-start,"reaches_end":end==document.len(),
+            "complete_document_included":start==0 && end==document.len(),"content_utf8":&document[start..end]});
+        if let Some(proof) = memory_access {
+            value["selected_memory_access"] = proof;
+        }
+        Ok(value)
     }
     fn manifest(&self) -> Value {
         json!({"version":1,"task_id":format!("{:032x}",self.task.id().as_u128()),
@@ -386,4 +483,54 @@ pub(in crate::autonomous_sim::learning_session) fn whole_digest(
     bytes: &[u8],
 ) -> Result<[u8; 32], OwnerError> {
     digest(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn cold_material_preserves_original_decimal_text_and_unicode_bytes() {
+        let mut owner = super::super::super::LearningOwner::new().expect("original owner");
+        owner
+            .archive
+            .publish_source(
+                LearningContextSourceKind::Reference,
+                "precision-reference.json",
+                owner.at,
+                None,
+                &json!({"x_meters":0.095_082_036_520_025_13_f64,
+                "text":"原始来源：保留引号 \" 与换行\n"}),
+                Vec::new(),
+            )
+            .expect("original controlled source publication");
+        let directory = PathBuf::from(owner.archive.directory());
+        let original = fs::read(directory.join("precision-reference.json")).expect("cold original");
+        assert!(
+            std::str::from_utf8(&original)
+                .expect("UTF-8")
+                .contains("0.09508203652002513")
+        );
+        let captured = owner
+            .archive
+            .context_catalog()
+            .scan(Instant::now() + std::time::Duration::from_secs(2))
+            .expect("whole original byte verification");
+        let material = captured
+            .materials
+            .as_array()
+            .expect("bounded materials")
+            .iter()
+            .find(|m| m["kind"] == "Reference")
+            .expect("exact source material");
+        assert_eq!(material["encoding"], "original-json-utf8-v1");
+        assert_eq!(
+            material["document_json"]
+                .as_str()
+                .expect("original JSON text")
+                .as_bytes(),
+            original
+        );
+        assert!(material.get("document").is_none());
+        fs::remove_dir_all(directory).expect("owned test evidence cleanup");
+    }
 }

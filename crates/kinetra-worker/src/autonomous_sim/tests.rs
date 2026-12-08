@@ -373,7 +373,7 @@ fn goal_clock_is_resampled_after_replay_and_delayed_goal_proof_closes_new_work()
         .expect_err("new decision time rejects old feedback");
     assert_eq!(reads, 2);
     assert!(
-        matches!(error, OwnerError::Goal {source, closing: None} if matches!(*source, kinetra_runtime::VisitGoalError::StaleFeedback))
+        matches!(error, OwnerError::Goal {source, closing: None, ..} if matches!(*source, kinetra_runtime::VisitGoalError::StaleFeedback))
     );
     assert!(
         owner

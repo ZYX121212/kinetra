@@ -70,21 +70,7 @@ impl Options {
         }
         let contexts = contexts
             .into_iter()
-            .map(|input| -> Result<ContextQueryArchive> {
-                let prepared = ContextQueryArchive::read_from(&mut File::open(
-                    directory.join(format!("context-query-{input}.pb")),
-                )?)?;
-                let path = directory.join(format!("context-expired-{input}.pb"));
-                match File::open(path) {
-                    Ok(mut file) => {
-                        let delivered = ContextQueryArchive::read_from(&mut file)?;
-                        prepared.verify_delivery_expiry(&delivered)?;
-                        Ok(delivered)
-                    }
-                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(prepared),
-                    Err(error) => Err(error.into()),
-                }
-            })
+            .map(|input| -> Result<ContextQueryArchive> { delivered_context(directory, input) })
             .collect::<Result<Vec<_>>>()?;
         let scope = MemoryScope::new(original.identity().principal(), self.robot)?;
         Ok(if contexts.is_empty() {
@@ -94,6 +80,21 @@ impl Options {
                 close, records, original, scope, &queries, &contexts,
             )?
         })
+    }
+}
+/// Cold selection accepts only a strictly bound actual delivery-expiry receipt.
+fn delivered_context(directory: &std::path::Path, input: u16) -> Result<ContextQueryArchive> {
+    let prepared = ContextQueryArchive::read_from(&mut File::open(
+        directory.join(format!("context-query-{input}.pb")),
+    )?)?;
+    match File::open(directory.join(format!("context-expired-{input}.pb"))) {
+        Ok(mut file) => {
+            let delivered = ContextQueryArchive::read_from(&mut file)?;
+            prepared.verify_delivery_expiry(&delivered)?;
+            Ok(delivered)
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(prepared),
+        Err(error) => Err(error.into()),
     }
 }
 /// Prepared data stays original; only one exactly bound expiry/capacity refusal may replace delivery.
@@ -182,6 +183,74 @@ mod tests {
         AgentMemoryReadCompletion, AgentMemoryReadHealth, AgentMemoryRejectionCode,
         MemoryQueryOutcome,
     };
+    #[test]
+    fn cold_context_delivery_preserves_preparation_and_refuses_corrupt_or_unbound_expiry() {
+        use kinetra_protocol::{
+            AgentContextQueryRejected, AgentContextRejectionCode, ContextQueryOutcome,
+        };
+        let raw: serde_json::Value = serde_json::from_str(include_str!(
+            "../../kinetra-openai/src/context_actual_healthy_reply.json"
+        ))
+        .expect("actual original Worker bridge");
+        let hex = raw["context_query_archive_hex"]
+            .as_str()
+            .expect("original hex");
+        let bytes = (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).expect("original hex byte"))
+            .collect::<Vec<_>>();
+        let prepared = ContextQueryArchive::decode_with_digest(&bytes)
+            .expect("cold original")
+            .0;
+        let ContextQueryOutcome::Response(response) = prepared.outcome() else {
+            panic!("original preparation");
+        };
+        let directory = std::env::temp_dir().join(format!(
+            "kinetra-cold-context-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::create_dir(&directory).expect("exclusive test directory");
+        std::fs::write(directory.join("context-query-7.pb"), &bytes).expect("original source");
+        assert_eq!(
+            delivered_context(&directory, 7).expect("original without override"),
+            prepared
+        );
+        let path = directory.join("context-expired-7.pb");
+        for case in 0..4 {
+            let rejected = AgentContextQueryRejected::new(
+                response.request().clone(),
+                response.archive().recorded_packet().assembled_at(),
+                if case == 1 {
+                    AgentContextRejectionCode::Capacity
+                } else {
+                    AgentContextRejectionCode::Expired
+                },
+                Some(response.ordinal() + u16::from(case == 2)),
+                Some(std::time::Duration::from_millis(150)),
+            )
+            .expect("valid standalone receipt");
+            let expired =
+                ContextQueryArchive::new(ContextQueryOutcome::Rejected(Box::new(rejected)));
+            let data = if case == 3 {
+                b"damaged delivery".to_vec()
+            } else {
+                expired.encode().expect("canonical receipt")
+            };
+            std::fs::write(&path, data).expect("actual delivery source");
+            let actual = delivered_context(&directory, 7);
+            if case == 0 {
+                assert_eq!(actual.expect("bound expiry"), expired);
+            } else {
+                assert!(actual.is_err(), "refuse actual source {case}");
+            }
+            assert_eq!(
+                std::fs::read(directory.join("context-query-7.pb")).expect("prepared retained"),
+                bytes
+            );
+        }
+        std::fs::remove_dir_all(directory).expect("owned test sources");
+    }
     fn at(n: u64) -> Timestamp {
         Timestamp::from_nanos(ClockDomain::monotonic(7).expect("original clock"), n)
     }

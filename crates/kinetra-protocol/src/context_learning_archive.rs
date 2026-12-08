@@ -34,7 +34,9 @@ impl LearningContextArchive {
     /// # Errors
     /// Rejects actual encoded capacity, invalid scalar representation or closed JSON errors.
     pub fn encode(&self) -> Result<Vec<u8>, Error> {
-        let body = codec::encode(&self.packet)?;
+        Self::envelope(&codec::encode(&self.packet)?)
+    }
+    fn envelope(body: &[u8]) -> Result<Vec<u8>, Error> {
         if body.len() > MAX_CONTEXT_ARCHIVE_BYTES - 48 {
             return Err(Error::Capacity);
         }
@@ -48,11 +50,11 @@ impl LearningContextArchive {
         );
         let mut hash = Sha256::new();
         hash.update(&prefix);
-        hash.update(&body);
+        hash.update(body);
         let mut encoded = Vec::with_capacity(body.len() + 48);
         encoded.extend_from_slice(&prefix);
         encoded.extend_from_slice(&hash.finalize());
-        encoded.extend_from_slice(&body);
+        encoded.extend_from_slice(body);
         Ok(encoded)
     }
     /// Reopens a complete exact-version record and returns its whole original SHA.
@@ -88,6 +90,20 @@ impl LearningContextArchive {
             Self::new(codec::decode(&bytes[48..])?),
             Sha256::digest(bytes).into(),
         ))
+    }
+    /// Reopens a historical canonical body against the complete original archive SHA.
+    /// This reconstructs the existing exact-version envelope without changing its bytes.
+    /// A matching checksum does not authenticate a producer, renew observations or grant
+    /// source access/authority. Callers must independently bind the original declaration.
+    /// # Errors
+    /// Rejects oversized bodies, a different original SHA, noncanonical or malformed data,
+    /// and invalid task/usage/source/observation bindings under the existing codec.
+    pub fn decode_body_with_digest(body: &[u8], original_digest: [u8; 32]) -> Result<Self, Error> {
+        let bytes = Self::envelope(body)?;
+        if <Sha256 as Digest>::digest(&bytes).as_slice() != original_digest {
+            return Err(Error::Checksum);
+        }
+        Self::decode_with_digest(&bytes).map(|(archive, _)| archive)
     }
     /// Reads no more than the complete ceiling plus a sentinel outside control.
     /// # Errors

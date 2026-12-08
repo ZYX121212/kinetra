@@ -72,10 +72,11 @@ pub(super) struct Reader {
     pending: Option<Pending>,
     retired: Vec<MemoryLookupId>,
     reads: u16,
+    access: Option<super::super::evidence::MemoryEvidenceAccess>,
 }
 impl Reader {
     pub(super) fn bind(config: Option<Config>, owner: &LearningOwner) -> Result<Self, OwnerError> {
-        let (service, scope) = if let Some(config) = config {
+        let (service, scope, access) = if let Some(config) = config {
             let scope = build(
                 "learning scope",
                 MemoryScope::new(
@@ -84,15 +85,18 @@ impl Reader {
                 ),
             )?;
             learning_repository(&config.directory, scope)?;
+            let access =
+                super::super::evidence::MemoryEvidenceAccess::new(config.directory.clone(), scope);
             (
                 Some(build(
                     "learning ordinary reader",
                     MemoryLookupService::spawn(config.directory, scope),
                 )?),
                 Some(scope),
+                Some(access),
             )
         } else {
-            (None, None)
+            (None, None, None)
         };
         Ok(Self {
             service,
@@ -100,7 +104,11 @@ impl Reader {
             pending: None,
             retired: Vec::with_capacity(MEMORY_IO_SLOTS),
             reads: 0,
+            access,
         })
+    }
+    pub(super) fn evidence_access(&self) -> Option<super::super::evidence::MemoryEvidenceAccess> {
+        self.access.clone()
     }
     pub(super) const fn reads(&self) -> u16 {
         self.reads

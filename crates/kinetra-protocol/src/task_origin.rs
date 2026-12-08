@@ -19,6 +19,16 @@ use std::{
 
 /// Exact offline task origin version, independent of task/live protocol versions.
 pub const TASK_ORIGIN_ARCHIVE_VERSION: u32 = 1;
+/// Explicit original policy requiring independently recorded owner goal measurements.
+pub const OBSERVED_GOAL_TASK_ORIGIN_VERSION: u32 = 2;
+/// Immutable originally declared goal-evidence policy; no execution authority.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskGoalEvidencePolicy {
+    /// Original sealed physical feedback must still be fresh at goal evaluation.
+    OriginalOutcome,
+    /// A new independent owner measurement verifies a settled successful child.
+    IndependentObservation,
+}
 /// Maximum complete envelope, bounded before Protobuf decoding or file reading.
 pub const MAX_TASK_ORIGIN_ARCHIVE_BYTES: usize = 4096;
 
@@ -34,6 +44,7 @@ pub struct TaskOriginArchive {
     generation: RuntimeGenerationId,
     declaration: TaskDeclaration,
     home: StateSnapshot<MotionObservation>,
+    goal_evidence: TaskGoalEvidencePolicy,
 }
 impl TaskOriginArchive {
     /// Decodes the entire canonical original envelope and fingerprints those exact bytes.
@@ -72,7 +83,34 @@ impl TaskOriginArchive {
             generation,
             declaration,
             home,
+            goal_evidence: TaskGoalEvidencePolicy::OriginalOutcome,
         })
+    }
+    /// Declares the v2 policy before a new task runs; it never changes old bytes.
+    /// # Errors
+    /// Rejects the same original identity, anchor, clock and validity violations as `new`.
+    pub fn new_with_goal_observations(
+        runtime: RuntimeId,
+        generation: RuntimeGenerationId,
+        declaration: TaskDeclaration,
+        home: StateSnapshot<MotionObservation>,
+    ) -> Result<Self, TaskOriginError> {
+        let mut original = Self::new(runtime, generation, declaration, home)?;
+        original.goal_evidence = TaskGoalEvidencePolicy::IndependentObservation;
+        Ok(original)
+    }
+    /// Exact original archive version, including its immutable goal-evidence policy.
+    #[must_use]
+    pub const fn version(&self) -> u32 {
+        match self.goal_evidence {
+            TaskGoalEvidencePolicy::OriginalOutcome => TASK_ORIGIN_ARCHIVE_VERSION,
+            TaskGoalEvidencePolicy::IndependentObservation => OBSERVED_GOAL_TASK_ORIGIN_VERSION,
+        }
+    }
+    /// Returns the immutable originally declared goal evidence policy.
+    #[must_use]
+    pub const fn goal_evidence_policy(&self) -> TaskGoalEvidencePolicy {
+        self.goal_evidence
     }
     /// Returns the original runtime reference, not authenticated provenance.
     #[must_use]
@@ -99,7 +137,10 @@ impl TaskOriginArchive {
     /// Rejects bytes beyond the fixed capacity; never truncates original fields.
     pub fn encode(&self) -> Result<Vec<u8>, TaskOriginError> {
         let body = dto::TaskOriginArchive {
-            version: TASK_ORIGIN_ARCHIVE_VERSION,
+            version: match self.goal_evidence {
+                TaskGoalEvidencePolicy::OriginalOutcome => TASK_ORIGIN_ARCHIVE_VERSION,
+                TaskGoalEvidencePolicy::IndependentObservation => OBSERVED_GOAL_TASK_ORIGIN_VERSION,
+            },
             runtime_id: id(self.runtime.as_u128()),
             runtime_generation: id(self.generation.as_u128()),
             task_declaration: encode_agent_task_declaration(&self.declaration),
@@ -137,7 +178,10 @@ impl TaskOriginArchive {
         if body.encode_to_vec() != outer.body {
             return Err(TaskOriginError::Noncanonical);
         }
-        if body.version != TASK_ORIGIN_ARCHIVE_VERSION {
+        if !matches!(
+            body.version,
+            TASK_ORIGIN_ARCHIVE_VERSION | OBSERVED_GOAL_TASK_ORIGIN_VERSION
+        ) {
             return Err(TaskOriginError::Version(body.version));
         }
         let runtime =
@@ -170,7 +214,11 @@ impl TaskOriginArchive {
             valid_until,
         )
         .map_err(TaskOriginError::Snapshot)?;
-        Self::new(
+        (if body.version == OBSERVED_GOAL_TASK_ORIGIN_VERSION {
+            Self::new_with_goal_observations
+        } else {
+            Self::new
+        })(
             runtime,
             generation,
             decode_agent_task_declaration(&body.task_declaration).map_err(TaskOriginError::Task)?,
@@ -246,7 +294,7 @@ impl TaskOriginArchive {
         Ok(())
     }
 }
-fn encode_home(value: MotionObservation) -> dto::TaskHomeObservation {
+pub(crate) fn encode_home(value: MotionObservation) -> dto::TaskHomeObservation {
     let pose = value.pose();
     let velocity = value.velocity();
     dto::TaskHomeObservation {
@@ -262,7 +310,9 @@ fn encode_home(value: MotionObservation) -> dto::TaskHomeObservation {
         yaw_radians_per_second: Some(velocity.yaw_radians_per_second()),
     }
 }
-fn decode_home(value: dto::TaskHomeObservation) -> Result<MotionObservation, EvidenceError> {
+pub(crate) fn decode_home(
+    value: dto::TaskHomeObservation,
+) -> Result<MotionObservation, EvidenceError> {
     decode_observation(wire::MotionObservation {
         device_id: value.device_id,
         observed_at: value.observed_at,

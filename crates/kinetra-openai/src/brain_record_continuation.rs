@@ -134,7 +134,12 @@ impl BrainContinuationHistory {
                 }
                 prior = t.decision.recorded_nanos();
             }
-            crate::brain_record_store::payload(&messages, MAX_CONTEXT_BYTES)?;
+            crate::brain_record_store::payload(
+                &messages,
+                crate::brain_record::profile::Mode::read(root)?
+                    .history()
+                    .capacity(),
+            )?;
         }
         Ok(Self { budget })
     }

@@ -6,6 +6,7 @@ use kinetra_runtime::{
     TaskReplayWorldContext, VisitGoalConfig, WorldChildOutcome, WorldMotionProfile,
 };
 
+#[cfg(test)]
 pub(super) fn replay(
     archive: &TaskTransitionArchive,
     expected: &kinetra_protocol::TaskOriginArchive,
@@ -14,6 +15,25 @@ pub(super) fn replay(
     profile: &WorldMotionProfile,
     goal_config: VisitGoalConfig,
 ) -> Result<TaskReplaySummary, OwnerError> {
+    replay_observed(
+        archive,
+        expected,
+        physical,
+        capabilities,
+        profile,
+        goal_config,
+        &[],
+    )
+}
+pub(super) fn replay_observed(
+    archive: &TaskTransitionArchive,
+    expected: &kinetra_protocol::TaskOriginArchive,
+    physical: &[WorldChildOutcome],
+    capabilities: &CapabilityRegistry,
+    profile: &WorldMotionProfile,
+    goal_config: VisitGoalConfig,
+    observations: &[kinetra_core::TaskGoalObservation],
+) -> Result<TaskReplaySummary, OwnerError> {
     let context = TaskReplayWorldContext::new(
         expected.declaration(),
         expected.home(),
@@ -21,7 +41,23 @@ pub(super) fn replay(
         profile,
         goal_config,
     );
+    let context = goal_context(expected, context, observations)?;
     verify(archive, expected, physical, capabilities, context, None)
+}
+fn goal_context<'a>(
+    root: &kinetra_protocol::TaskOriginArchive,
+    context: TaskReplayWorldContext<'a>,
+    sources: &'a [kinetra_core::TaskGoalObservation],
+) -> Result<TaskReplayWorldContext<'a>, OwnerError> {
+    match root.goal_evidence_policy() {
+        kinetra_protocol::TaskGoalEvidencePolicy::OriginalOutcome if sources.is_empty() => {
+            Ok(context)
+        }
+        kinetra_protocol::TaskGoalEvidencePolicy::IndependentObservation => {
+            Ok(context.with_goal_observations(sources))
+        }
+        kinetra_protocol::TaskGoalEvidencePolicy::OriginalOutcome => Err(OwnerError::Scope),
+    }
 }
 fn verify(
     archive: &TaskTransitionArchive,
@@ -124,7 +160,7 @@ pub(super) fn progress_source(
     )?;
     if reference.kind() != kinetra_core::MemorySourceKind::Task
         || reference.digest() != digest
-        || reference.version().get() != u64::from(kinetra_protocol::TASK_PROGRESS_ARCHIVE_VERSION)
+        || reference.version().get() != u64::from(archive.version())
         || reference.task() != expected.declaration().identity()
     {
         return Err(OwnerError::Scope);
@@ -151,6 +187,11 @@ pub(super) fn progress_source(
         &profile,
         goal,
     );
+    let observations = archive
+        .goal_observations()
+        .map(|s| s.observation().clone())
+        .collect::<Vec<_>>();
+    let context = goal_context(expected, context, &observations)?;
     let mut records = Vec::with_capacity(archive.task().produced_count());
     verify(
         archive.task(),
@@ -255,7 +296,7 @@ pub(crate) fn read_progress_source(
             expected.declaration().identity(),
             kinetra_core::MemorySourceKind::Task,
             digest,
-            kinetra_core::StateVersion::new(kinetra_protocol::TASK_PROGRESS_ARCHIVE_VERSION.into()),
+            kinetra_core::StateVersion::new(archive.version().into()),
             last,
         ),
     )?;

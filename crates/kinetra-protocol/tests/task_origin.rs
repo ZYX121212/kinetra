@@ -136,7 +136,7 @@ fn origin_refuses_each_corrupted_byte_truncated_prefix_and_trailing_data() {
 #[test]
 fn origin_rehashed_bytes_still_require_original_consistent_anchor_metadata() {
     for bytes in [
-        mutated(|v| v.version = 2),
+        mutated(|v| v.version = 3),
         mutated(|v| v.runtime_id = vec![0; 16]),
         mutated(|v| v.runtime_generation = vec![0; 16]),
         mutated(|v| v.state_version = 0),
@@ -276,4 +276,173 @@ fn origin_real_file_sync_close_reopen_preserves_private_bytes_and_never_overwrit
         fs::read(&partial).expect("partial retained"),
         b"incomplete original"
     );
+}
+
+#[test]
+fn new_goal_policy_is_explicit_in_original_root_and_never_upgrades_legacy_bytes() {
+    let old = origin();
+    let old_bytes = old.encode().expect("original v1 bytes");
+    let new = TaskOriginArchive::new_with_goal_observations(
+        old.runtime_id(),
+        old.generation(),
+        old.declaration().clone(),
+        old.home().clone(),
+    )
+    .expect("explicit v2");
+    assert_eq!(old.version(), 1);
+    assert_eq!(new.version(), 2);
+    assert_ne!(new.encode().expect("v2 bytes"), old_bytes);
+    assert_eq!(
+        TaskOriginArchive::decode(&old_bytes).expect("legacy root"),
+        old
+    );
+    assert_eq!(
+        TaskOriginArchive::decode(&new.encode().expect("v2")).expect("new root"),
+        new
+    );
+}
+
+fn goal_measurement() -> kinetra_core::TaskGoalObservation {
+    let root = origin();
+    let old = root.home().state();
+    let at = at(100);
+    let state = MotionObservation::new(old.device_id(), at, old.pose(), old.velocity());
+    kinetra_core::TaskGoalObservation::new(
+        kinetra_core::EventId::from_u128(17),
+        root.declaration().identity(),
+        kinetra_core::ExecutionId::from_u128(18),
+        kinetra_core::IntentId::from_u128(19),
+        StateSnapshot::new(
+            state,
+            StateVersion::new(11),
+            root.home().source(),
+            at,
+            at.checked_add(std::time::Duration::from_nanos(10))
+                .expect("expiry"),
+        )
+        .expect("snapshot"),
+    )
+    .expect("new measurement")
+}
+#[test]
+fn goal_measurement_archive_preserves_original_scope_and_float_bits_and_refuses_corruption() {
+    use kinetra_protocol::TaskGoalObservationArchive;
+    let root = origin();
+    let source = goal_measurement();
+    let archive = TaskGoalObservationArchive::new(root.runtime_id(), root.generation(), source);
+    let bytes = archive.encode().expect("canonical goal source");
+    let reopened = TaskGoalObservationArchive::decode(&bytes).expect("cold decode");
+    assert_eq!(reopened, archive);
+    assert_eq!(
+        reopened
+            .observation()
+            .snapshot()
+            .state()
+            .pose()
+            .x_meters()
+            .to_bits(),
+        (-0.0_f64).to_bits()
+    );
+    assert_eq!(
+        reopened
+            .observation()
+            .snapshot()
+            .state()
+            .velocity()
+            .yaw_radians_per_second()
+            .to_bits(),
+        (-0.0_f64).to_bits()
+    );
+    assert!(
+        reopened
+            .observation()
+            .snapshot()
+            .require_fresh_at(at(110))
+            .is_err()
+    );
+    for i in 0..bytes.len() {
+        let mut changed = bytes.clone();
+        changed[i] ^= 1;
+        assert!(
+            TaskGoalObservationArchive::decode(&changed).is_err(),
+            "byte {i}"
+        );
+        assert!(
+            TaskGoalObservationArchive::decode(&bytes[..i]).is_err(),
+            "prefix {i}"
+        );
+    }
+    let mut trailing = bytes.clone();
+    trailing.push(0);
+    assert!(TaskGoalObservationArchive::decode(&trailing).is_err());
+    let mut reader = Cursor::new(vec![
+        0;
+        kinetra_protocol::MAX_TASK_GOAL_OBSERVATION_BYTES + 10
+    ]);
+    assert!(TaskGoalObservationArchive::read_from(&mut reader).is_err());
+    assert_eq!(
+        reader.position(),
+        kinetra_protocol::MAX_TASK_GOAL_OBSERVATION_BYTES as u64 + 1
+    );
+}
+#[test]
+fn goal_measurement_rehashed_unknown_duplicate_fields_and_invalid_metadata_are_rejected() {
+    use kinetra_protocol::TaskGoalObservationArchive;
+    let root = origin();
+    let bytes =
+        TaskGoalObservationArchive::new(root.runtime_id(), root.generation(), goal_measurement())
+            .encode()
+            .expect("source");
+    let original = dto::SealedArchive::decode(bytes.as_slice()).expect("envelope");
+    let body = String::from_utf8(original.body).expect("closed JSON source fields");
+    for text in [
+        body.replacen('{', "{\"unknown\":1,", 1),
+        body.replacen('{', "{\"version\":1,", 1),
+        body.replacen("\"version\":1", "\"version\":2", 1),
+        body.replacen("\"state_version\":11", "\"state_version\":0", 1),
+    ] {
+        let body = text.into_bytes();
+        let sha256 = Sha256::digest(&body).to_vec();
+        assert!(
+            TaskGoalObservationArchive::decode(
+                &dto::SealedArchive { body, sha256 }.encode_to_vec()
+            )
+            .is_err()
+        );
+    }
+    let good = goal_measurement();
+    for index in 0..5 {
+        let original = good.snapshot();
+        let observed = original.state();
+        let sample = if index == 2 {
+            at(9)
+        } else {
+            observed.observed_at()
+        };
+        let state = MotionObservation::new(
+            observed.device_id(),
+            sample,
+            observed.pose(),
+            observed.velocity(),
+        );
+        let snapshot = StateSnapshot::new(
+            state,
+            StateVersion::new(if index == 0 { 0 } else { 11 }),
+            StateSourceId::from_u128(if index == 1 { 0 } else { 11 }),
+            if index == 3 { at(99) } else { sample },
+            if index == 4 { at(1001) } else { at(110) },
+        )
+        .expect("untrusted valid snapshot framing");
+        assert!(
+            kinetra_core::TaskGoalObservation::new(
+                good.id(),
+                good.task(),
+                good.execution_id(),
+                good.intent_id(),
+                snapshot
+            )
+            .is_err(),
+            "metadata {index}"
+        );
+    }
 }

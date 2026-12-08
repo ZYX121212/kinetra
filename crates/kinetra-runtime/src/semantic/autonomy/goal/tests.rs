@@ -467,3 +467,125 @@ fn next_selection_requires_unfinished_targets_and_original_home_without_mutating
 
 #[path = "../context_goal_tests.rs"]
 mod context;
+
+fn new_measurement(outcome: &WorldChildOutcome, at: u64) -> TaskGoalObservation {
+    let old = outcome.observation().expect("physical observation");
+    TaskGoalObservation::new(
+        EventId::from_u128(90),
+        declaration().identity(),
+        outcome.settlement().execution_id(),
+        outcome.settlement().intent_id(),
+        StateSnapshot::new(
+            MotionObservation::new(DEVICE, time(at), old.pose(), old.velocity()),
+            StateVersion::new(2),
+            home().source(),
+            time(at),
+            time(at + 5),
+        )
+        .expect("new snapshot"),
+    )
+    .expect("new owner measurement")
+}
+#[test]
+fn independent_goal_sample_can_verify_delayed_settlement_without_retiming_original_feedback() {
+    let (mut task, mut goal) = setup();
+    let outcome = step(&mut task, 20, intent(4, 1.0), 10);
+    let old = outcome
+        .observation()
+        .expect("original physical observation");
+    task.settle(outcome.settlement(), time(32))
+        .expect("original delayed settlement");
+    assert!(matches!(
+        goal.apply(&mut task, &outcome, time(33)),
+        Err(VisitGoalError::StaleFeedback)
+    ));
+    let measurement = new_measurement(&outcome, 33);
+    goal.apply_observation(&mut task, &outcome, &measurement, time(34))
+        .expect("actually new sample");
+    assert!(goal.visited(WorldEntityId::from_u128(4)));
+    assert_eq!(outcome.observation(), Some(old));
+    assert_eq!(task.used(TaskWorkKind::MotionAttempt), 1);
+    assert_eq!(task.used(TaskWorkKind::StateQuery), 0);
+    assert!(
+        matches!(task.journal().records().last().expect("goal record").transition(),
+        TaskTransition::GoalObserved { observation, .. } if *observation == measurement.id())
+    );
+    assert!(
+        goal.apply_observation(&mut task, &outcome, &measurement, time(34))
+            .is_err()
+    );
+}
+#[test]
+fn independent_goal_samples_reject_wrong_state_source_scope_version_and_expired_validity_atomically()
+ {
+    for case in 0..9 {
+        let (mut task, mut goal) = setup();
+        let outcome = step(&mut task, 20, intent(4, 1.0), 10);
+        task.settle(outcome.settlement(), time(32))
+            .expect("delayed original");
+        let good = new_measurement(&outcome, 33);
+        let observed = *good.snapshot().state();
+        let (device, frame, x, speed, source, version, execution, sampled) = (
+            if case == 0 {
+                DeviceId::from_u128(99)
+            } else {
+                DEVICE
+            },
+            if case == 1 {
+                FrameId::from_u128(99)
+            } else {
+                MAP
+            },
+            if case == 2 { 1.5 } else { 1.0 },
+            if case == 3 { 0.2 } else { 0.0 },
+            if case == 4 {
+                StateSourceId::from_u128(99)
+            } else {
+                home().source()
+            },
+            if case == 5 { 1 } else { 2 },
+            if case == 6 {
+                ExecutionId::from_u128(99)
+            } else {
+                good.execution_id()
+            },
+            if case == 7 { 11 } else { 33 },
+        );
+        let bad = TaskGoalObservation::new(
+            good.id(),
+            good.task(),
+            execution,
+            good.intent_id(),
+            StateSnapshot::new(
+                MotionObservation::new(
+                    device,
+                    time(sampled),
+                    PlanarPose::new(frame, x, 0.0, 0.0).expect("pose"),
+                    PlanarVelocity::new(observed.velocity().frame(), speed, 0.0, 0.0)
+                        .expect("velocity"),
+                ),
+                StateVersion::new(version),
+                source,
+                time(sampled),
+                time(sampled + 5),
+            )
+            .expect("snapshot"),
+        )
+        .expect("untrusted measurement metadata");
+        let count = task.journal().produced_count();
+        assert!(
+            goal.apply_observation(
+                &mut task,
+                &outcome,
+                &bad,
+                time(if case == 8 { 38 } else { 34 })
+            )
+            .is_err(),
+            "case {case}"
+        );
+        assert_eq!(task.journal().produced_count(), count);
+        assert!(!goal.visited(WorldEntityId::from_u128(4)));
+        goal.apply_observation(&mut task, &outcome, &good, time(34))
+            .expect("rejection consumed no goal evidence");
+    }
+}

@@ -30,3 +30,10 @@ unsafe_code = "forbid"
 all = { level = "deny", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 module_name_repetitions = "allow"
+
+# Cold-source verification hashes complete bounded archives inside the original
+# query deadline. Keep domain/control code and dependency assertions in debug,
+# while optimizing the already reviewed SHA-256 implementation.
+[profile.dev.package.sha2]
+opt-level = 3
+debug-assertions = true

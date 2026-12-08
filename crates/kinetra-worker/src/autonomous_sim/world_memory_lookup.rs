@@ -327,7 +327,9 @@ pub(super) fn private_directory(directory: &Path) -> Result<fs::Metadata, Lookup
 }
 #[path = "world_memory_query_capture.rs"]
 mod query;
-pub(in crate::autonomous_sim) use query::CapturedMemory;
+pub(in crate::autonomous_sim) use query::{
+    CapturedMemory, MemoryEvidenceAccess, MemoryEvidenceReader,
+};
 #[path = "task_memory_source.rs"]
 mod task_source;
 

@@ -1,5 +1,5 @@
 //! Operator-selected local history bridge; no runtime, device, socket or credential ownership.
-use super::{Result, call};
+use super::Result;
 use kinetra_core::{MemorySearchTerms, RobotId};
 use kinetra_openai::LearningMemoryBinding;
 use kinetra_protocol::LearningSimCommand;
@@ -77,11 +77,21 @@ pub(super) async fn read(
     output: &mut BufReader<ChildStdout>,
     deadline: Instant,
 ) -> Result<serde_json::Value> {
+    let (_, projection) = read_original(binding, terms, input, output, deadline).await?;
+    Ok(serde_json::from_str(&projection)?)
+}
+pub(super) async fn read_original(
+    binding: &mut LearningMemoryBinding,
+    terms: &MemorySearchTerms,
+    input: &mut ChildStdin,
+    output: &mut BufReader<ChildStdout>,
+    deadline: Instant,
+) -> Result<(String, String)> {
     let original = Instant::now()
         .checked_add(Duration::from_millis(100))
         .ok_or("read deadline overflow")?
         .min(deadline);
-    let result = call(
+    let raw = super::context::call_raw(
         input,
         output,
         LearningSimCommand::Memory {
@@ -90,11 +100,11 @@ pub(super) async fn read(
         original,
     )
     .await?;
-    let projection = binding.project_compact(&result.to_string(), terms)?;
+    let projection = binding.project_compact(&raw, terms)?;
     if Instant::now() >= original {
         return Err("learning Memory original read roundtrip expired".into());
     }
-    Ok(serde_json::from_str(&projection)?)
+    Ok((raw, projection))
 }
 
 #[cfg(test)]

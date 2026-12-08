@@ -85,19 +85,7 @@ pub(crate) fn read(
             WorldSourceHistory::new(world.events(), binding.world_count() as u64, None),
         )?;
     }
-    let children = (0..binding.child_count())
-        .map(|index| {
-            setup::build(
-                "original physical child",
-                WorldEpisodeArchive::<EVENT_CAPACITY, SOURCE_CAPACITY, 1>::read_from(
-                    &mut setup::build(
-                        "physical child open",
-                        File::open(directory.join(format!("step-{index}.pb"))),
-                    )?,
-                ),
-            )
-        })
-        .collect::<Result<Vec<_>, OwnerError>>()?;
+    let children = read_children(&directory, binding.child_count())?;
     let rebound = setup::build(
         "independent close binding",
         TaskSessionCloseRecord::new(&close, prefix, &origin, &task, world.as_ref(), &children),
@@ -113,7 +101,36 @@ pub(crate) fn read(
     )?;
     let (capabilities, profile, goal) = setup::replay_context(origin.declaration())?;
     let outcomes = outcomes(&children, profile)?;
-    transition_replay::replay(&task, &origin, &outcomes, &capabilities, &profile, goal)
+    let sources = super::goal_sources::read(&origin, &task, &directory)?;
+    let observations = sources
+        .iter()
+        .map(|s| s.observation().clone())
+        .collect::<Vec<_>>();
+    transition_replay::replay_observed(
+        &task,
+        &origin,
+        &outcomes,
+        &capabilities,
+        &profile,
+        goal,
+        &observations,
+    )
+}
+
+fn read_children(directory: &Path, count: usize) -> Result<Vec<Child>, OwnerError> {
+    (0..count)
+        .map(|index| {
+            setup::build(
+                "original physical child",
+                WorldEpisodeArchive::<EVENT_CAPACITY, SOURCE_CAPACITY, 1>::read_from(
+                    &mut setup::build(
+                        "physical child open",
+                        File::open(directory.join(format!("step-{index}.pb"))),
+                    )?,
+                ),
+            )
+        })
+        .collect::<Result<Vec<_>, OwnerError>>()
 }
 
 fn commands(

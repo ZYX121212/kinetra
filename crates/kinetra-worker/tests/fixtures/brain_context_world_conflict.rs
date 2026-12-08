@@ -129,9 +129,16 @@ fn actual_worker_foreign_historical_frame_never_compares_positions_and_recovery_
         .send(&format!("invoke {:032x} {fresh_version}", 4));
     assert_recovery(&mut task_b);
     assert_complete_recovery_context(&mut task_b, memory_charge);
-    task_b.session.send("stop");
-    assert!(task_b.session.read().contains("\"stopped\":true"));
+    // Complete command-producer replay requires observed EOF. Stop acknowledgement
+    // alone deliberately does not prove that a still-open input producer ended.
     task_b.session.close();
+    assert_eq!(
+        super::super::command_close(&task_b)
+            .ingress_end()
+            .expect("actual EOF")
+            .reason(),
+        kinetra_protocol::TaskCommandIngressEndReason::Eof
+    );
     assert_original_recovery_replay(&task_b, &root);
     assert!(repository.snapshot().records().contains(record));
     println!(

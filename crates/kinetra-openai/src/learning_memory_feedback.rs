@@ -74,45 +74,11 @@ impl LearningMemoryBinding {
     /// # Errors
     /// Rejects old/incomplete, ambiguous, foreign or disabled Memory bootstraps.
     pub fn from_bootstrap(raw: &str, robot: RobotId) -> Result<Self> {
-        let value = decode(raw.as_bytes())?;
-        let b: dto::Bootstrap = typed(value)?;
-        if b.session != "learning_simulation_v1"
-            || b.learning_memory_profile != "learning-memory-v1"
-            || !b.memory_enabled
-            || b.memory_maximum_queries != kinetra_core::MAX_MEMORY_QUERIES_PER_TASK
-            || b.clock_kind != "simulation"
-            || b.clock_id != b.session_id
-            || b.video_learning
-            || b.evidence_directory.len() > 4096
-            || !b.evidence_directory.starts_with('/')
-            || b.goal != "reference-driven planar dance, then return to original home and stop"
-            || b.host_deadline_seconds != 150
-            || b.deadline_nanos.checked_sub(b.declared_at_nanos)
-                != b.simulation_deadline_seconds.checked_mul(1_000_000_000)
-        {
-            return Err(LearningMemoryFeedbackError::Binding);
-        }
-        let clock = ClockDomain::simulation(id(&b.clock_id)?)
-            .ok_or(LearningMemoryFeedbackError::Binding)?;
-        let task = TaskIdentity::new(
-            TaskId::from_u128(id(&b.task_id)?),
-            SessionId::from_u128(id(&b.session_id)?),
-            PrincipalId::from_u128(id(&b.principal_id)?),
-            Timestamp::from_nanos(clock, b.declared_at_nanos),
-            Timestamp::from_nanos(clock, b.deadline_nanos),
-        )
-        .map_err(|_| LearningMemoryFeedbackError::Binding)?;
-        let original = DanceTaskDeclaration::new(
-            task,
-            limits(&b.original_limits)?,
-            Duration::from_millis(b.duration_ms),
-            b.minimum_cues,
-        )
-        .map_err(|_| LearningMemoryFeedbackError::Binding)?;
+        let original = bootstrap_declaration(raw, true)?;
+        let principal = original.identity().principal();
         Self::new(
             original,
-            MemoryScope::new(task.principal(), robot)
-                .map_err(|_| LearningMemoryFeedbackError::Binding)?,
+            MemoryScope::new(principal, robot).map_err(|_| LearningMemoryFeedbackError::Binding)?,
         )
     }
     /// Borrows the immutable goal, including all original limits and its exclusive window.
@@ -363,6 +329,47 @@ impl LearningMemoryBinding {
         )?))
     }
 }
+pub(crate) fn bootstrap_declaration(
+    raw: &str,
+    require_memory: bool,
+) -> Result<DanceTaskDeclaration> {
+    let value = decode(raw.as_bytes())?;
+    let b: dto::Bootstrap = typed(value)?;
+    if b.session != "learning_simulation_v1"
+        || b.learning_memory_profile != "learning-memory-v1"
+        || (require_memory && !b.memory_enabled)
+        || b.memory_maximum_queries != kinetra_core::MAX_MEMORY_QUERIES_PER_TASK
+        || b.clock_kind != "simulation"
+        || b.clock_id != b.session_id
+        || b.video_learning
+        || b.evidence_directory.len() > 4096
+        || !b.evidence_directory.starts_with('/')
+        || b.goal != "reference-driven planar dance, then return to original home and stop"
+        || b.host_deadline_seconds != 150
+        || b.deadline_nanos.checked_sub(b.declared_at_nanos)
+            != b.simulation_deadline_seconds.checked_mul(1_000_000_000)
+    {
+        return Err(LearningMemoryFeedbackError::Binding);
+    }
+    let clock =
+        ClockDomain::simulation(id(&b.clock_id)?).ok_or(LearningMemoryFeedbackError::Binding)?;
+    let task = TaskIdentity::new(
+        TaskId::from_u128(id(&b.task_id)?),
+        SessionId::from_u128(id(&b.session_id)?),
+        PrincipalId::from_u128(id(&b.principal_id)?),
+        Timestamp::from_nanos(clock, b.declared_at_nanos),
+        Timestamp::from_nanos(clock, b.deadline_nanos),
+    )
+    .map_err(|_| LearningMemoryFeedbackError::Binding)?;
+    DanceTaskDeclaration::new(
+        task,
+        limits(&b.original_limits)?,
+        Duration::from_millis(b.duration_ms),
+        b.minimum_cues,
+    )
+    .map_err(|_| LearningMemoryFeedbackError::Binding)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Projection {
     Original,

@@ -209,7 +209,10 @@ fn actual_worker_context_memory_stop_retains_original_query_during_new_cold_sour
     let mut a = recorded_into(&repository);
     a.session.close();
     let mut reader = memory_reader(&repository);
-    let query = memory_query(&mut reader, "World");
+    let query = delivered_memory_query(&mut reader, "World");
+    let context_input = u16::try_from(response(&query).request().query_id().as_u128())
+        .expect("next original input");
+    let context_charge = response(&query).query_ordinal() + 1;
     let before = repository.snapshot();
     assert_eq!(
         response(&query).hits().expect("original history").records(),
@@ -231,8 +234,12 @@ fn actual_worker_context_memory_stop_retains_original_query_during_new_cold_sour
     assert!(stopped.contains("\"steps\":0"));
     reader.session.close();
     let cold = ContextQueryArchive::read_from(
-        &mut std::fs::File::open(reader.directory.join("context-query-4.pb"))
-            .expect("original charged context retained"),
+        &mut std::fs::File::open(
+            reader
+                .directory
+                .join(format!("context-query-{context_input}.pb")),
+        )
+        .expect("original charged context retained"),
     )
     .expect("strict cold context query");
     assert_eq!(
@@ -241,7 +248,7 @@ fn actual_worker_context_memory_stop_retains_original_query_during_new_cold_sour
     );
     match cold.outcome() {
         ContextQueryOutcome::Rejected(rejected) => {
-            assert_eq!(rejected.ordinal(), Some(4));
+            assert_eq!(rejected.ordinal(), Some(context_charge));
             assert!(matches!(
                 rejected.code(),
                 kinetra_protocol::AgentContextRejectionCode::Closed
@@ -249,7 +256,7 @@ fn actual_worker_context_memory_stop_retains_original_query_during_new_cold_sour
             ));
         }
         ContextQueryOutcome::Response(response) => {
-            assert_eq!(response.ordinal(), 4);
+            assert_eq!(response.ordinal(), context_charge);
             assert_eq!(
                 response
                     .archive()

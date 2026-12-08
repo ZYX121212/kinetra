@@ -42,6 +42,7 @@ pub(super) async fn begin(
     original: &str,
     deadline: Instant,
     memory: bool,
+    context_mode: super::context::Mode,
 ) -> Result<Option<BrainCallJournal>> {
     let Some(path) = path else {
         return Ok(None);
@@ -56,7 +57,31 @@ pub(super) async fn begin(
     )?;
     let clock = ClockId::new(SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos())
         .ok_or("invalid recorder clock")?;
-    Ok(Some(if memory {
+    Ok(Some(if context_mode.reference_review() {
+        BrainCallJournal::create_learning_reference_review(
+            scope, clock, config, context, deadline, &path,
+        )
+        .await?
+    } else if context_mode.reference_selection() {
+        BrainCallJournal::create_learning_reference(scope, clock, config, context, deadline, &path)
+            .await?
+    } else if context_mode.research() {
+        BrainCallJournal::create_learning_research(scope, clock, config, context, deadline, &path)
+            .await?
+    } else if context_mode.evidence() {
+        BrainCallJournal::create_learning_evidence(scope, clock, config, context, deadline, &path)
+            .await?
+    } else if context_mode.recovery() {
+        BrainCallJournal::create_learning_context_recovery(
+            scope, clock, config, context, deadline, &path,
+        )
+        .await?
+    } else if context_mode.enabled() {
+        BrainCallJournal::create_learning_context_window(
+            scope, clock, config, context, deadline, &path,
+        )
+        .await?
+    } else if memory {
         BrainCallJournal::create_learning_memory_compact(
             scope, clock, config, context, deadline, &path,
         )
@@ -198,6 +223,213 @@ fn finite_text(path: &std::path::Path) -> Result<String> {
     Ok(text)
 }
 
+/// Reopens independently selected v2/v3 Context model sources; no provider or device call.
+pub(crate) fn replay_context(args: impl Iterator<Item = OsString>) -> Result<()> {
+    use kinetra_openai::{BrainClosedHistory, BrainRecord};
+    use std::{fs, os::unix::fs::PermissionsExt, path::Path};
+    let (args, logical_robot) = context_replay_options(args)?;
+    let fields = args.as_slice();
+    let [
+        task,
+        session,
+        clock,
+        root,
+        close,
+        directory,
+        bootstrap,
+        wires,
+    ] = fields
+    else {
+        return Err("usage: --learning-context-model-replay TASK32 SESSION32 CLOCK32 ABS_ROOT ABS_CLOSE ABS_MODEL_DIR ABS_BOOTSTRAP ABS_WIRE_DIR".into());
+    };
+    let parse = |text: &OsString| {
+        identity(
+            &serde_json::json!({"id":text.to_str().ok_or("non-UTF8 identity")?}),
+            "id",
+        )
+    };
+    let scope = BrainRecordScope::new(
+        TaskId::from_u128(parse(task)?),
+        SessionId::from_u128(parse(session)?),
+    )?;
+    let clock = ClockId::new(parse(clock)?).ok_or("invalid independent clock")?;
+    for path in [root, close, directory, bootstrap, wires] {
+        if !Path::new(path).is_absolute() {
+            return Err("absolute original sources required".into());
+        }
+    }
+    let root = BrainRecord::read(Path::new(root), scope, clock)?;
+    let close = BrainRecord::read(Path::new(close), scope, clock)?;
+    let history = BrainClosedHistory::read_from(&root, &close, Path::new(directory), scope, clock)?;
+    let original =
+        kinetra_openai::learning_context_declaration(&finite_text(Path::new(bootstrap))?)?;
+    let metadata = fs::symlink_metadata(wires)?;
+    if !metadata.is_dir() || metadata.permissions().mode() & 0o777 != 0o700 {
+        return Err("private original wire directory required".into());
+    }
+    let replies = read_context_sources(Path::new(wires), scope)?;
+    if matches!(
+        root.payload()["conversation_profile"]["name"].as_str(),
+        Some(
+            "bounded-learning-context-v4"
+                | "bounded-learning-context-v5"
+                | "bounded-learning-context-v6"
+                | "bounded-learning-context-v7"
+        )
+    ) {
+        let evidence = read_kind_sources(Path::new(wires), scope, "evidence")?;
+        let memory = read_kind_sources(Path::new(wires), scope, "memory")?;
+        let binding = logical_memory_scope(&original, logical_robot)?;
+        if !memory.is_empty() && binding.is_none() {
+            return Err("v4 Memory verification needs independent --context-robot".into());
+        }
+        let consumed = history.verify_learning_evidence_results(
+            &original,
+            &replies,
+            &evidence,
+            binding.map(|scope| (scope, memory.as_slice())),
+        )?;
+        verify_research_profiles(
+            root.payload()["conversation_profile"]["name"]
+                .as_str()
+                .ok_or("profile missing")?,
+            &history,
+            &original,
+            Path::new(directory),
+            Path::new(wires),
+            scope,
+        )?;
+        println!(
+            "learning_evidence_model_association=verified contexts={} reads={} available_slices={} direct_memory_reads={} complete_source_consumption=false real_provider=not_evaluated physical_truth=not_evaluated new_execution=unavailable",
+            consumed.contexts(),
+            consumed.reads(),
+            consumed.available_slices(),
+            consumed.memory_reads()
+        );
+        return Ok(());
+    }
+    if logical_robot.is_some() {
+        return Err("robot option requires explicit v4 evidence history".into());
+    }
+    let count = if root.payload()["conversation_profile"]["name"] == "bounded-learning-context-v3" {
+        history.verify_learning_context_recovery_results(&original, &replies)?
+    } else {
+        history.verify_learning_context_results(&original, &replies)?
+    };
+    println!(
+        "learning_context_model_association=verified confirmed_outcomes={count} original_dance_task=true original_charges=true next_accepted_normalized_request=true real_provider=not_evaluated physical_truth=not_evaluated task_success=not_evaluated new_execution=unavailable"
+    );
+    Ok(())
+}
+
+fn read_context_sources(wires: &std::path::Path, scope: BrainRecordScope) -> Result<Vec<String>> {
+    read_kind_sources(wires, scope, "context")
+}
+fn read_kind_sources(
+    wires: &std::path::Path,
+    scope: BrainRecordScope,
+    kind: &str,
+) -> Result<Vec<String>> {
+    use std::fs;
+    let mut replies = std::collections::BTreeMap::new();
+    for (index, entry) in fs::read_dir(wires)?
+        .take(2 * kinetra_openai::MAX_MODEL_ATTEMPTS + 3)
+        .enumerate()
+    {
+        if index >= 2 * kinetra_openai::MAX_MODEL_ATTEMPTS + 2 {
+            return Err("learning source file capacity".into());
+        }
+        let entry = entry?;
+        let name = entry.file_name();
+        let name = name.to_str().ok_or("original source filename")?;
+        let Some(attempt) = name
+            .strip_prefix(&format!("{kind}-"))
+            .and_then(|s| s.strip_suffix(".wire.json"))
+        else {
+            continue;
+        };
+        let attempt: u16 = attempt.parse()?;
+        if attempt == 0
+            || usize::from(attempt) > kinetra_openai::MAX_MODEL_ATTEMPTS
+            || name != format!("{kind}-{attempt:02}.wire.json")
+        {
+            return Err("canonical model attempt required".into());
+        }
+        let raw = read_context_source(
+            &entry.path(),
+            &wires.join(format!("{kind}-{attempt:02}.pin.json")),
+            name,
+            attempt,
+            scope,
+            kind,
+        )?;
+        if replies.insert(attempt, raw).is_some() {
+            return Err("duplicate original model attempt".into());
+        }
+    }
+    Ok(replies.into_values().collect())
+}
+
+fn read_context_source(
+    path: &std::path::Path,
+    pin_path: &std::path::Path,
+    name: &str,
+    attempt: u16,
+    scope: BrainRecordScope,
+    kind: &str,
+) -> Result<String> {
+    use std::{
+        fs,
+        io::Read,
+        os::unix::fs::{MetadataExt, PermissionsExt},
+    };
+    let metadata = fs::symlink_metadata(path)?;
+    if !metadata.is_file()
+        || metadata.nlink() != 1
+        || metadata.permissions().mode() & 0o777 != 0o600
+    {
+        return Err("private original wire file required".into());
+    }
+    let mut raw = String::new();
+    fs::File::open(path)?
+        .take((kinetra_protocol::MAX_LEARNING_CONTEXT_REPLY_BYTES + 2) as u64)
+        .read_to_string(&mut raw)?;
+    if raw.len() > kinetra_protocol::MAX_LEARNING_CONTEXT_REPLY_BYTES + 1 || !raw.ends_with('\n') {
+        return Err("complete bounded original wire required".into());
+    }
+    let metadata = fs::symlink_metadata(pin_path)?;
+    if !metadata.is_file()
+        || metadata.nlink() != 1
+        || metadata.permissions().mode() & 0o777 != 0o600
+    {
+        return Err("private original source pin required".into());
+    }
+    let pin_text = finite_text(pin_path)?;
+    let pin: Value = serde_json::from_str(&pin_text)?;
+    if pin.as_object().is_none_or(|v| v.len() != 11) || serde_json::to_string(&pin)? != pin_text {
+        return Err("canonical closed original source pin required".into());
+    }
+    if pin["version"] != 1
+        || pin["file"] != name
+        || pin["kind"] != kind
+        || pin["model_attempt"] != attempt
+        || pin["task_id"] != format!("{:032x}", scope.task_id().as_u128())
+        || pin["session_id"] != format!("{:032x}", scope.session_id().as_u128())
+        || pin["bytes"] != raw.len()
+        || pin["sha256"] != kinetra_protocol::learning_content_digest(&raw)
+        || pin["source_authenticated"] != false
+        || pin["execution_authority"] != false
+        || pin["saved_at_unix_nanos"].as_u64().is_none()
+    {
+        return Err("original wire pin differs".into());
+    }
+    let wire: Value = serde_json::from_str(&raw)?;
+    if wire["status"]["model_calls"] != attempt {
+        return Err("original wire model charge differs".into());
+    }
+    Ok(raw)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -220,4 +452,82 @@ mod tests {
         assert!(take(&mut absent).expect("optional").is_none());
         assert_eq!(absent.len(), 1);
     }
+}
+
+#[path = "learning_research_replay.rs"]
+mod research_replay;
+
+fn context_replay_options(
+    args: impl Iterator<Item = OsString>,
+) -> Result<(Vec<OsString>, Option<u128>)> {
+    let mut args: Vec<_> = args.take(11).collect();
+    let logical_robot = if args.len() == 10 && args[8] == "--context-robot" {
+        Some(identity(
+            &serde_json::json!({"id":args[9].to_str().ok_or("robot encoding")?}),
+            "id",
+        )?)
+    } else {
+        None
+    };
+
+    if logical_robot.is_some() {
+        args.truncate(8);
+    }
+    Ok((args, logical_robot))
+}
+
+fn logical_memory_scope(
+    original: &kinetra_core::DanceTaskDeclaration,
+    logical_robot: Option<u128>,
+) -> Result<Option<kinetra_core::MemoryScope>> {
+    use kinetra_core::TaskBudgetContract;
+    Ok(logical_robot
+        .map(|id| {
+            kinetra_core::MemoryScope::new(
+                original.identity().principal(),
+                kinetra_core::RobotId::new(id)?,
+            )
+        })
+        .transpose()?)
+}
+
+#[path = "learning_reference_replay.rs"]
+mod reference_replay;
+
+fn verify_research_profiles(
+    profile: &str,
+    history: &kinetra_openai::BrainClosedHistory,
+    original: &kinetra_core::DanceTaskDeclaration,
+    directory: &std::path::Path,
+    wires: &std::path::Path,
+    scope: BrainRecordScope,
+) -> Result<()> {
+    if matches!(
+        Some(profile),
+        Some(
+            "bounded-learning-context-v5"
+                | "bounded-learning-context-v6"
+                | "bounded-learning-context-v7"
+        )
+    ) {
+        let research = research_replay::verify(history, original, directory, wires, scope)?;
+        println!(
+            "learning_research_model_association=verified reads={} available_slices={} complete_document_consumption=false semantic_relevance=false reference_activation=false new_execution=unavailable",
+            research.reads(),
+            research.available_slices()
+        );
+    }
+    if matches!(
+        profile,
+        "bounded-learning-context-v6" | "bounded-learning-context-v7"
+    ) {
+        let selected = reference_replay::verify(history, original, directory, wires, scope)?;
+        println!(
+            "learning_reference_selection_association=verified selections={} retained={} semantic_understanding=false execution_authority=false",
+            selected.selections(),
+            selected.retained()
+        );
+    }
+
+    Ok(())
 }

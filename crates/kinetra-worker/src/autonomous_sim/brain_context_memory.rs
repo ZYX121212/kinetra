@@ -226,9 +226,22 @@ pub(super) fn deliver(
     deadline: Option<std::time::Instant>,
     now: &impl Fn() -> Timestamp,
 ) -> Result<(), OwnerError> {
+    let delivered = prepare_delivery(evidence, owner, input.index, archive, deadline, now)?;
+    let response = context_capture::response(&delivered)?;
+    emit_checkpoint(&response, owner, evidence, input, now)
+}
+
+pub(super) fn prepare_delivery(
+    evidence: &mut Option<EvidenceCapture>,
+    owner: &AutonomousSim,
+    input: u16,
+    archive: &ContextQueryArchive,
+    deadline: Option<std::time::Instant>,
+    now: &impl Fn() -> Timestamp,
+) -> Result<ContextQueryArchive, OwnerError> {
     let archive = context_capture::bounded(archive)?;
     if let Some(recording) = evidence.as_mut() {
-        recording.context_record(input.index, &archive, owner)?;
+        recording.context_record(input, &archive, owner)?;
     }
     let delivered = if let Some(deadline) = deadline.filter(|deadline| {
         matches!(archive.outcome(), ContextQueryOutcome::Response(_))
@@ -236,17 +249,16 @@ pub(super) fn deliver(
     }) {
         let refused = expired_delivery(&archive, deadline, now())?;
         if let Some(recording) = evidence.as_mut() {
-            recording.context_expired_record(input.index, &refused, owner)?;
+            recording.context_expired_record(input, &refused, owner)?;
         }
         refused
     } else {
         archive
     };
-    let response = context_capture::response(&delivered)?;
-    emit_checkpoint(&response, owner, evidence, input, now)
+    Ok(delivered)
 }
 
-fn expired_delivery(
+pub(super) fn expired_delivery(
     archive: &ContextQueryArchive,
     deadline: std::time::Instant,
     at: Timestamp,

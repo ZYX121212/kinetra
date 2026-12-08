@@ -542,12 +542,25 @@ pub(crate) mod tests {
                     }
                 }
             }
-            peer.shutdown(Shutdown::Write).expect("finite peer");
-            assert_eq!(
-                worker.join().expect("ingress joined").is_ok(),
-                case == 0,
-                "case {case}"
-            );
+            // Valid draining needs EOF; rejected cases must finish without it.
+            let shutdown = (case == 0).then(|| peer.shutdown(Shutdown::Write));
+            let result = worker.join().expect("ingress joined");
+            let shutdown = shutdown.unwrap_or_else(|| peer.shutdown(Shutdown::Write));
+            eprintln!("world control case={case} peer_shutdown={shutdown:?} ingress={result:?}");
+            if case == 0 {
+                shutdown.expect("valid draining peer remains connected until finite input");
+                assert!(result.is_ok(), "valid draining case: {result:?}");
+            } else {
+                // A rejected command drops the runner's socket. Darwin may
+                // report NotConnected when the peer then closes its write half.
+                if let Err(error) = shutdown {
+                    assert_eq!(error.kind(), std::io::ErrorKind::NotConnected);
+                }
+                assert!(
+                    matches!(result, Err(AppError::ProtocolState)),
+                    "case {case} must retain its protocol rejection: {result:?}"
+                );
+            }
             assert!(rx.world.pop().is_none());
             if case == 0 {
                 assert_eq!(

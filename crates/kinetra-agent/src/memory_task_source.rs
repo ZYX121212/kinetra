@@ -1,6 +1,6 @@
 //! Complete Task origin byte adapter. IO, authentication and live authority remain external.
 use kinetra_core::{MemorySourceKind, MemorySourceReference};
-use kinetra_protocol::{TASK_ORIGIN_ARCHIVE_VERSION, TaskOriginArchive, TaskOriginError};
+use kinetra_protocol::{TaskOriginArchive, TaskOriginError};
 pub use kinetra_runtime::{MemoryTaskError, MemoryTaskProjection};
 use std::{error::Error, fmt};
 
@@ -25,7 +25,7 @@ impl AgentMemoryTaskReader {
             TaskOriginArchive::decode_with_digest(bytes).map_err(AgentMemoryTaskError::Archive)?;
         if self.source.kind() != MemorySourceKind::Task
             || self.source.digest() != digest
-            || self.source.version().get() != u64::from(TASK_ORIGIN_ARCHIVE_VERSION)
+            || self.source.version().get() != u64::from(origin.version())
             || self.source.task() != origin.declaration().identity()
             || self.source.recorded_at() != origin.declaration().identity().declared_at()
         {

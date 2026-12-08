@@ -69,7 +69,11 @@ impl Queries {
             )?,
             service: setup::build(
                 "ordinary Memory query worker",
-                MemoryLookupService::spawn(directory, scope),
+                MemoryLookupService::spawn_notifying_owner(
+                    directory,
+                    scope,
+                    std::thread::current(),
+                ),
             )?,
             scope,
             pending: None,

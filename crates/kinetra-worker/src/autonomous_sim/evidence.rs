@@ -11,6 +11,7 @@ use kinetra_runtime::{
 };
 use std::{
     fs::{self, File, OpenOptions},
+    io::{Read, Write},
     os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     path::PathBuf,
 };
@@ -200,6 +201,7 @@ impl EvidenceCapture {
         if self.original_sources.len() == self.original_sources.capacity() {
             return Err(OwnerError::Scope);
         }
+        super::goal_sources::persist_slot(owner, self.written, &self.origin, &self.directory)?;
         self.original_sources.push(stamp);
         self.outcomes.push(outcome);
         self.transitions(owner, format!("task-prefix-{}.pb", self.written))?;
@@ -230,7 +232,8 @@ impl EvidenceCapture {
         Ok(index)
     }
     /// Publishes a complete original Context record only while the control owner is idle.
-    /// Cold decoding proves record integrity, not current observations or source authentication.
+    /// Cold byte equality to the complete typed encoding proves persistence integrity;
+    /// it never establishes current observations or source authentication.
     pub(super) fn context_record(
         &self,
         input: u16,
@@ -259,6 +262,7 @@ impl EvidenceCapture {
         {
             return Err(OwnerError::Scope);
         }
+        let bytes = setup::build("complete context query encoding", archive.encode())?;
         let path = self.directory.join(format!("{name}-{input}.pb"));
         let mut options = OpenOptions::new();
         options.write(true).create_new(true);
@@ -268,24 +272,14 @@ impl EvidenceCapture {
             options.mode(0o600);
         }
         let mut file = setup::build("exclusive context query", options.open(&path))?;
-        setup::build("complete context query", archive.write_to(&mut file))?;
+        setup::build("complete context query", file.write_all(&bytes))?;
+        setup::build("flush context query", file.flush())?;
         setup::build("sync context query", file.sync_all())?;
         let directory = setup::build("open context directory", File::open(&self.directory))?;
         setup::build("sync context directory", directory.sync_all())?;
         drop(file);
         let mut cold = setup::build("cold context query", File::open(&path))?;
-        let checked = setup::build(
-            "independent context query decode",
-            kinetra_protocol::ContextQueryArchive::read_from(&mut cold),
-        )?;
-        setup::build(
-            "cold context query differs from prepared original",
-            if checked == *archive {
-                Ok(())
-            } else {
-                Err(kinetra_protocol::ContextQueryArchiveError::Invalid)
-            },
-        )
+        verify_context_record_bytes(&mut cold, &bytes)
     }
     pub(super) fn memory_record(
         &self,
@@ -439,13 +433,22 @@ impl EvidenceCapture {
                 std::time::Duration::from_millis(100),
             ),
         )?;
-        let summary = super::transition_replay::replay(
+        let sources = super::goal_sources::read(&self.origin, &reopened, &self.directory)?;
+        let observations = sources
+            .iter()
+            .map(|s| s.observation().clone())
+            .collect::<Vec<_>>();
+        if observations != super::goal_sources::accepted(owner) {
+            return Err(OwnerError::Scope);
+        }
+        let summary = super::transition_replay::replay_observed(
             &reopened,
             &self.origin,
             &self.outcomes,
             &owner.capabilities,
             &owner.profile,
             goal_config,
+            &observations,
         )?;
         if summary.phase() != owner.phase()
             || summary.completion() != owner.goal.completion()
@@ -636,6 +639,31 @@ impl EvidenceCapture {
     }
 }
 
+/// Compares a cold record to this owner's complete typed encoding, with a sentinel
+/// beyond the exact expected extent. External readers still perform strict decoding.
+pub(super) fn verify_context_record_bytes(
+    source: &mut impl Read,
+    expected: &[u8],
+) -> Result<(), OwnerError> {
+    if expected.is_empty() || expected.len() > kinetra_protocol::MAX_CONTEXT_QUERY_ARCHIVE_BYTES {
+        return Err(OwnerError::Scope);
+    }
+    let bound = u64::try_from(expected.len()).map_err(|_| OwnerError::Scope)? + 1;
+    let mut bytes = Vec::with_capacity(expected.len());
+    setup::build(
+        "cold context query bounded read",
+        source.take(bound).read_to_end(&mut bytes),
+    )?;
+    setup::build(
+        "cold context query differs from prepared original",
+        if bytes == expected {
+            Ok(())
+        } else {
+            Err(kinetra_protocol::ContextQueryArchiveError::Invalid)
+        },
+    )
+}
+
 #[path = "world_memory_export.rs"]
 mod memory_export;
 pub(crate) use memory_export::collect_knowledge_sources;
@@ -651,4 +679,4 @@ pub(crate) use memory_export::publish_knowledge;
 
 pub(crate) use memory_export::publish_stopped_memory;
 
-pub(super) use memory_export::learning_repository;
+pub(super) use memory_export::{MemoryEvidenceAccess, MemoryEvidenceReader, learning_repository};

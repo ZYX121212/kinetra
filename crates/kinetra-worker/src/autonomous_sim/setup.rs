@@ -114,6 +114,8 @@ impl AutonomousSim {
             profile,
             capabilities,
             descriptor,
+            goal_evidence: kinetra_protocol::TaskGoalEvidencePolicy::OriginalOutcome,
+            goal_observations: vec![None; count].into_boxed_slice(),
         })
     }
     pub(super) fn start_step(

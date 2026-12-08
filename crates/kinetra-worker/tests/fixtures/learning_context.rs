@@ -34,7 +34,43 @@ pub(super) fn query(session: &mut Session) -> (Value, Vec<u8>) {
             .expect("durable before output"),
         line.as_bytes()
     );
+    if value["health"] == "Prepared" {
+        assert_original_material_bytes(&value, &original);
+    }
     (value, line.into_bytes())
+}
+fn assert_original_material_bytes(wire: &Value, root: &Path) {
+    let manifest = wire["source_manifest"]["sources"]
+        .as_array()
+        .expect("whole source manifest");
+    let materials = wire["source_materials"]
+        .as_array()
+        .expect("bounded materials");
+    assert_eq!(materials.len(), manifest.len());
+    for material in materials {
+        assert_eq!(material["encoding"], "original-json-utf8-v1");
+        assert!(
+            material.get("document").is_none(),
+            "no rounded numeric projection"
+        );
+        let source = manifest
+            .iter()
+            .find(|source| source["cause"] == material["cause"])
+            .expect("exact original source cause");
+        assert_eq!(material["sha256"], source["artifact"]["sha256"]);
+        let path = root.join(
+            source["artifact"]["file"]
+                .as_str()
+                .expect("original source"),
+        );
+        assert_eq!(
+            material["document_json"]
+                .as_str()
+                .expect("original JSON text")
+                .as_bytes(),
+            fs::read(path).expect("independent original material bytes")
+        );
+    }
 }
 pub(super) fn decode(value: &Value) -> LearningContextArchive {
     let text = value["context_archive_hex"]
@@ -309,12 +345,15 @@ fn actual_worker_learning_context_disabled_query_is_historical_unavailable_not_h
         .iter()
         .find(|v| v["kind"] == "MemoryReply")
         .expect("original refusal");
-    let payload: Value = serde_json::from_str(
-        material["document"]["payload"]
+    let document: Value = serde_json::from_str(
+        material["document_json"]
             .as_str()
-            .expect("original receipt"),
+            .expect("original exact material text"),
     )
-    .expect("receipt");
+    .expect("original JSON");
+    let payload: Value =
+        serde_json::from_str(document["payload"].as_str().expect("original receipt"))
+            .expect("receipt");
     assert_eq!(payload["health"], "Disabled");
     assert!(payload["memory_archive_hex"].is_null());
     assert_eq!(session.call(LearningSimCommand::Stop)["stopped"], true);

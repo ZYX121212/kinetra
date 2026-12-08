@@ -26,7 +26,7 @@ pub use memory_archive::{
 };
 
 #[path = "task_origin.rs"]
-mod task_origin;
+pub(crate) mod task_origin;
 pub use task_origin::{
     MAX_TASK_ORIGIN_ARCHIVE_BYTES, TASK_ORIGIN_ARCHIVE_VERSION, TaskOriginArchive, TaskOriginError,
 };
@@ -50,6 +50,7 @@ use kinetra_core::{
 use prost::Message;
 use sha2::{Digest, Sha256};
 use std::{
+    collections::BTreeSet,
     error::Error,
     fmt,
     io::{self, Read, Write},
@@ -133,6 +134,11 @@ impl<const E: usize, const D: usize> EpisodeArchive<E, D> {
         let joint = events
             .iter()
             .any(|event| event.kind() == ExecutionEventKind::JointIntentProposed);
+        // Offline validation retains only bounded prefix facts. In particular, a
+        // deferred observation never lowers the non-joint evidence high-water mark.
+        let mut seen_ids = BTreeSet::new();
+        let mut highest_evidence = first;
+        let mut prefix_has_joint = false;
         for (index, event) in events.iter().enumerate() {
             if (version == 1 && event.kind() == ExecutionEventKind::CalibrationAcceptanceRecorded)
                 || (version < 3 && event.kind() == ExecutionEventKind::SkillFailed)
@@ -145,10 +151,7 @@ impl<const E: usize, const D: usize> EpisodeArchive<E, D> {
             if event.sequence().get() != index as u64 {
                 return Err(EpisodeArchiveError::Sequence);
             }
-            if events[..index]
-                .iter()
-                .any(|previous| previous.event_id_ref() == event.event_id_ref())
-            {
+            if !seen_ids.insert(*event.event_id_ref()) {
                 return Err(EpisodeArchiveError::Sequence);
             }
             if index > 0 {
@@ -166,9 +169,19 @@ impl<const E: usize, const D: usize> EpisodeArchive<E, D> {
                         .checked_duration_since(previous.evidence_at())
                         .map_err(|_| EpisodeArchiveError::Time)?;
                 } else {
-                    validate_evidence_time(&events[..index], event, true)?;
+                    let reference = if prefix_has_joint {
+                        previous
+                    } else {
+                        highest_evidence
+                    };
+                    validate_evidence_reference(reference, event, true, prefix_has_joint)?;
                 }
             }
+            // Iterator::max_by_key chooses the last entry on an equal key.
+            if event.evidence_at().as_nanos() >= highest_evidence.evidence_at().as_nanos() {
+                highest_evidence = event;
+            }
+            prefix_has_joint |= event.kind() == ExecutionEventKind::JointIntentProposed;
         }
         validate_terminal_shape(&events, version, joint)?;
         if let Some(journal) = &deployment {
@@ -527,6 +540,15 @@ fn validate_evidence_time(
     let Some(reference) = reference else {
         return Ok(());
     };
+    validate_evidence_reference(reference, event, allow_deferred_observation, joint)
+}
+
+fn validate_evidence_reference(
+    reference: &ExecutionEvent,
+    event: &ExecutionEvent,
+    allow_deferred_observation: bool,
+    joint: bool,
+) -> Result<(), EpisodeArchiveError> {
     if let Err(error) = event
         .evidence_at()
         .checked_duration_since(reference.evidence_at())
@@ -1602,3 +1624,5 @@ pub use knowledge_archive::{
     KNOWLEDGE_ARCHIVE_MAGIC, KNOWLEDGE_ARCHIVE_VERSION, KnowledgeArchiveError,
     KnowledgeSourceArchive, MAX_KNOWLEDGE_ARCHIVE_BYTES,
 };
+
+pub use task_origin::{OBSERVED_GOAL_TASK_ORIGIN_VERSION, TaskGoalEvidencePolicy};

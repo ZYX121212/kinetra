@@ -8,9 +8,10 @@ mod agent;
 mod learning;
 pub use learning::{
     DanceCandidateInput, DanceCueInput, FetchedLearningReference, LEARNING_SIM_VERSION,
+    LearningEvidenceRequest, LearningReferenceReview, LearningResearchRead, LearningResearchSource,
     LearningSimCommand, LearningWireError, MAX_LEARNING_CONTEXT_REPLY_BYTES,
-    MAX_LEARNING_SIM_FRAME_BYTES, decode_learning_sim_command, encode_learning_sim_command,
-    learning_content_digest,
+    MAX_LEARNING_EVIDENCE_SLICE_BYTES, MAX_LEARNING_SIM_FRAME_BYTES, SelectedLearningReference,
+    decode_learning_sim_command, encode_learning_sim_command, learning_content_digest,
 };
 mod conversion;
 mod discovery;
@@ -211,4 +212,11 @@ pub use task_session_close::{TaskSessionCloseError, TaskSessionCloseRecord};
 pub use episode_archive::{
     KNOWLEDGE_ARCHIVE_MAGIC, KNOWLEDGE_ARCHIVE_VERSION, KnowledgeArchiveError,
     KnowledgeSourceArchive, MAX_KNOWLEDGE_ARCHIVE_BYTES,
+};
+
+pub use episode_archive::{OBSERVED_GOAL_TASK_ORIGIN_VERSION, TaskGoalEvidencePolicy};
+
+mod task_goal_observation;
+pub use task_goal_observation::{
+    MAX_TASK_GOAL_OBSERVATION_BYTES, TaskGoalObservationArchive, TaskGoalObservationArchiveError,
 };

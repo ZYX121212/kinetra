@@ -247,6 +247,169 @@ impl BrainCallJournal {
         )
         .await
     }
+    /// Creates an explicit learning-Context root without upgrading older profiles.
+    /// The original learning budget and tool family remain bounded; the root grants
+    /// neither Worker work nor execution permission.
+    /// # Errors
+    /// Rejects identity, context, deadline, existing destination or recording IO faults.
+    pub async fn create_learning_context(
+        scope: BrainRecordScope,
+        clock: ClockId,
+        config: &BrainConfig,
+        context: &str,
+        deadline: Instant,
+        directory: &Path,
+    ) -> Result<Self, BrainRecordError> {
+        Self::create_profile(
+            scope,
+            clock,
+            config,
+            context,
+            deadline,
+            directory,
+            profile::Mode::LearningContext,
+        )
+        .await
+    }
+    /// Creates the explicit v2 learning Context root with bounded source-linked history.
+    /// Old v1 Context roots retain their original message/storage representation.
+    /// # Errors
+    /// Rejects invalid scope/context/deadline, existing paths and recording failures.
+    pub async fn create_learning_context_window(
+        scope: BrainRecordScope,
+        clock: ClockId,
+        config: &BrainConfig,
+        context: &str,
+        deadline: Instant,
+        directory: &Path,
+    ) -> Result<Self, BrainRecordError> {
+        Self::create_profile(
+            scope,
+            clock,
+            config,
+            context,
+            deadline,
+            directory,
+            profile::Mode::LearningContextWindow,
+        )
+        .await
+    }
+    /// Creates the explicit v3 Context root for non-executing unknown-tool rejections.
+    /// New roots declare lossless window v7 and the original model budget.
+    /// Closed legacy v3/window-v6 roots remain unchanged and replayable.
+    /// # Errors
+    /// Rejects invalid scope/context/deadline, existing paths and recording failures.
+    pub async fn create_learning_context_recovery(
+        scope: BrainRecordScope,
+        clock: ClockId,
+        config: &BrainConfig,
+        context: &str,
+        deadline: Instant,
+        directory: &Path,
+    ) -> Result<Self, BrainRecordError> {
+        Self::create_profile(
+            scope,
+            clock,
+            config,
+            context,
+            deadline,
+            directory,
+            profile::Mode::LearningContextRecovery,
+        )
+        .await
+    }
+    /// Creates an explicit v4 root and selected decision-state and current-offer window v25.
+    /// Does not enable devices, renew original budgets or authenticate source data.
+    /// # Errors
+    /// Rejects invalid recording scope/context/deadline and existing output paths.
+    pub async fn create_learning_evidence(
+        scope: BrainRecordScope,
+        clock: ClockId,
+        config: &BrainConfig,
+        context: &str,
+        deadline: Instant,
+        directory: &Path,
+    ) -> Result<Self, BrainRecordError> {
+        Self::create_profile(
+            scope,
+            clock,
+            config,
+            context,
+            deadline,
+            directory,
+            profile::Mode::LearningEvidence,
+        )
+        .await
+    }
+    /// Creates an explicit v5 task with charged private research-document reads.
+    /// Original task/model budgets, source time and all execution boundaries remain unchanged.
+    /// # Errors
+    /// Rejects foreign tools/scope, malformed original task/context and expired deadlines.
+    pub async fn create_learning_research(
+        scope: BrainRecordScope,
+        clock: ClockId,
+        config: &BrainConfig,
+        context: &str,
+        deadline: Instant,
+        directory: &Path,
+    ) -> Result<Self, BrainRecordError> {
+        Self::create_profile(
+            scope,
+            clock,
+            config,
+            context,
+            deadline,
+            directory,
+            profile::Mode::LearningResearch,
+        )
+        .await
+    }
+    /// Creates an explicit v6 task with charged, explicitly selected source excerpts.
+    /// Original task/model budgets, source time and all execution boundaries remain unchanged.
+    /// # Errors
+    /// Rejects foreign tools/scope, malformed original task/context and expired deadlines.
+    pub async fn create_learning_reference(
+        scope: BrainRecordScope,
+        clock: ClockId,
+        config: &BrainConfig,
+        context: &str,
+        deadline: Instant,
+        directory: &Path,
+    ) -> Result<Self, BrainRecordError> {
+        Self::create_profile(
+            scope,
+            clock,
+            config,
+            context,
+            deadline,
+            directory,
+            profile::Mode::LearningReference,
+        )
+        .await
+    }
+    /// Creates an explicit v7 task requiring review of all fetched sources with charged, explicitly selected source excerpts.
+    /// Original task/model budgets, source time and all execution boundaries remain unchanged.
+    /// # Errors
+    /// Rejects foreign tools/scope, malformed original task/context and expired deadlines.
+    pub async fn create_learning_reference_review(
+        scope: BrainRecordScope,
+        clock: ClockId,
+        config: &BrainConfig,
+        context: &str,
+        deadline: Instant,
+        directory: &Path,
+    ) -> Result<Self, BrainRecordError> {
+        Self::create_profile(
+            scope,
+            clock,
+            config,
+            context,
+            deadline,
+            directory,
+            profile::Mode::LearningReferenceReview,
+        )
+        .await
+    }
     async fn create_profile(
         scope: BrainRecordScope,
         clock: ClockId,
@@ -266,6 +429,7 @@ impl BrainCallJournal {
         }
         let mut root = json!({"provider":format!("{:?}",config.provider()),"model":config.model(),"original_context":context,"deadline_nanos":u64::try_from(lifetime.as_nanos()).map_err(|_|BrainRecordError::Capacity)?,"representation":"runifold-normalized-v1","raw_http":false,"input_budget_profile":crate::brain::input_budget::profile(),"reservation_profile":crate::brain::reservation::profile(),"message_window_profile":crate::brain::window::profile()});
         profile.annotate(&mut root);
+        annotate_window_profile(profile, &mut root);
         let mut journal = Self {
             directory: directory.to_owned(),
             scope,
@@ -318,9 +482,11 @@ impl BrainCallJournal {
         context: &str,
         deadline: Instant,
         maximum_tokens: u64,
+        rules: profile::ConversationRules,
     ) -> Result<(), BrainRecordError> {
         self.profile.check_maximum(maximum_tokens)?;
-        if scope != Some(self.scope)
+        if rules != self.profile.rules()
+            || scope != Some(self.scope)
             || config.provider() != self.config.provider()
             || config.model() != self.config.model()
             || context != self.context
@@ -697,4 +863,127 @@ async fn blocking(
         .await
         .map_err(|_| BrainRecordError::Timeout)?
         .map_err(BrainRecordError::Worker)?
+}
+
+fn current_review_profile(history: crate::brain::window::HistoryMode) -> Option<Value> {
+    use crate::brain::window::{self, HistoryMode};
+    match history {
+        HistoryMode::LearningReviewCorrection => Some(window::learning_review_correction_profile()),
+        HistoryMode::LearningCandidateBudget => Some(window::learning_candidate_budget_profile()),
+        HistoryMode::LearningCandidateMaterial => {
+            Some(window::learning_candidate_material_profile())
+        }
+        HistoryMode::LearningReferenceAlternatives => {
+            Some(window::learning_reference_alternatives_profile())
+        }
+        HistoryMode::LearningReferenceRole => Some(window::learning_reference_role_profile()),
+        HistoryMode::LearningSearchOutcome => Some(window::learning_search_outcome_profile()),
+        HistoryMode::LearningCandidateReference => {
+            Some(window::learning_candidate_reference_profile())
+        }
+        HistoryMode::LearningEvidencePairs => Some(window::learning_evidence_pairs_profile()),
+        HistoryMode::LearningSearchBalance => Some(window::learning_search_balance_profile()),
+        HistoryMode::LearningReviewDuplicates => Some(window::learning_review_duplicates_profile()),
+        HistoryMode::LearningResearchChoice => Some(window::learning_research_choice_profile()),
+        HistoryMode::LearningStrictTools => Some(window::learning_strict_tools_profile()),
+        _ => None,
+    }
+}
+fn annotate_window_profile(profile: profile::Mode, root: &mut Value) {
+    if profile.history().is_learning() {
+        root["message_window_profile"] = crate::brain::window::learning_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningFeedbackCompact {
+        root["message_window_profile"] = crate::brain::window::learning_feedback_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidence {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceDictionary {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_dictionary_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceStream {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_stream_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceNotes {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_notes_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceOffers {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_offers_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceThin {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_thin_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceRecovery {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_recovery_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceRequired {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_required_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceProgress {
+        root["message_window_profile"] = crate::brain::window::learning_evidence_progress_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceReadView {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_read_view_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceContextLedger {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_context_ledger_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceSourceStage {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_source_stage_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceToolPurpose {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_tool_purpose_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceQueryContract {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_query_contract_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningEvidenceSharedMetadata {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_shared_metadata_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningResearchWindow {
+        root["message_window_profile"] =
+            crate::brain::window::learning_evidence_research_window_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningNativeSelections {
+        root["message_window_profile"] = crate::brain::window::learning_native_selections_profile();
+    }
+    if let Some(value) = current_review_profile(profile.history()) {
+        root["message_window_profile"] = value;
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningSourceHandles {
+        root["message_window_profile"] = crate::brain::window::learning_source_handles_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningReadBudget {
+        root["message_window_profile"] = crate::brain::window::learning_read_budget_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningLiteralSource {
+        root["message_window_profile"] = crate::brain::window::learning_literal_source_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningSearchScope {
+        root["message_window_profile"] = crate::brain::window::learning_search_scope_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningResearchDecision {
+        root["message_window_profile"] = crate::brain::window::learning_research_decision_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningReviewArguments {
+        root["message_window_profile"] = crate::brain::window::learning_review_arguments_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningDocumentProgress {
+        root["message_window_profile"] = crate::brain::window::learning_document_progress_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningReviewedSources {
+        root["message_window_profile"] = crate::brain::window::learning_reviewed_sources_profile();
+    }
+    if profile.history() == crate::brain::window::HistoryMode::LearningRetainedReference {
+        root["message_window_profile"] =
+            crate::brain::window::learning_retained_reference_profile();
+    }
 }

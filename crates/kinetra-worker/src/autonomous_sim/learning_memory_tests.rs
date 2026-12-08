@@ -23,6 +23,7 @@ fn held(owner: &LearningOwner) -> (Reader, mpsc::Receiver<()>, mpsc::SyncSender<
             pending: None,
             retired: Vec::with_capacity(MEMORY_IO_SLOTS),
             reads: 0,
+            access: None,
         },
         started_rx,
         release_tx,

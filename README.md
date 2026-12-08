@@ -1936,4 +1936,1209 @@ Checkpoint 67 qualification: all seven stages, 2,342 tests across 60 groups, 13 
 
 ## Actual learning Worker context (checkpoint 68)
 
-The existing local learning adapter now supports an explicit v3 read-only Context command. It binds original owner-pinned source bytes, composite trial children, the actual formal-device observation and the shared original query ledger. An ordinary single-slot IO worker cold-checks sources without joining it on Stop. Prepared historical Memory receipts remain distinct from current repository validity, delivery and model consumption. This is Worker source assembly; model-profile/tool consumption and aggregate learning experience remain in progress. See [the Worker context audit](docs/audit-0.9-learning-context-worker.md).
+The existing local learning adapter now supports an explicit v3 read-only Context command. It binds original owner-pinned source bytes, composite trial children, the actual formal-device observation and the shared original query ledger. An ordinary single-slot IO worker cold-checks sources without joining it on Stop. Prepared historical Memory receipts remain distinct from current repository validity, delivery and model consumption. Worker source assembly and controlled learning-model Context consumption are implemented; Explicit Supervisor Context composition is implemented as described below; aggregate learning experience remains in progress. See [the Worker context audit](docs/audit-0.9-learning-context-worker.md). The pure learning Context projection API additionally passed 2,363 tests and 34 independent evidence checks, including nine actual Worker replies and 29 refusal cases; see [the model projection audit](docs/audit-0.9-learning-context-model-projection.md). The explicitly versioned learning Context profile and next-request association passed all seven fixed-source qualification stages, 2,372 tests in 61 groups, the 13-crate architecture check and 36 independent checks. Two actual Worker corpora prove initial Context consumption with controlled normalized model callbacks, including compact Memory. Bounded archive-prefix validation and exact cold Context byte comparison reduced repeated work while preserving original deadlines, query charges and strict external decoding. Both earlier full failures remain recorded. The later Supervisor/v2 stage below qualifies refusal handling and controlled post-trial consumption; real-provider and broader learning acceptance remain open. Checkpoint 68 passed all seven fixed-source qualification stages (2,359 tests in 60 groups), the 13-crate architecture check and 33 independent evidence checks; qualification round 11 is retained. Checkpoint 68 alone establishes Worker source assembly; the subsequent controlled consumption qualification remains scoped as above and does not complete the full vision.
+
+
+The explicit `--learning-context` Supervisor route and `bounded-learning-context-v2` history passed seven fixed-source gates, 2,385 tests / 61 groups, 13 crate architecture declarations and 37 independent checks. Complete post-trial history (74,391 bytes) stays retained while each normalized model input remains within 8,000 estimated tokens. Three original trial Episodes and explicit source-unavailable consumption were independently replayed; no formal execution or real-provider Context task is claimed. Two failed full runs and a sampled failure remain preserved. The original deadlines/charges remain unchanged; only the existing SHA-256 dependency receives a debug compiler optimization with assertions retained. See [the bounded Context audit](docs/audit-0.9-learning-context-model-projection.md) for scope and open work.
+
+
+A subsequent real Supervisor→DeepSeek run independently associated two original Context outcomes with later accepted provider responses (six original calls / 60k reservation, maximum estimated/reported input 4,289/5,536). It failed when the provider invented an unoffered, globally unknown tool. The original failed history is preserved; no candidate, trial or formal execution was dispatched. This verifies real Context consumption and refusal, not autonomous task completion.
+
+
+Explicit `--learning-proposal-recovery` alongside Context opts new tasks into `bounded-learning-context-v3`. Unknown bounded names become rejected, non-executing proposal data; no alias is mapped and the original two-correction / model / task budgets remain. Old v2 roots stay strict. The pending-rejection feedback exposes exactly the single offered schema. Fixed-source qualification passed 2,391 tests / 61 groups, all seven gates, 13 crate architecture declarations and 39 independent checks, including replay of the prior real-v2 failure. Controlled recovery used an actual Worker with three original model reservations and zero motion; a complete real v3 task remains a separate gate. See [the recovery audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+A separate real v3 Flash run exercised non-executing recovery and continued after unknown/premature tool calls. Eight original calls / 80k reservation associated three Context outcomes with later accepted provider responses. A third schema error then exceeded the unchanged two-correction allowance: heading targets 900/-1100/1000 violated the original [-500,500] bound. No candidate, trial, formal action or motion was dispatched. Real recovery is verified; autonomous task success remains open.
+
+
+Rejected typed-candidate revision accounting is now qualified. A separate original DeepSeek Pro task correctly rejected an out-of-body-range candidate, then exposed a Context binding bug: the Worker had consumed a revision even though no candidate was accepted. Context now bounds the reported revision by accepted source history and burned candidate credits, retaining the absent current candidate. Qualification passed 2,393 tests / 61 groups, all seven gates, 13-crate architecture and 40 independent checks. Actual Worker controlled continuation and read-only replay of the original Pro final Context passed; the old task remains failed and its unconsumed Context is still excluded. No new provider call or hardware acceptance is claimed. See [the rejection-accounting audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+Native learning tools now explain their distinct roles, radial/timing constraints and trial/formal success boundaries, using the current offered tool's description. Names, JSON schemas, metadata, budgets and device/control paths are unchanged. The second fixed-source qualification passed 2,394 tests / 61 groups, all seven gates, 13-crate architecture and 41 independent checks. A first native-recorder timeout remains preserved; its original two-second limit was not changed and the root cause is unconfirmed. A new real Pro comparison returned the offered function on all eight calls, but failed on candidate timing and then reported input 8,008 > 8,000. Three Context outcomes have later accepted responses; the last was sent but its next response was rejected, so complete consumption remains refused. This does not prove reliable planning improvement or task success. See [the current audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+The preceding v3 release declared lossless message window v7. Repeated byte identities/digests and immutable task identities use bounded dictionaries; an earlier identical execution profile may reference the complete original TaskOrigin document in the latest Context. Original journal pairs and document strings remain unchanged, and decoding must reproduce the full original projection. Legacy v3/window-v6 histories retain exact replay. A captured original request shrank from 25,242 to 23,687 normalized bytes without raising the 8,000-token ceiling. Second-round qualification passed 2,397 tests / 61 groups, all seven gates, 13-crate architecture and 42 independent checks. The first round's paid Context delivery expiry and 74 source files remain preserved; its cause is unconfirmed. A new real Pro run verified dictionary delivery and restoration, but still failed: the first cue rejection exceeded the 250mm body radius and final reported input was 8,147. Four Contexts have later accepted responses; the last has none, so complete consumption stays refused. No trial, formal execution or motion occurred. See [the lossless-window audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Necessary candidate feasibility feedback
+
+Rejected typed candidates now receive bounded geometry and total-time diagnostics in the existing Worker module. The original captured candidate still fails: three targets exceed the 250mm radius and its necessary lower bound is 12,320ms against the immutable 8,000ms task. No automatic repair or execution authority is granted. Third-round qualification passed all seven gates, 2,400 tests / 61 groups, 13-crate architecture and 43 independent checks; the earlier interrupted round and two original visual failures remain preserved with unconfirmed causes. A new real Pro run made 10 calls / 100k reservations and obtained one accepted candidate, but exhausted the original correction allowance before any trial or motion. Four Context associations passed public replay. This run never triggered the new rejection diagnostics, so real model use of that feedback remains unproven. Full autonomous learning and hardware acceptance remain open. See [the detailed audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+A subsequent unchanged-binary Pro task verified actual use of the new rejection feedback: the first complete feedback entered the next accepted response and the subsequent revised-candidate request. The revision removed one segment shortfall but left insufficient time for the final return. Both candidates stayed rejected; no trial or motion occurred. The ninth call reported 8,190 input tokens and was refused at the unchanged 8,000 limit (9 calls / 90k reservation, 8 accepted responses and feedback records). Four Context associations passed public replay. Offline provider-codec re-encoding preserved Named choice; a separate one-call, non-dispatching diagnostic returned the correct function, without explaining the earlier mismatches. These results prove bounded feedback delivery, not reliable planning or learning transfer. See [the follow-up audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Lossless candidate feedback in learning window v8
+
+New explicit v3 recovery conversations now declare window v8. Rejection timing segments use reversible column tables; identical rule text can reference earlier feedback in the same history. Original results remain recorded. A strict original-text check preserves any feedback whose legacy JSON parsing changes numeric spellings; unknown shapes stay opaque. Legacy v3/v6 and v3/v7 replay unchanged, and plain v2 Context stays v6. The captured failed request shrank from 28,169 to 27,393 normalized bytes (public provider encoding: 28,492 to 27,599), without changing budgets.
+
+Fifth-round qualification passed 2,405 tests / 61 groups, all seven gates, 13-crate architecture and 44 independent checks. Earlier interrupted, numeric-integrity, expiry and capacity failures remain preserved; the unqualified numeric development projection is refused. A real Pro run verified the new feedback table in accepted requests and subsequently accepted a revised candidate. It still failed before trial: the twelfth call reported 8,602 input tokens at the unchanged 8,000 ceiling (12 calls / 120k reservation). Four of five Contexts have later accepted responses, so complete consumption remains refused. No trial, formal execution or motion occurred; reliable learning, transfer and hardware acceptance remain unproven. See [the v8 audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Bounded decision view and evidence-slice foundation
+
+The model adapter now exposes a distinct pure decision projection and a validated historical evidence-slice formatter. The decision view retains the complete typed packet, source manifest, decision fields and provenance while explicitly omitting document bodies; slices bind the original Context, source digest and byte offset, with at most 4,096 UTF-8 payload bytes per selection. Original scope, time, version and non-authority flags remain unchanged. The existing complete projection stays byte-exact. Qualification passed all seven gates, 2,410 tests / 61 groups, 13-crate architecture and 45 independent checks. An original real-task snapshot shrank from 10,519 to 6,405 bytes; all three documents reassembled exactly. This is an offline foundation: no model dispatch, evidence tool, query charging or current access-revocation service is installed. Default v3/window-v8 still sends complete Context; the previous real task remains failed before trial at input 8,602 > 8,000. See [the foundation audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Charged Worker evidence reads — full regression pending
+
+The existing local learning protocol adds an explicit version-4 `Evidence` command. A validated Context/source/digest/byte selection consumes the original shared query quota, rechecks the current owner catalog and source files on bounded ordinary IO, and retains original source metadata. Expired reads keep their occupied slot until actual completion; stop acknowledgement does not join IO. Memory source documents remain unavailable through this endpoint until current repository access is verified. The model tool surface and default v3/window-v8 are unchanged.
+
+Seven new behavior tests and an independent actual Worker probe passed (three Context captures, 48 shared queries, no model calls or motion). Full qualification is **not passed**: round one retained a legacy v6 capacity failure; round two had three existing brain-session failures. All five remaining targets passed separately; across the latter full run and those targets, 2,414 tests passed and three failed in 61 groups. Original binaries rechecked successfully without source or deadline changes, but those rechecks do not convert either full run into a pass. See [the evidence and unresolved failures](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Goal rejection evidence and explicit producer closure
+
+A settled simulation child is now retained even when the later task-goal check rejects stale feedback. The failure response separates physical child verification from goal verification, preserves original observation/decision times and exact progress JSON, and retains recording failure alongside the original goal error. The original 100ms freshness limit is unchanged. Stop acknowledgement and process exit remain independent of input-producer EOF: an open producer yields explicitly incomplete command history; genuine EOF can prove closure. The foreign-frame recovery replay test now finishes through actual EOF and a separate process test protects nonblocking stop with stdin held open.
+
+Final qualification passed all seven gates, 2,420 tests / 61 groups, zero failures or ignored tests, 13-crate architecture and six independent public probes. Earlier full failures and a newly caught decimal-reparse regression remain preserved. These are simulation/error-recording and compatibility checks; Memory evidence access, a model evidence tool, the default model window and autonomous-task completion are unchanged. See [the detailed scope and evidence](docs/audit-0.9-learning-context-model-projection.md).
+
+
+2026-10-20 当前 Memory 证据读取已验收：所选旧文档的每一条原命中、当前仓库和来源均须重新核验；删除、过期、版本或来源变化拒绝后续分段读取，原时间和原文不变。原 48 次查询/100ms 期限与权限边界保留。七阶段、2,425 tests/61 groups、13 crate 架构及独立实际 Worker 检查通过。模型按需证据工具及新会话版本尚未接入，默认完整 Context 模型路径不变；完整自主学习仍未完成。详见 [限定验收与证据](docs/audit-0.9-learning-context-model-projection.md)。
+
+
+2026-10-20 证据读取的类型化参数和实际 Worker 回复校验已验收：来源字节、原元数据、费用、期限和明确拒绝结果关联；七阶段、2,433 tests/61 groups 与独立实际 Worker/公开 SDK 检查通过。旧学习会话继续拒绝新工具，新会话、模型读取调度及送达关联尚未启用，默认完整 Context 路径不变。详见 [限定验收](docs/audit-0.9-learning-context-model-projection.md)。
+
+
+### Explicit evidence-reading conversations — bounded integration, real-task capacity unresolved
+
+An opt-in v4 learning conversation now dispatches `read_evidence` through the existing charged Worker path and records original replies before feedback. Window v10 uses historical decision views, reversible metadata dictionaries and explicit journal references; legacy sessions retain their original behavior. Public replay checks source association, shared query charges and subsequent accepted normalized model input. All original budgets and safety boundaries remain.
+
+Final qualification passed seven gates, 2,443 tests / 61 groups and the 13-crate architecture check. Independent Worker, Memory withdrawal and public SDK/CLI probes passed. Actual DeepSeek tasks did read source slices, but the next requests exceeded the unchanged 8,000-input ceiling: 8,902 tokens after a Memory slice and 8,545 after a 512-byte Reference slice. Consumption verification correctly refuses both; neither reached a candidate, trial or formal motion. Smaller slices alone have not resolved accumulated context cost. Full autonomous learning, deep reading, transfer and hardware acceptance remain open. The [detailed audit](docs/audit-0.9-learning-context-model-projection.md) also records a temporary validation-runner output collision; original model journals and Worker sources remain intact.
+
+
+### Evidence window v11 — partial real delivery verified
+
+New explicit v4 sessions now use window v11: consumed evidence pairs become a compact read ledger, duplicate retrieved text links to its exact retained source, and evidence-reading/candidate reflection notes remain available. The latest pending slice stays intact; old v9/v10 histories retain their original replay rules. Final qualification passed all seven gates, 2,446 tests / 61 groups, the 13-crate architecture check and independent public probes.
+
+A real DeepSeek task verified two Memory source slices totaling 1,024 bytes in subsequent accepted normalized inputs. It still failed before any candidate, trial or motion: the response following the first Reference slice reported 8,607 input tokens at the unchanged 8,000 limit (11 calls / 110k reservation). Full consumption verification correctly refuses. The run also exposed confusion between historical Memory health and the absence of a current access lease; clearer status and bounded working notes remain needed. This is partial delivery progress, not completed deep reading or autonomous learning. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v12 — explicit bounded notebook, live tool selection still unresolved
+
+New v4 sessions use window v12. Original Memory query health is now distinct from the absence of a current access lease. An explicit model-authored notebook may replace covered older reading prose only when its exact prior-evidence query boundary and 1,024-byte UTF-8 limit validate; unknown or invalid notes preserve the original text. Original journals, pending evidence and all safety/budget limits remain. Malformed unpaired history tails are preserved, and old v9/v10/v11 replay stays unchanged.
+
+Qualification passed all seven gates, 2,453 tests / 61 groups, the 13-crate architecture check and independent public probes. A new real task still failed before evidence reading: it proposed tools outside the current offer three times and exhausted the unchanged two-correction allowance (8 calls / 80k reservation). Context/Memory delivery verified, but no evidence, valid notebook, candidate, trial or motion occurred. This run does not prove the prior input-capacity problem solved. Current-offer clarity and historical correction scoping are next; full autonomous learning remains open. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v13 — current offers followed in one real run
+
+New v4 sessions append a bounded snapshot of the actual current tools and choice. Old correction schemas remain intact for the immediate correction request, then become explicitly historical journal references. Notebook guidance uses the actual latest evidence query and only currently offered functions. All original budgets, journals and execution boundaries remain; old v9-v12 replay is unchanged.
+
+Seven gates, 2,458 tests / 61 groups, the 13-crate architecture check and independent public probes passed. In one new DeepSeek task, all ten proposals matched their current offers, including Named choices. The task still failed before any candidate or motion: the response following the first 512-byte Reference read reported 8,514 input tokens at the unchanged 8,000 ceiling (10 calls / 100k reservation). No valid notebook or subsequent evidence consumption was verified. Repeated decision/source metadata remains a material input cost; full autonomous learning is still open. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v14 — selected decision state and retained-reference delivery
+
+New explicit v4 sessions use window v14. The model view selects original scope, state, observation time/version/source/validity and usable source references; complete packets and source metadata remain in the journal. Original numeric spelling is preserved. Omitted fields are explicit, unknown formats remain opaque, and old v9–v13 replay and all budgets/permissions remain unchanged. The representative Context shrank from 5,282 to 3,225 UTF-8 bytes.
+
+Seven qualification gates and 2,462 tests / 61 groups passed, with independent Worker, public SDK/CLI and historical replay checks. One new real DeepSeek task delivered all four slices of the complete 1,866-byte retained Reference record into following accepted normalized responses. The external original is still truncated; this is not full external reading or learning evidence. The candidate was rejected because its first `arrive_ms` was 0 (minimum 1), then the caller failed with Capacity after 13 accepted responses / 130k reservation. Candidate quota 1 is not an admitted candidate; trials, motions and task completion remain zero. Full outcome-delivery verification correctly refuses the final Context without a following accepted response. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v15 — historical correction status retained, real task still fails
+
+New explicit v4 sessions use window v15. Completed historical schema corrections may become source-linked references even when their original charged task status is attached; that status, assistant reasoning and arguments remain intact. Immediate corrections and unknown formats remain unchanged. Deterministic projection-proof details are digest-bound and recomputed from original journal messages rather than repeated in every request. Current candidate guidance derives arrival bounds from the actual offered schema. Old v9–v14 replay, source bytes, safety and budgets remain unchanged.
+
+All seven gates, 2,465 tests / 61 groups and nine independent checks passed. The original v14 next-request Capacity refusal reproduced offline (34,408 bytes); v15 reduces it to 30,501 bytes / 7,631 estimated tokens under the original 8,000 limit. This is an offline result. A new real task ended after seven responses / 70k reservation with text containing malformed tool markup, no native tool call and provider finish `stop`; the Supervisor correctly refused to treat text as completion. Three Contexts and one Memory outcome were delivered, but evidence reads, candidates, trials and motions were zero. Real capacity recovery and autonomous completion remain unverified. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v16 — native tool requirement verified, repeated reading exhausts task
+
+New explicit v4 sessions use native Required for multiple offered tools and the exact Named choice for one. Text-only responses are rejected locally without committing messages or tools, while retaining their raw response and original reservation. Cold verification rejects forged text acceptance and Auto downgrades. Old v9–v15 semantics and all source, authority and budget limits remain.
+
+Seven gates, 2,468 tests / 61 groups and ten independent checks passed. One new real task returned exactly one currently offered native tool in all 24 attempts; every Named choice matched. It still failed after 40.9 seconds at the original model-call limit (240k reservation). The same 1,878-byte retained Reference was read in four complete cycles and another prefix; unique retained-byte delivery is verified, but the external source is truncated, no valid notes appeared, and there were no candidates, trials or motions. The final repeated read has no following accepted response, so full outcome-delivery verification correctly refuses. This is one run of native-tool compliance, not general reliability or autonomous completion. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v17 — complete bounded source acquired, task still capacity-limited
+
+Explicit evidence tasks now use complete-document research within the existing 4,096-byte content / 65,536-byte HTTP bounds and two-repository limit; the legacy excerpt API stays unchanged. Window v17 derives exact historical Reference coverage and duplicates from original matching bytes, preserves gaps/refusals, and supplies the exact retained text only after full coverage. It never asserts understanding, current access or authority; unknown outcomes retain opaque original messages. Old v9–v16 requests remain replayable.
+
+Seven gates, 2,478 tests / 61 groups and eleven independent checks passed. One real task acquired an untruncated 3,701-byte README (4,039-byte reference record). The complete source object appeared exactly in request 6 with a following accepted response. Later evidence reads overlapped and repeated: all 4,039 bytes were prepared, but only 3,836 unique bytes had a following accepted response. The next request after the final slice failed local Capacity before publication (23 calls / 230k reservation), so the completed-read text view was never published. No candidate, trial, motion or task completion occurred. Next work must preserve the full source while reducing duplicated read metadata and making the next uncovered offset explicit; budgets remain unchanged. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v18 — sequential reading and raw candidate, provider input still over budget
+
+New evidence sessions keep exact charged Reference slices and their original scope, query times, selection, status and source digests in a compact view; complete originals remain in the journal. Progress exposes the next uncovered byte, and full coverage retains the exact original reference text. Unknown results stay opaque; old v9–v17 replay, original budgets and authority boundaries remain.
+
+Seven gates, 2,483 tests / 61 groups and thirteen independent checks passed. One real DeepSeek task read the untruncated 4,039-byte reference record in eight consecutive slices with zero duplicates and published the complete original text in request 16. The model returned a six-cue candidate tied to the original reference digest, but reported input was 8,532 tokens, above the original 8,000 limit. The response was rejected before candidate admission: 17 attempts / 170k reservation, 16 accepted responses / feedback, zero admitted candidates, trials or motions. Full outcome-delivery verification correctly refuses because the final slice lacks a following accepted response. This improves reading behavior but does not complete autonomous learning; provider capacity still needs work while preserving full evidence and existing limits. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v19 — fewer historical references, capacity and ordinary-goal planning still incomplete
+
+Superseded Context pairs now use a bounded source-linked table; latest Context, full reference text and the current slice stay exact. Application guidance is shorter, while original task/user bytes, safety, budgets and old v9–v18 replay remain. Seven gates, 2,488 tests / 61 groups and fifteen independent checks passed.
+
+A detailed real goal still failed after complete sequential reference reading: provider input fell from 8,532 to 8,007 tokens, above the unchanged 8,000 limit. Its raw seven-cue candidate was rejected before admission (the offered schema also allowed at most six). A separate concise-goal task, using the same qualified code and per-task bounds, exhausted 24 calls reading TaskOrigin/MemoryReply without searching for a public Reference. It did not exercise complete-reference capacity recovery. Neither task admitted a candidate, trial or motion. Remaining work includes provider input headroom and clearer source-kind/task-stage guidance for ordinary goals. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v20 — source-stage facts verified; ordinary-goal planning still fails
+
+Current offers expose the latest recorded Reference presence/indexes and current cue bounds; unknown/newer refused Context stays unknown. Repeated guidance is shorter, while full source text, latest slices, old v9–v19 replay, tools, budgets and authority remain. Seven gates, 2,493 tests / 61 groups and seventeen independent checks passed.
+
+The unchanged concise real goal still exhausted 24 calls: one public search failed with Content, ten TaskOrigin/MemoryReply slices were prepared, and two stale Context requests were refused. No Reference, candidate, trial or motion resulted. The source-stage facts matched all original Contexts, which does not prove successful planning. A separate probe repair correctly handles refusal linkage to the latest prepared Context; original failed logs and production SDK remain unchanged. Complete-reference capacity recovery and autonomous learning remain unverified. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v21 — current tool purposes verified; planning and correction capacity remain incomplete
+
+Current tool descriptions derive from recorded source kinds, Context IDs, coverage and recognized search failures. New roots reject forged descriptions and unknown tool metadata; names, schemas, eligible tools, source text, budgets and authority remain unchanged. Seven gates, 2,499 tests / 61 groups and eighteen independent checks passed.
+
+The unchanged ordinary real goal still failed after eleven responses / 110k reservation: two public searches failed, two partial TaskOrigin slices were delivered, then an undeclared notes argument was rejected. The following request hit local Capacity before publication. Four Contexts, one Memory result and two slices passed scoped SDK/CLI delivery checks, which does not establish full reference reading, candidate admission or task completion. No candidate, trial or motion occurred. Work continues on bounded decision context and explicit notes/argument contracts. See [the audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Evidence window v22 — bounded decision data verified; reference acquisition still fails
+
+New learning recordings send the original system/task plus one bounded data frame and the current offer. The frame retains the latest named outcomes, latest feedback, exact source-linked coverage, and original normalized Memory result; every original message stays in the journal. Reversible dictionaries are expanded for exact query-delivery checks. Superseded history claims and working-note instructions are absent from the new frame; native parameter schemas, required/named tool choices, provider options, budgets, and device authority are unchanged. Old v9–v21 recordings retain their original replay behavior.
+
+The corrected fixed source in `tmp/learning-evidence-v4-qualification-2026-10-20-r16/` passed seven gates, **2,507 tests / 61 groups**, and nineteen independent checks. The earlier r15 batch remains failed and preserved (2,504 passed / 2 failed). The real v21 rejection is reproducible in the new input at an estimated 6,607 tokens within the unchanged 8,000 limit.
+
+One real DeepSeek task still failed: 11 accepted responses, 10 confirmed feedback records, 110,000 reserved tokens, and Supervisor exit 2 without timeout. Three searches returned Content failures; a fourth accepted search proposal exceeded the original research allowance and has no confirmed feedback. Public SDK/CLI verify delivery of five Context queries and one Memory query; there are no Evidence reads, external Reference, candidates, trials or motions. Maximum reported input was 4,654 tokens. This run did not hit input capacity or demonstrate complete-Reference capacity recovery. Planning, remaining research allowance exposure, safe refusal continuation, learning, transfer and the full vision remain incomplete. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Original research allowance — current offers and explicit refusals verified
+
+The existing Supervisor composition now reopens checked typed Context archives to derive the original remaining research allowance. Exhausted searches are no longer offered; the owner still reserves every actual search independently. Research reservation lines are retained before retrieval, and an explicit owner refusal becomes exact recorded feedback without starting public retrieval. The Evidence guide again separates the user's literal history phrase from short public movement-topic searches. Crates, dependencies, native tool schemas/Required/Named choices, provider options, window-v22 representation, original budgets and actuator authority are unchanged.
+
+The r17 fixed source passed seven gates, **2,511 tests / 61 groups**, and twenty-one independent checks, including immutable replay of the previous v22 pending-search failure. Actual-owner controlled evidence covers usage 0→3, stale-offer refusal, exact bytes/pins and no retrieval. The finite five-stage coordinator completed successfully.
+
+The real task still failed: 11 accepted responses / 11 confirmed feedback / 110,000 tokens reserved, no timeout, Supervisor exit 2. Three movement-topic searches returned Content failures; the next offer contained cancel_task only, and cancellation was recorded. SDK/CLI verify five Context and one Memory query deliveries. There was no fourth search, external Reference, Evidence read, candidate, trial or motion; maximum reported input was 4,732 tokens. Search phrases no longer included the Memory tag, but the history query still included an extra word. Retrieval failure details, successful reference-driven adaptation/feedback/learning and the full vision remain incomplete. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Observed research failures — classified feedback verified; reference acquisition remains incomplete
+
+The additive `ReadOnlyResearch::search_complete_observed` API returns a named `ResearchFailure` with versioned bounded diagnostics. It separates query, repository-page, HTTP/transport/capacity and complete-README retention failures. Missing facts stay unknown; drained byte counts, UTF-8 body digests, reported page counts and at most two rejected README outcomes are retained without remote bodies. These are client observations, not authenticated remote facts. Existing `search`/`search_complete` APIs and `ResearchError` remain unchanged. Evidence composition forwards the observed failure and diagnostics into the existing recorded result; no query rewrite, extra page, truncated-reference fallback, budget increase or device access was added.
+
+The r18 fixed source passed seven gates, **2,519 tests / 61 groups**, and twenty-three independent checks. Six finite coordinator stages completed successfully. Sixteen controlled negative transport cases were separately verified; they are not actual HTTP or model evidence.
+
+The real task still failed: 11 accepted responses / 11 confirmed feedback / 110,000 reserved tokens, no timeout, Supervisor exit 2. The client reported two empty candidate pages, then two eligible candidates whose entire README sizes were 4,787 and 7,151 bytes, both above the original 4,096-byte complete-reference bound. All three diagnostic results entered the next accepted normalized input; a query visibly shortened to two keywords. No complete reference was retained, and there were no Evidence reads, candidates, trials or motions. The final offer was cancel_task only and stop feedback was confirmed. Maximum reported input was 4,863 tokens. Retrieval scope/strategy, reference-driven feedback creation, learning/transfer and the full vision remain incomplete. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Configured research capabilities — real reference acquired; candidate remains rejected
+
+`ReadOnlyResearch::capabilities` now advertises the existing GitHub public repository/README scope, default search fields, `in:readme` qualifier and original bounds as typed, versioned metadata. It performs no lookup or reservation and grants neither connectivity nor execution authority. Evidence instructions record that same contract, preserve original task/user bytes, and distinguish selecting a reference movement idea from adapting it to this body's kinematics. Query/candidate constants are shared with the actual request/parser paths. Tool schemas, required/named choices, provider options, window-v22 algorithm and original task/token/source limits are unchanged.
+
+The r19 fixed source passed seven gates, **2,522 tests / 61 groups**, and twenty-five independent checks; all seven finite coordinator stages passed. Public metadata, controlled guide and all 18 actual inputs match. Source-query semantics were checked against [GitHub's repository-search documentation](https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories); configuration is not a live-health claim.
+
+The real model chose `holonomic robot move path in:readme` after two failed searches and retained a complete 3,148-byte README in a 3,467-byte original record. Seven source reads covered the entire record. The next raw response proposed five cues but reported **8,048 input tokens**, exceeding the unchanged 8,000 limit; it was rejected before candidate admission. There were 18 provider responses, 17 accepted decisions/feedback and 180,000 reserved tokens, Supervisor exit 2, no timeout. Only 3,072 bytes have a following accepted normalized response; the last 395-byte slice does not. Public SDK/CLI therefore refuse complete query-delivery verification. No candidate, trial or motion was admitted.
+
+Cold inspection found one complete reference text copy, not duplicate full bodies; successful search content was already a source reference. The last local input estimate was 7,064 for 28,255 normalized bytes, versus 8,048 reported. The next work is reversible compaction of decision packaging and examination of counting margins while preserving complete source/outcome facts and original limits. Learning, transfer and the full vision remain incomplete. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Window v23 — reversible envelope compaction; learning remains unaccepted
+
+New Evidence recordings use window-v23. It reuses v22's exact selected source/outcome data and current offers, but elides a tool-result envelope only when the complete serialized header matches a known shape and its inverse reproduces the complete normalized Message. Role/type, empty metadata and duplicate call/name fields are reconstructed; is_error and result bytes remain explicit. Per-entry digests move to the recorded manifest, outside model message text. Extra metadata or other unknown shapes retain the original opaque v22 envelope. Closed-history verification rederives the entire request and manifest from original messages; data frames grant no access, freshness or execution authority. Old v22 projection/replay behavior remains available.
+
+The r20 fixed source passed all seven gates, **2,526 tests / 61 groups**, and twenty-six independent checks. A captured r19 request replays exactly under v22 and compacts from 23,777 to 22,533 model-message bytes (1,244 bytes, about 5.2%). The local normalized estimate becomes 6,949; this is not a measured new provider token count, and the original 8,048-token rejected candidate remains rejected. Original 8k/2k, 24-call/250k, research, reference and source-read limits are unchanged.
+
+The initial real launch failed in research-client initialization before a Worker/model journal or provider request. Its driver flag actual_provider_attempted is not call evidence; the failed coordinator and logs remain preserved. On 2026-10-28, source hashes and the Worker/Supervisor binaries still matched. Missing example executables were rebuilt separately, preserved, then restored from identical-hash qualified archives. After a successful no-HTTP client preflight, one fresh task used all four original qualified program hashes. Seven recovery/verification stages passed; the original coordinator is still failed, not relabeled green.
+
+That real task failed after 22.121897 seconds: 11 accepted responses, 11 confirmed feedback, 110,000 reserved tokens, Supervisor exit 2 without timeout. Two repository pages had no eligible candidates; the third returned two README documents reported as 32,849 and 5,738 bytes, both over the unchanged 4,096-byte complete-reference bound. All three bounded failure diagnostics reached the next accepted normalized input. SDK/CLI verify five Context reads and one Memory read; there are no Evidence reads, reference, candidates, trials or motions. Maximum reported input was 4,699 tokens. This run does not establish full-reference capacity, learning or task success. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Window v24 — current query contracts and a real historical-memory hit
+
+New Evidence recordings put the configured backend semantics into the actual `search_references` function description: GitHub repository/README scope, default name/description/topics fields, explicit `in:readme`, unchanged query/finite candidate/complete-document bounds, and repository KB versus README bytes. `read_memory` now retains the precise complete-literal-substring and cold-expiry semantics instead of the older ambiguous description. No query is rewritten; names, argument schemas, eligibility, budgets and authority remain unchanged. A new recorded profile rederives descriptions and the current-tool digest; old v23 replay remains available. The initial guide preserves original task/user bytes and distinguishes identifiers from narrative instructions.
+
+The r21 fixed source passed all seven gates, **2,528 tests / 61 groups**, and twenty-eight independent checks. Builds use `tmp/window24-target` with debug information/incremental caches disabled, after a dependency build directory disappeared and disk space became low; old qualified programs and failed development logs remain preserved. This changes build storage, not product resource limits.
+
+One real task used the exact tag `stopped-motion-v1` and retrieved one original failed-motion experience. Its selected Episode digest, principal/robot scope, original task/session, time, conditions and failure remained intact; the full 3,994-byte normalized result reached the next accepted input. This is historical query delivery, not learned skill or current physical truth. All three public queries included `in:readme`. Every returned finite alternative was too large for the unchanged complete-reference or response bounds, so no Reference was retained. The task cancelled after 30.388995 seconds: 11 accepted responses/feedback, 110,000 reserved tokens, Supervisor exit2, no timeout. SDK/CLI verify Context5/Memory1; no Evidence read, candidate, trial or motion occurred. Maximum reported input was6,256 tokens.
+
+The original coordinator remains failed because an auxiliary verifier still asserted the old description wording. Public SDK/CLI had passed; a separate repaired verifier compares exact controlled v24 descriptions, retains all eleven purpose rows, and rechecks the unchanged source. Six further read-only verifiers and an independent positive Memory/source check pass. No extra model task was run to obtain these results. Full-reference capacity, reference-driven adaptation/trial/revision, learning/transfer and the full vision remain unaccepted. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Bounded research recovery advice — actual query adaptation, no retained reference
+
+The additive `ResearchFailure::recovery_guidance()` API returns typed, versioned next-query advice without changing the failure, selecting a query/source, performing a retry or granting budget. `PreferSmallerRepositories` is offered only when a failed README attempt actually reports an oversized alternative. It advertises the optional `size:<N` repository-KB syntax; the model chooses N and this cannot guarantee README size or relevance. Invalid queries, empty candidate pages and other failures receive distinct strategies. Immutable policy enums preserve model query text, require a new model decision and original charged admission, retain the original task budget, and grant no authority. Legacy research APIs, window-v24, tool schemas and all original limits remain unchanged.
+
+R22 passed seven gates, **2,532 tests / 61 groups**, thirty independent checks and all eleven finite coordinator stages. Eighteen scripted failure cases, two controlled recovery outputs and qualifier-preservation/oversize tests were separately checked; they are not actual HTTP or learning evidence.
+
+The one real task delivered all three recovery results to the next accepted input. The model changed its queries to include `size:<200`, then `size:<50`, after observed size rejections. Every finite alternative still exceeded original document/response bounds: no Reference, Evidence read, candidate, trial or motion resulted. It cancelled after 21.704915s, 11 accepted responses/feedback and 110k reservation, Supervisor2, no timeout. Context5/Memory1 delivery passed SDK/CLI, maximum input6,322. Query adaptation is observable; task success, learned skill and complete-reference capacity remain unaccepted. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### Complete-document owner and bounded windows — source QA passed, task integration pending
+
+The separate `ReadOnlyResearch::search_document` API retains a complete UTF-8 document up to the existing 65,536-byte HTTP bound. `ResearchDocument` owns the body outside serializable model/state metadata; it has no Serialize or Clone implementation and redacts the body from Debug. A digest handle binds version, original query, selected fixed-host URL, client retrieval time, byte length and full content digest. `read_slice` checks that handle and UTF-8 offsets, returns at most4,096 bytes and reports explicit EOF. Task binding, query charging and current access remain caller obligations; metadata says CallerMustBind/HistoricalUntrustedText/authority None. This is a separate source API, not promotion into the existing4,096-byte learning Reference. Old tasks, schemas, window-v24, budgets and research methods remain unchanged. New document-fetch failures use version2 diagnostics with the separate complete-document bound; reference diagnostics stay version1.
+
+R23 passed seven gates, **2,541 tests /61 groups**, thirty-two independent checks and all four finite coordinator stages. Nine new behavioral tests cover whole-source bounds, exact UTF-8 reconstruction, mismatched handles/provenance, invalid windows, EOF, finite retrieval alternatives and legacy reference refusal. An external compiler check rejects whole-document Serde snapshots.
+
+One no-credential public source QA (no model or Worker task) fetched16,226 exact bytes and reconstructed them through32 local windows of at most512 bytes. The body digest matches the previously size-rejected response. Its entire README was reviewed: it describes a game mod, with search keywords appearing as class/spell names. It was **not accepted as a physical movement/dance reference**. This proves complete source transport/reading, not relevance, model consumption, task admission, learning or motion. Next work must bind documents to task-owned source access and vet relevance before activating a learning reference. See [the source audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### 2026-10-28: rejected-source preview integration (r25)
+
+Evidence research now preserves complete oversized UTF-8 sources rejected by the original 4,096-byte Reference limit and returns at most512 bytes per original eligible candidate. The same charged one-page/two-candidate search is used; failed, partial or invalid-UTF8 bodies are excluded. Complete bytes stay in the private original-task archive, outside model/state snapshots. Task/session/principal, original reservation/model-call ordinal, candidate ordinal, original query/URL/time and whole-source identity are recorded; exclusive0600 files in0700 directories are cold-checked. Source storage is bounded by original searches times two candidates, with body and provenance files. Filesystem work runs outside the async executor and control process. The original deadline is checked before/after retention.
+
+Previews explicitly remain incomplete historical untrusted text, without producer authentication, Reference activation, extra read permission or execution authority. Inspection may inform the next model-selected query; there is no automatic query rewrite, retry, relevance approval or fixed replacement reference. Public restore_complete checks original complete bytes/metadata/time only; it never refetches, authenticates provenance or renews access. The original4KiB Reference, window24,24calls/250k reservation,8k/2k model bounds,3 searches/48 queries, tool schemas and control/safety path remain unchanged. No new crate, dependency or architectural edge was introduced.
+
+All seven gates passed: **2,549 tests /61 groups**,35 independent checks,11 repaired/resumed coordinator stages (the original coordinator stopped at an erroneous external JSON-order assertion and its failure is preserved). Controlled tests cover exact source/preview identity, original candidate order, no additional requests, unchanged small-reference success, invalid-order/deadline rejection, original storage capacity, no overwrite, symlink-directory refusal and archive tamper rejection. Previous source/failure records remain preserved.
+
+The preceding r24 full run remains failed (2,548 passed/1 failed): the original command archive and physical causal replay show a completed child but304,978,542ns-old feedback rejected against the unchanged100,000,000ns goal limit. The named case then passed a single fresh reproduction; this r25 run is a separate complete qualification with unchanged source and limits, not relabelling r24. The wall-scheduling delay cause was not established.
+
+Actual-run boundary: both README candidates declared238,045/443,825 bytes, beyond the unchanged65,536 response ceiling, so neither body was downloaded completely and no preview was produced. The sixth accepted model call requested Context; its Worker query was Prepared within the original100ms, but the Supervisor roundtrip expired before feedback delivery. The caller closed with pending feedback; whole normalized delivery is Binding/false and the readonly CLI exits2. One stopped-motion Memory record was exact in an earlier accepted input. The real preview path was therefore NOT exercised and no preview-delivery or learning success is claimed. Controlled archive/preview checks and the product-code qualification remain distinct. The external verifier repair compares complete JSON values without discarding fields; it changes no product source or policy.
+
+One unchanged-goal real task ran for11.704735s: Supervisor exit2, attempts/accepted/feedback=6/6/5, reservation=60000, highest reported input=5757. Complete rejected sources archived=0; previews in following accepted normalized inputs=0. Reported candidates/trials/motions={'candidates': 0, 'trials': 0, 'motions': 0}; reported task completion=False. These are distinct from general relevance, model understanding, successful learning and full-vision acceptance. Full-document task read/activation, reference-driven candidate/trial/feedback revision/formal success, experience reuse/transfer, video/training/other bodies/hardware remain open. Evidence: tmp/learning-evidence-v4-qualification-2026-10-28-r25/rejected-source-preview-acceptance.json and actual-preview-verification.json.
+
+
+### 2026-10-28: bounded original Context caller-expiry recovery (r27)
+
+The explicit Evidence mode now records a version1 caller-delivery refusal when a valid Worker Prepared Context arrives outside the original100ms Supervisor roundtrip. Worker health remains Prepared; the exact original wire is retained. The model receives unavailable historical metadata with original scope/hash/charges and caller-observed elapsed time, without packet/source bodies or usable source handles. No independent clock/producer authentication, fresh observation, prepared delivery or execution authority is asserted. The old Context is cleared, one new separately charged Context read may be offered, and a second refusal forces cancellation. No automatic retry, refund, source-time renewal or session extension is added. Legacy modes keep their prior expiry behavior.
+
+Public pure formatting and closed-history verification distinguish delivered refusal metadata from delivered prepared data. Elapsed time is bounded by original task duration and original Decision-to-ToolResult journal time; exact projection/source/charges and next accepted input remain required. A refused Context cannot serve as evidence-read basis; a new paid successful Context can. Original window24/tools,24calls/250k,8k/2k,3 searches/48 queries,4KiB Reference,64KiB separate source,512 preview and all control/safety paths remain unchanged. No new dependency/crate/architecture edge.
+
+Seven gates passed: **2,556 tests /61 groups**,39 independent checks and13 finite coordinator stages. Seven new tests include actual Worker queries with controlled caller clocks, exact next-input/replay, legacy/session preservation, one-retry capacity, and negative rejected-source reads. External public SDK and readonly CLI accept recovery and reject the invalid read. The preceding six-call/five-feedback live task remains Binding/false; its original Prepared wire/bootstrap are exact regression fixtures, not repaired old history.
+
+One unchanged-goal real model experiment included at most one deliberate150ms pause of the selected non-actuator Supervisor during first Context persistence. No Worker was signalled; original budgets, times and deadline stayed fixed. Actual result (separate from qualification): {"accepted": 14, "caller_refusals": [{"execution_authority": false, "following_accepted_input": true, "new_charged_context_query": 2, "next_tool": "read_context", "observed_roundtrip_nanos": 178042792, "original_model_turn": 0, "prepared_context_delivered": false, "query_ordinal": 1, "source_time_refreshed": false}], "candidate_admitted": false, "controlled_fault_injections": 1, "fault_exercised_caller_expiry": true, "feedback": 14, "final_capacity_refused": true, "final_local_input_estimate": 7315, "final_provider_input_reported": 8215, "highest_reported_input_tokens": 8215, "model_attempts": 15, "previews_with_next_accepted_input": 1, "raw_candidate_cues": 3, "real_model_received_refusal_and_queried_again": true, "reference_read_bytes_with_next_accepted_response": 2048, "reference_record_read_bytes": 2241, "reference_retained": true, "rejected_source_archives": 1, "reported_status_maximum": {"candidates": 0, "motions": 0, "trials": 0}, "reported_task_completed": false, "reservation": 150000, "retained_small_reference_semantically_accepted": false, "seconds": 36.228768, "supervisor_exit": 2, "timed_out": false, "whole_normalized_delivery": {"error": "Binding", "verified": false}}. A recorded refusal/new query proves that limited recovery behavior only, not unconstrained model understanding, reference relevance, a learned skill, physical success or the full vision.
+
+Remaining work includes real reference-source relevance/admission, bounded large-document task reading, reference-driven candidate/trial/feedback revision/formal acceptance, experience reuse/transfer, video/training/other bodies and hardware. Evidence: tmp/learning-evidence-v4-qualification-2026-10-28-r27/context-delivery-acceptance.json, context-delivery-verification.json, actual-context-delivery-verification.json and final-source-verification.json.
+
+The preceding r26 full run remains failed (2,555 passed/one failed): a cold Memory cancellation test failed before its target query, while creating an unrelated moving seed whose161,492,708ns-old feedback was correctly rejected by the original100,000,000ns goal limit. Only that cancellation test now seeds a real registered Task declaration Memory without motion and queries its literal tag; real Worker/cold source read/query charging/stop/zero-motion/unchanged-store assertions remain. World/movement/goal acceptance code and their tests are unchanged. The original failed source, cold replay, saved programs and logs remain pinned; the new seed has an independent public archive check.
+
+Actual task limitation: the last native response proposed three cues but reported8,215 input tokens against the unchanged8,000 limit; local estimate was7,315 for29,257 normalized bytes. The response was rejected before candidate admission (no feedback for that turn), leaving15 attempts/14 accepted/14 feedback and150k reservation. The1,976-byte retained README (2,241-byte Reference record) describes a children art game and mentions art forms; complete manual text review did not accept it as movement instruction. This is a manual review, not a completed semantic gate; the Worker had retained it by byte/provenance rules. All2,241 record bytes were read via evidence slices, but only2,048 had a following accepted response; the last193-byte slice therefore lacks confirmed subsequent normalized consumption and whole normalized delivery stays Binding/false. The specific Context recovery and512-byte rejected-source preview were confirmed in earlier accepted inputs. No candidate, trial, motion, formal execution or learning success is claimed. Next work must reduce exact input overhead/improve estimation without raising limits and establish suitable source relevance before candidate creation.
+
+
+### 2026-10-28: Exact shared metadata in bounded Evidence input (window25, r28)
+
+Window25 adds reversible per-request hex-octet, literal metadata-string and Task identity tables over the unchanged window24 decision frame. It preserves exact original text, query spelling, Memory, arguments, source time, current offer, schemas and options. Unknown/reserved shapes or no net byte saving fall back to the old opaque frame. The decoder bounds tables (512 atoms/32 tasks), nesting and reconstructed size; invalid indexes, cycles, duplicate entries, altered policy/hash and noncanonical encodings are rejected. The original complete journal remains authoritative, and closed replay independently rederives the complete request. Old versions1–24 stay unchanged. No crate/dependency edge or domain/control/device implementation changed. Original8k/2k,24calls/250k,3search/48query,4KiB Reference,64KiB separate source and512-byte preview limits and token estimator remain unchanged.
+
+All seven engineering gates passed:2,560 tests/61groups, zero failed/ignored;41 independent checks passed, including public SDK/CLI delivery and the exact original r27 refused request. That controlled original request decreases from29,257 to28,227 bytes with an exact inverse; this is not paired provider-token measurement. Compiled inputs:934; whole inputs:1377. The old8,215-token rejection, missing feedback, source and immutable snapshot remain failed/unchanged.
+
+One real DeepSeek original-goal task only: {"accepted": 12, "caller_expiry_and_new_paid_query_verified": true, "cancelled_without_completion": true, "feedback": 12, "highest_reported_input_tokens": 6381, "model_attempts": 12, "near_8000_capacity_resolution_proved": false, "paired_provider_token_savings_measured": false, "previews_with_next_accepted_input": 3, "rejected_source_archives": 3, "reported_status_maximum": {"candidates": 0, "motions": 0, "trials": 0}, "reported_task_completed": false, "requests_with_shared_metadata": 9, "reservation": 120000, "retained_reference": false, "seconds": 26.299823, "supervisor_exit": 2, "timed_out": false, "whole_normalized_delivery": {"available_slices": 0, "contexts": 6, "memory_reads": 1, "reads": 0, "verified": true}}. The same single controlled Supervisor pause exercised caller expiry followed by a new paid Context; Worker was not signalled. All12 native responses were accepted and full normalized delivery cold-verified; three oversized source previews were confirmed in following accepted input. No within-limit complete Reference was obtained; after the original three searches the model cancelled. There is no admitted candidate, trial, movement, formal execution or learning-success evidence, and the shorter path does not prove the old near8k capacity problem solved.
+
+The original post-run diagnostics checker failed because it compared dictionary references directly to decoded data. Its pinned source, failed coordinator and logs are preserved. Four separately named restored-frame checkers use the independently checked inverse; the remaining eight read-only stages passed without product changes or another provider task. This is recovered verification, not an originally all-green coordinator.
+
+Reference relevance/activation, bounded large-document task reading, reference-derived creation/trial/feedback revision/formal success, experience reuse/transfer, video/training/other bodies and real hardware remain open. Evidence:tmp/learning-evidence-v4-qualification-2026-10-28-r28/shared-metadata-acceptance.json, shared-metadata-verification.json, prior-v24-verification.json, actual-v22-verification.json, recovered-verification.json and final-source-verification.json.
+
+
+### 2026-10-29 verification checkpoint (r33)
+
+New simulation tasks declare independent post-settlement owner goal observations, preserving original motion receipts, the100ms goal bound and50ms snapshot validity. Legacy roots remain on their original rule; standalone observation sources are required for replay and portable task Memory. Idle session notifications remove an avoidable polling wait without changing control ticks, query deadlines or credits. All7 engineering gates, architecture/schema checks,2,582 tests in61 groups and50 independent cold checks passed. Original failed runs and their exact source/program artifacts remain preserved.
+
+The single real v5 DeepSeek task made8 accepted calls (80k reserved). It requested512 document bytes, which were read and recorded, but the next input failed local Capacity before another request; those bytes are not proven delivered to the model. No candidate, trial, motion, formal execution or learning success is claimed. The original read-only checker failure is retained; separate bounded recovery completed10 remaining checks without another provider task. Full vision remains open; next work is exact reconstruction of that capacity failure under the original limits, followed by source relevance/activation and actual reference-linked learning. See[the acceptance record](tmp/learning-evidence-v4-qualification-2026-10-29-r33/acceptance.json) and[the detailed audit](docs/audit-0.9-learning-context-model-projection.md).
+
+
+### 2026-10-29：资料阅读窗口 v26 实施，整体验收未通过（r34）
+
+从 r33 原始8轮规范化请求/响应/工具回执精确重建未准入的下一轮输入：32,662 bytes / 8,166 estimated tokens，超过原8,000限制；这不是原任务第9次调用，也未新增预约。v26仅供明确声明的 v5 资料读取任务使用，旧1–25视图与v4根记录保持原算法。原预约以可逆字段及完整digest保留；已先送达的搜索诊断在随后付费原文读取后，可改为保留原journal digest、完整source metadata及attempt/candidate/pin的历史目录。当前原文字节保持，新增读取范围明确不表示理解、Reference激活或权限。未增加依赖、crate或控制路径；本轮仅11份模型适配层文件变更。
+
+5项针对检查与实际Worker/受控模型回调检查通过。旧历史的受控v26下一输入为28,412 bytes / 7,103 estimated tokens；另13个受控窗口覆盖原25,005 bytes，最高7,606 estimated tokens，仍在原调用/预约/查询限额内。这些是未准入的离线表示检查，不是实际模型全文送达或学习证据；原r33仍为8次调用、未送达完整资料。
+
+冻结950编译输入/1393全输入；构建、examples、schema生成、fmt、check、严格clippy及架构检查通过。完整61组测试为2,586通过、1失败、0忽略，故整体验收失败，未启动后续独立验收批次或真实API任务。失败为旧视觉流程 native_visual_live_ingress_controls_stop_owner_and_replay_original_history 的 WorldCandidate(Deadline)。9份原现场文件、完整失败日志、固定源码和四份精确入口程序保留；公开VisualAttemptArchive冷读确认原Rejected(Deadline)、原输出digest和无local-execution。原请求26,907,375ns、截止2,026,907,375ns、capture36,006,833ns、native completion78,455,542ns；capture至completion的42,448,709ns含其他工作，不能当作纯推理耗时。配置20ms native latency，但内部各阶段时间未记录，具体失败阶段与原因尚未证明，不扩大限制、不通过重试改写失败。下一步补齐原始阶段诊断并修复后重新冻结验证。完整愿景仍未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r34/failed-checkpoint.json、qualification.json、original-failed-native-verification.json、original-failed-native-visual-sha256.json及final-source-verification.json。
+
+
+### 2026-10-29：v26 阅读视图与视觉超时阶段通过工程核验，真实任务仍未完成（r35）
+
+保留 r34 的原失败现场、固定源码、四份精确程序及全部3,469份原文件；公开协议冷读仍为原Rejected(Deadline)，不补写其内部时间或推断旧根因。现有Worker模型线程以私有类型记录Admission、AfterRetention、ManagedCompletion、NativeLatency、AfterDecode及原检查/调用区间，写入现有512-byte不可信诊断字段；不新增协议、依赖、crate、权限或控制等待。原20ms native latency与原请求期限保持。实际ONNX配受控读取延迟验证：模型调用外层原区间39,893,958ns超过20ms时保留16,384-byte完整输出与digest、拒绝World发布；独立冷读核对原区间/配置/期限/全部概率字节。该区间含模型管理和受控读取，不等于纯ONNX算子耗时；不证明旧随机延迟消除或普通宿主机具有硬实时保证。
+
+七工程gate、架构与schema检查通过；2,588 tests/61 groups，0失败/0忽略；53独立冷检查通过。950编译输入/1393全输入冻结。v26明确仅用于v5任务；原r33全部3,903份文件保持。独立逆变换确认r33未准入输入8,166 estimated tokens，新受控视图7,103，原限额8,000；受控13窗口覆盖25,005 bytes，最高7,606。原r33仍只有8次调用、全文未送达，未续跑或新增原预约；受控表示检查不是模型理解或学习。
+
+仅一次真实DeepSeek任务：26.41484s，14 requests/responses/accepted/feedback、140k预约、最高实际input7,235，无超时，Supervisor exit2/Capacity；没有attempt-14-request，确切未准入下一输入尚待重建。单次非执行器Supervisor停顿沿用原过期拒绝/新增付费Context恢复，Worker未被暂停。三次模型自主搜索后保留一份2,727-byte原文（3,029-byte Reference记录，无截断）；资料语义适用性与理解仍未证明。两次ReadEvidence使用错误32-byte来源摘要，原收费查询均SourceUnavailable；两份拒绝进入随后准入输入。第三次提案提供33个字节而被schema拒绝，没有对应evidence-14来源文件。独立核对当前原输入包含正确hex摘要，但current offer没有其完整原生数组；核验器不修正模型参数、不重查、不替换摘要。有效Reference读取片段0、候选/试演/动作/正式执行/学习成功0；没有read_research_document实际调用，此路径的空delivery成功不能当作全文送达。下一步从原记录重建此次Capacity并提供确切可复制的原生读取参数，再验证资料消费、适用性及参考驱动创作/修订/正式执行。
+
+原只读协调器的query-contract检查仍断言窗口25而失败；第一次只读恢复的inspection同样断言25而失败。原脚本/pin/协调器/进度/失败日志均保留；另名v26检查器完成剩余8项只读核验，无产品改动或第二次模型任务。新增参数取证脚本最初错误期待不存在的worker_command_sent字段，原脚本及KeyError日志保留；另名v2依实际proposal_rejected、executed及独立来源文件核对通过，不编造该字段。完整愿景、真实资料学习、视频/训练/更多身体/实机仍未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r35/acceptance.json、native-deadline-stage-verification.json、research-window-v26-verification.json、original-r33-sdk-verification.json、actual-v22-verification.json、actual-native-selector-verification.json、recovered-verification-v35.json及final-source-verification.json。
+
+
+### 2026-10-29：原生参考读取参数 v27，完整搜索文本与付费读取回执分别取证（r36）
+
+从原 r35 14轮请求逐字重建未准入的下一输入：43,310 bytes / 10,829 estimated tokens，原限额8,000，未续跑任务或新增预约。主要增量是schema拒绝后历史Context恢复为包含源文档的完整包。v27仅用于新v5任务，沿用现有严格formatter把历史Context保留为原时间/版本/来源/有效期的元数据，原完整包留journal，并重建所选Message及完整来源digest；不把旧观察刷新或给予权限。当前offer提供原生read_evidence参数：原Context ID、index、确切32个整数摘要、经既有范围证明得到的下一未覆盖字节及512-byte上限。模型仍须自主提案；错误摘要/数组/窗口照旧拒绝，未自动修正或调用。最新Context拒绝或格式损坏时不退回旧prepared Context，未提供该工具时不提供读取参数。重新封装的摘要/Context/offset/上限替换仍被原journal重建拒绝。旧窗口1–26与v4保持原算法；不新增crate、依赖或控制路径。
+
+旧r35历史的新受控表示30,489 bytes / 7,623 estimated tokens，原拒绝反馈保持，仍未预约/调用。实际Worker配受控source/model callback完成5个原收费窗口，完整2,142-byte测试Reference记录进入随后准入输入；公开SDK独立冷读及缺失/更改来源拒绝通过，这不是HTTP/真实模型理解或学习。七工程gate、架构与schema检查通过；2,593 tests/61 groups，0失败/0忽略；56独立冷核验通过。原r35全部4,085份文件及旧r33/r34记录、源码和精确程序不变。
+
+仅一次真实DeepSeek任务：15.533248s，10 requests/responses/accepted/feedback、100k预约，最高实际input7,420；无超时，Supervisor exit2/Capacity。保留2,040-byte完整ChoreoMaster README（2,330-byte Reference记录，无截断）。独立对比原Worker文件、原search回执、字典逆变换后的frame及accepted响应，确认完整参考正文已随search进入原第8、9轮归一化模型输入；这不证明原始provider HTTP字节已另行记录、模型理解、资料语义适用性或学习。search成功包还包含rejected_source_inspection第五字段，未匹配旧四字段参考去重形状；下一输入重复数据需从原件继续重建，尚不将此推断为唯一Capacity原因。
+
+第10次模型响应原样复制了当前offer的完整原生参数，Worker原查询Prepared并返回确切原文记录[0,512)，未改摘要、期限、预算或源文件，反馈已记录并准入。随后没有attempt-10-request；确切失败输入字节/token仍待重建。此最后付费读取片段无随后准入模型输入，公开整批付费读取delivery仍为Binding/false；不能因搜索正文已经送达而改写该拒绝，也不能把最后片段回执未送达说成模型完全没收到参考。取证字段original_roundtrip_ns为Worker completed-requested间隔，非Supervisor往返耗时。候选/试演/运动/正式执行/学习成功均0，没有read_research_document实际调用。完整愿景及视频/训练/更多身体/实机仍未完成。
+
+15项顺序后续阶段全部结束，无新检查器失败或恢复重试，无第二次模型任务。下一步保持本次原任务及失败，重建首个有效读取后的Capacity，审查完整search/Context/reading-progress重复表示，并在后续任务中准确区分参考正文送达与特定读取通道的回执送达，再推进参考驱动候选、隔离试演、反馈修订、正式验收与经验效果。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r36/acceptance.json、native-selections-v27-verification.json、native-selector-model-verification.json、original-r35-sdk-verification.json、actual-native-selections-v27-verification.json、actual-first-literal-read-verification.json、actual-reference-text-delivery-verification.json及final-source-verification.json。
+
+
+### 2026-10-29：v28 已送达替代来源目录与完整正文单份保留（r37）
+
+原r36十轮请求逐一重建一致；首个有效付费读取后的未准入输入为33,091 bytes / 8,285 estimated tokens，原限额8,000，未续跑或新增预约。新v28仅用于新v5任务；不改变v4及旧窗口1–27算法、输入/输出/调用/查询/搜索额度、4KiB完整Reference或64KiB独立文档上限、原100ms期限及执行权限。首次搜索后的模型输入保留完整原search/preview数据；有随后完成的准入响应且后续原Context关联相同Reference和任务后，才把旧替代预览变为历史来源目录，保留原inspection digest、handle、attempt/candidate/pin、来源URL/原获取时间/长度及未激活/无权限声明。未知字段、外来任务或错误元数据身份不精简。全部原件留journal及原pin文件，目录不认证生产者、不自动读取或激活Reference。
+
+部分读取期间完整主参考正文不变；只有既有严格阅读范围证明覆盖完整记录、且完整正文/URL/截断状态/Reference ID逐项一致，才把search中的第二份正文改为指向当前reading_progress完整正文的显式位置，保留一份全文与原元数据。所选Message、entry完整性、共享字典及封闭重放均从原件重建。原r36历史的新受控下一输入31,465 bytes / 7,867 estimated tokens；原首512 bytes后其余4个受控窗口覆盖2,330-byte同源记录，最高7,892估算，无新预约/API。此为未准入表示检查，不是旧任务模型消费或学习。
+
+实际Worker配受控source/model callback同时验证首次search原文/inspection完整送达，以及5次原收费读取后在当前输入保留一份完整2,142-byte参考文本，8轮封闭记录和公开SDK冷读证明来源及随后准入输入；缺失/改变来源仍拒绝。新版本没有增加crate、依赖或控制路径。七工程gate、架构、schema检查通过；2,598 tests/61 groups，0失败/0忽略；59独立冷核验、16顺序后续阶段全部通过，无新验收检查器失败。原r36全部4,153份文件及旧r33/r34/r35记录、源码、精确程序保持。针对测试早期把完整read回执误当所选read-view作精确比较而失败，已按既有接口同时保留完整journal并比较经审查所选视图；另一受控fixture最初缺少由Supervisor补入的完整reference对象，原失败记录保留，修正为读取实际Worker保存的原Reference文件，不伪造来源或放宽产品验证。
+
+仅一次真实DeepSeek任务：19.974975s，12 requests/responses/accepted/feedback、120k预约，最高实际input7,335；无超时，Supervisor exit2且明确取消而非完成。原三搜索结果为NoRetainableReadme、NoRetainableReadme、NoEligibleRepository；有界拒绝文档/预览仍为未激活来源，没有界内完整主Reference。模型未调用read_evidence或read_research_document，最后cancel_task明确task_completed=false；候选/试演/动作/正式执行/学习成功均0。Context/Memory等原结果的整批normalized delivery通过，空research-read delivery不表示文档全文消费。没有新Capacity错误，但本次没有实际走成功Reference目录/全文复用路径，不能据此声称真实近8k问题已完全解决。没有第二次模型任务或直到成功的重试。
+
+下一步继续已批准的学习闭环：审查已完整保留文档的任务作用域阅读/适用性审查与Reference接入，以及真正参考驱动候选、隔离试演、反馈修订、正式验收与经验效果；不能把取消、已保存来源、候选编译或工程全绿当作学习完成。视频/训练/更多身体/实机及完整愿景仍未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r37/acceptance.json、retained-reference-v28-verification.json、retained-reference-model-verification.json、original-r36-sdk-verification.json、actual-retained-reference-v28-verification.json、actual-v22-verification.json及final-source-verification.json。
+
+### 2026-10-29 r38：显式原文片段选择契约
+
+非控制资料适配器新增 ResearchDocument::select_reference_excerpt 与 restore_reference_selection：最多4096字节的精确UTF-8片段带完整原文元数据、原始字节范围及选择身份；独立重开必须重新核对完整原文。它不是已激活Reference，也不证明模型理解或任务作用域授权。2,602项测试及两份历史实际大文档的公开SDK冷核验通过；模型工具到候选接入仍未完成。详见 docs/audit-0.9-learning-context-model-projection.md 的r38记录。
+
+### 2026-10-29 r41：显式参考选择接入；真实任务尚未通过
+
+新增显式v6参考选择模式（--learning-reference-selection，需既有document/evidence/context/recovery及record配置）。完整原文与任务pin经检查，选择消耗原模型/查询预算，owner核对原预约后允许参考关联候选。2,611项测试及六份受控试演/正式执行Episode的独立重开通过。一次真实DeepSeek任务用尽24次调用，完整读到了版权智能合约简介，随后重复错误读取，候选/试演/正式动作均0；未调用新选择工具。资料字节完整不代表适合动作学习，完整愿景仍未完成。见模型投影审计r41及tmp/learning-evidence-v4-qualification-2026-10-29-r41/acceptance.json。
+
+
+### 2026-10-29 r42：参考适用性审查与取消生命周期
+
+新增明确v7审查模式：完整取回的资料保持未激活，模型可读原文、重选、搜索或取消；只有显式review_research_reference提交原选择、原文字面引文、动作想法和身体适配说明，独立核对完整来源/pin及原收费查询后才可保留Reference。字面引文校验不认证语义适用性或理解。旧v6选择/旧模式、原8k输入及其他预算、期限和安全链保持，无新crate或依赖边。
+
+七工程检查、架构/schema及2,623项测试通过；受控模型配真实Worker的审查拒绝/再次收费审查/候选/隔离试演/正式执行和六份Episode冷核验通过。一次真实DeepSeek任务成功读取1,024字节原文后遇到下一输入Capacity，7次调用、70k记录预约，未提交审查、候选或动作。最后读取回执无随后准入模型输入，公开SDK及只读CLI严格拒绝整批研究读取delivery（Binding）。真实学习及完整愿景仍未完成。详见模型投影审计r42和tmp/learning-evidence-v4-qualification-2026-10-29-r42/acceptance.json。
+
+
+### 2026-10-29 r43：已付费读取关联的来源目录 v29
+
+从原r42七轮逐字重建失败输入：35,654 bytes / 8,914 estimated tokens，超过原8,000限额。新v29仅用于新v7审查任务；完整搜索已送达、后续原任务的实际付费读取匹配同源metadata/handle/attempt/candidate/pin后，才将历史预览和诊断转为带原摘要的未激活来源目录。完整原件保留，当前读取正文不变；旧窗口1–28保持原算法，原来源时间、预算、工具schema和安全链不变。该旧输入的新离线视图为31,612 bytes / 7,903 estimated tokens，不是恢复原失败任务或理解证明。
+
+全部七工程检查、架构/schema及2,628项测试通过。一次真实DeepSeek任务61.331236s、24次调用/240k记录预约、最大输入估算7,746；没有Capacity或超时，但反复读取后耗尽原调用次数，审查/候选/试演/动作均0。15次有效读取中14份回执逐字进入随后准入模型输入，其中2,826-byte来源已覆盖全文；最后读取没有后续接收，整批delivery仍严格Binding。真实学习和完整愿景仍未完成。下一步完善有界文档阅读进度及适用性决策，保留失败，不扩大预算或追加调用覆盖结果。见模型投影审计r43和tmp/learning-evidence-v4-qualification-2026-10-29-r43/acceptance.json。
+
+
+### 2026-10-29 r44：有界原文阅读进度 v30
+
+新v7任务使用窗口30，合并来源字节范围，区分当前可用文字和此前已接纳响应所对应的送达范围，保留最近检查文档最多4096字节的确切UTF-8连续片段。完整覆盖需核对整份内容摘要，覆盖不表示理解或激活Reference。当前读取可从同一文字与来源目录无损恢复；原窗口1–29不变。旧r43的24份输入逐字重建，25份受控视图最高7,749估算tokens，保持原8,000上限；未恢复原任务。
+
+七工程检查、架构/schema及2,635项测试通过；公开SDK独立核对实际Worker三份收费查询及其随后接纳输入，受控试演/正式执行六Episode继续冷核验通过。一次真实DeepSeek任务返回审查提案，但其报告输入8,287超过原8,000上限，响应拒绝；引文也不在提案所选窗口中。没有参考激活、候选或动作。下一步处理用量余量和精确审查选择参数，保留失败与原约束；真实学习及完整愿景仍未完成。见模型投影审计r44及tmp/learning-evidence-v4-qualification-2026-10-29-r44/acceptance.json。
+
+
+### 2026-10-29 r45：精确保留片段审查参数 v31 与简明指导
+
+新v7根使用window31。仅在当前提供review_research_reference、且原任务/来源/收费读取与保留文字有效时，在当前offer给出可复制到selection的完整retained_reference_selection；它覆盖确切保留片段，不代表调用、认证、适用性或权限。旧1–30窗口保持。原任务与用户文字不变，重复指导上下文从4,932缩至3,166 bytes；原r44失败的纯新表示为30,183 bytes/7,547估算tokens，原8k估算/报告上限保持，原8,287报告仍拒绝。
+
+七工程检查、架构/schema及2,639项测试通过。一次真实任务24.479241s、12次接纳/120k记录预约，三次搜索未保留资料，随后取消；一次Context caller超时被拒绝并以新收费Context恢复。未读取资料、未提供新选择模板、无审查/候选/舞蹈执行。本次不证明近8k报告余量或真实模板路径已通过。下一步改进资料搜索决策并验证审查/创作闭环；完整愿景仍未完成。见模型投影审计r45及tmp/learning-evidence-v4-qualification-2026-10-29-r45/acceptance.json。
+
+
+### 2026-10-29 r46：原始观察驱动的搜索决策 v32
+
+新v7根使用window32，旧1–31窗口保持。仅当前提供search_references时，给出原Memory请求、原公共查询、精确子串关系及有限页面/候选结果的可重建决策数据；这些是提示，不自动改写、重试、挑选仓库或增加权限。未知/畸形最新结果不回退到更早失败，未知声明字节保持未知；已有候选资料时提示检查、阅读和审查，不把旧4KiB失败当成没有资料。原8k输入、搜索/调用/期限及控制安全路径不变，无新crate或依赖。旧r45十二轮逐字重建，受控新视图最高5,680估算tokens，未恢复原任务。
+
+七工程检查、架构/schema及2,643项测试通过；公开SDK核对三次受控收费读取、受控审查及六Episode冷重开通过。一次真实DeepSeek任务17.962518s、11次接纳/110k记录预约、最高估算5,550/报告5,397；三次搜索均零条，随后取消，无资料/审查/候选/试演/动作。虽已送达新提示，查询仍混入缩短的历史词和身体约束，不能宣称搜索策略改善、真实模板路径、近8k报告余量或学习成功。下一步处理搜索词与实际检索字段选择，再验真参考驱动创作/试演/修订/正式执行及跨任务效果；视频、训练、多身体与实机仍在完整目标内。完整愿景未完成。见模型投影审计r46及tmp/learning-evidence-v4-qualification-2026-10-29-r46/acceptance.json。
+
+
+### 2026-10-29 r47：原查询字段与关键词交集 v33
+
+新v7根使用window33，旧1–32窗口保持原算法。仅当前提供search_references、最新诊断可识别且没有待检查候选资料时，给出最多三次原搜索的字段和简单关键词交集关系。仅识别ASCII字母数字及明确in:readme/in:name,description选择；引号、连字符、布尔操作、其他限定符和非ASCII文本保持opaque，既不拒绝也不改写原查询。只有原报告total_count=0、incomplete_results=false且HTTP200完整取回的页面支持零结果比较；字段相同并增加正向词的严格扩展标出原尝试号，不据此断言当前网络或全球无资料。无自动重试、新工具、预算、权限、crate或依赖边。
+
+七工程检查、架构/schema及2,648项测试/61组通过。旧r46十一轮逐字重建，受控新视图最高5,801估算tokens。独立SDK核对受控收费读取/审查和六份试演/正式Episode冷重开通过。一次真实DeepSeek任务28.207959s，12请求/响应、11接纳决策/回执、120k记录预约。第三次查询dance choreography in:readme取回两份完整候选README（7,266与5,835 bytes），首份读取4,096 bytes；下一请求估算7,725但供应商报告8,166，超过原8,000，响应拒绝，所提第二次读取未执行。该原文进入下一请求但无随后接纳响应，整批delivery仍严格Binding；无审查、候选或动作。资料取回不证明适用性、理解或学习。下一步解决原文阅读后的报告输入余量，再验证精确审查、创作/试演/修订/正式执行与跨任务效果；视频、训练、多身体与实机仍在完整目标内。完整愿景未完成。见模型投影审计r47及tmp/learning-evidence-v4-qualification-2026-10-29-r47/acceptance.json。
+
+
+### 2026-10-29 r48：完整原文独立消息 v34
+
+新v7根使用window34，旧1–33窗口保持原算法。实际收费资料读取形成有效阅读进度后，把保留片段的全部确切UTF-8字节放入独立的有界User资料消息（最多4,096 bytes）；frame以明确索引指向它，仍标记历史/不可信/无执行权限。重复document handle复用原有十六进制字典，slot用原turn定位同一原call_id；恢复后必须通过旧frame摘要及规范重编码逐值核对。原文、记忆、身体能力、时间、来源和原工具schema均保留。消费核验先恢复并移除该资料消息，再执行原核验，避免把资料内的JSON当作另一份上下文。无新工具、权限、crate或依赖，原8k输入及其它限额不变。
+
+七工程检查、架构/schema及2,651项测试/61组通过，受控SDK三次收费读取与六Episode冷重开继续通过。旧r47十二份输入逐字重建，原失败输入的新表示为30,731 bytes/7,683估算tokens（旧30,898/7,725）；8,166报告与原拒绝保持，离线变化不证明真实报告余量。一次真实DeepSeek任务29.236008s、12请求/响应、11接纳决策/回执、120k记录预约，取回四份完整候选；实际读取vision-demos的4,096 bytes进入独立消息。下一响应报告8,139>8,000，读取提案拒绝、无第二次读取执行；SDK/只读CLI整批delivery仍Binding。无审查/候选/试演/动作，资料适用性与学习未证实。下一步联动有界读取窗口、源文字保留和实际输入余量，保持每次当前读取完整送达及旧拒绝，不抬限或追加调用覆盖失败。创作/修订/正式执行、跨任务效果、视频、训练、多身体与实机仍在完整愿景内；目标未完成。见模型投影审计r48及tmp/learning-evidence-v4-qualification-2026-10-29-r48/acceptance.json。
+
+
+### 2026-10-29 r49：当前读取与保留窗口联动 v35
+
+新v7根使用window35，旧1–34窗口保持原算法。当前研究读取schema/实际接纳/闭合历史校验统一限制每次1,024 bytes；全局协议和旧任务仍可读4,096 bytes。新任务保留最多2,048 bytes连续原文，并要求当前完整读取全部包含在内，不能为省空间截断当前回执；较早文字在原日志和此前送达范围中区分保留。当前审查selection覆盖实际保留片段，审查工具原4KiB上限保持。超大读取提案在派发前变成非执行更正，模型/查询/时间/8k输入等原预算不增加；schema修改后重新封摘要仍不能放宽上限。
+
+七工程检查、架构/schema及2,656项测试/61组通过。独立SDK确认两次受控模型决定中的超大读取没有付费研究查询，真实Worker无读取预约；受控三次合法读取的全部字节分别进入后续接纳输入，当前2,048-byte片段可审查，六Episode继续冷重开。一次真实DeepSeek任务19.547479s、9请求/响应、8接纳决策/回执、90k记录预约。模型按1,024-byte新上限请求，但两次填错source_attempt及pin_sha256，均SourceUnavailable；两次均未获得可用读取片段，保留窗口未实测。下一响应报告8,015>原8,000，第三次读取未派发。无审查/候选/试演/动作，完整愿景与学习未完成。下一步简化模型的来源接口，让可信程序按任务内资源标识解析和校验来源元数据，不再要求模型手动组装来源编号/校验值；保留全部失败和原限额，再验证真实参考驱动创作/修订/正式执行及跨任务效果、视频、训练、多身体和实机。见模型投影审计r49及tmp/learning-evidence-v4-qualification-2026-10-29-r49/acceptance.json。
+
+
+### 2026-10-29 r50 — task-local source-handle resolution
+
+New v7 tasks use window36. The model selects only `document_handle`, `offset`
+and `maximum_bytes` for research reads and review selections. The non-control
+model adapter resolves original search attempt, candidate and pin digest from
+at most six original task-bound search previews. Unknown handles and extra
+private provenance fields are rejected before an owner query. The original
+pin/document reopening, typed domain contracts, paid query ledger and owner
+checks still apply. This resolution authenticates neither web text nor its
+meaning. Original native model responses retain their three fields; derived
+historical arguments and source-pair hashes are explicitly marked as a
+resolution projection. A missing/refused newest Context does not fall back to
+an older source scope. Versions1–35 remain reconstructible.
+
+The original r49 nine model inputs reconstruct exactly, including its invented
+source/pin values and8015-token refusal. The new pre-read comparison binds the
+selected handle to original search5 and the original pin, without resuming the
+old task. Controlled tests bind three1024-byte paid reads to subsequent accepted
+inputs, retain2048 exact bytes from a2680-byte source and reject oversized reads
+before owner research IO. A separate controlled three-field review is resolved
+to the original typed source, checks literal quote membership, and proceeds
+through isolated trial and formal simulation; its six original Episodes are
+independently reopened. These controlled runs are not real-model learning.
+
+Qualification: 2659 tests in 61 groups, zero failed/ignored;
+format/check/strict clippy/all-target tests, architecture graph and protocol
+schema checks pass. The992 compiled inputs and1435 frozen files, four live and
+saved entry programs, previous r48/r49 records and this task's originals are
+separately pinned in `tmp/learning-evidence-v4-qualification-2026-10-29-r50/`.
+
+Exactly one new real DeepSeek task ran: 24 model requests,
+24 accepted decisions,
+240000 recorded reserved tokens,
+17 paid research reads and17 available slices;
+0 reference-retained outcomes and0 formal-verified outcomes.
+The process returned2 after51.976199s
+(timeout=False). General closed-history verification passes;
+source-read association is recorded as
+`{"delivered_available_slices":17,"reads":17,"verified":true}`
+and public CLI replay returned0.
+The complete real-model outcome, source hashes and all refusals remain in
+`actual-source-handles-verification.json`; successful provenance is not a
+claim of useful-source understanding, cross-task learning or full completion.
+
+Original1024 read/2048 retained-byte limits,8000 input-token admission,
+24 model-call limit and250000 token reservation ceiling remain. No new crate,
+dependency edge, video/training backend, body, device authority or physical
+hardware acceptance is introduced. The full vision goal remains active.
+
+The r50 real-task diagnosis is narrower than overall task success:17 paid slices
+are independently bound to17 subsequent accepted model inputs; the highest
+reported input was7072/8000, with no input-capacity refusal. The task consumed
+all24 calls/240000 recorded reservations after repeated reads. Its final review
+omitted `movement_idea` and `body_adaptation` and added top-level `offset` and
+`maximum_bytes`; it was recorded as an unexecuted schema rejection before any
+reference-query reservation. Its purported quote was also absent from the
+complete original source, while the actual2048-byte current source message
+exactly matched the chosen native range. This latter comparison is an offline
+diagnosis, not the cause asserted by the original schema gate. No actual
+reference activation, candidate, trial or formal execution occurred. The next
+work is bounded review-decision/proposal generation from the delivered source,
+without repairing the old malformed response or continuing its exhausted task.
+The first offline verifier wrongly treated a new Context protobuf as an
+Episode; the original Encoding failure is retained. Its v2 selects the six
+original trial/formal cue Episodes explicitly and passes; no task was rerun.
+
+
+### 2026-10-29 r52 — explicit provider strict-tool encoding
+
+New v7 tasks use window37. Inspection of the installed Runifold0.10.1 codec
+showed that a strict declaration in the original domain schema did not set a
+ToolSpec provider metadata flag; that path encoded function `strict:false`.
+New requests explicitly set the selected provider's strict flag. DeepSeek uses
+its documented `https://api.deepseek.com/beta/` endpoint; OpenAI retains its
+Responses endpoint. The adapter uses the same original provider credential,
+HTTPS-only/no-redirect/no-retry transport and task budgets. Missing strict
+transport or provider rejection never falls back to non-strict requests.
+The provider contract is reconstructed from original roots during closed
+history verification; changed endpoint/strict flags or wire schemas are refused.
+
+DeepSeek's strict subset does not support string minLength/maxLength or array
+minItems/maxItems. These four keywords are omitted only from its wire-schema
+view. The original global/local schemas, typed argument parser, source/pin and
+quote checks, candidate bounds, owner safety and budgets remain enforced.
+This does not claim the provider enforces omitted bounds, semantic relevance,
+source truth or physical success. Provider/schema reference:
+[DeepSeek tool calls](https://api-docs.deepseek.com/guides/tool_calls/), observed
+2026-10-29. No new crate, vendor dependency, dependency edge or execution
+permission was introduced. Versions1–36 retain their original representations.
+
+Controlled native HTTP captures verify `/beta/chat/completions`, strict flags
+on every offered function, a200 response and a400 error without lax fallback.
+All24 original r50 inputs, seventeen original paid-read outcomes and the final
+malformed review remain immutable. Offline reconstruction adds no API call or
+reservation and does not repair that proposal. An initial r51 precheck caught
+a missing default-selector update: private strict tests passed, but the default
+v7 constructor still selected36. Its partial qualification was intentionally
+stopped for that verified wiring defect; all four known owned processes were
+confirmed terminal. Original partial logs and source are preserved. The r52
+production default now selects37, and the tests assert that default directly.
+
+Qualification: 2664 tests/61 groups, zero failed/ignored;
+format/check/strict clippy/all-target tests, architecture and schema gates pass.
+The995 compiled inputs and1438 frozen files, four entry programs and original
+r48–r51 checkpoints are pinned independently in
+`tmp/learning-evidence-v4-qualification-2026-10-29-r52/`.
+
+One real DeepSeek task was attempted after qualification: 16
+recorded requests, 16 native responses,
+16 accepted decisions and
+160000 recorded reservations. It produced 8
+paid research reads/8 available slices; highest reported input
+was7385. Process exit=2,
+elapsed=37.269473s, timeout=False.
+All normalized requests declare strict Beta encoding. Observed native calls
+contain their required top-level fields without extra fields:
+`True`
+(None means there was no native tool response, not a success).
+General public SDK history verification passes; source-read association is
+`{"delivered_available_slices":8,"reads":8,"verified":true}`,
+reference association is
+`{"paid_selections":1,"retained":1,"verified":true}`,
+and public CLI replay returns2.
+The actual outcome is separate from the controlled HTTP tests; provider
+availability, task completion, useful-source understanding and learning are not
+inferred from an encoded strict flag. Full-vision completion remains unproven.
+
+The next work follows the actual provider/task outcome: resolve any strict API
+compatibility failure or continue bounded useful-source review, creation,
+trial/revision/formal simulation and cross-task effects. Video, training,
+additional bodies and physical hardware remain separate required work.
+
+The real strict-mode task confirms all16 native responses have the required
+fields without extras. Eight paid source slices and one paid quote-bound
+reference commitment independently verify. The task then fails before model
+request17 is recorded: Candidate-phase `read_evidence` selector construction
+tries to decode the relocated/packed literal-source frame without restoring it,
+so shared-frame integrity refuses the request. This is a renderer/frontier
+failure, not an input-token refusal or completed candidate. Full-context public
+CLI replay refuses Binding because the final captured Context has no next
+accepted model input; the separate read/reference associations still pass.
+
+A scratch-only source probe exactly reconstructs all16 original requests and
+reproduces InvalidResponse. Restoring the literal-source representation before
+native selector frame decoding in that isolated copy constructs the next view
+at7237 estimated tokens under the original8000 limit. No API, reservation,
+Worker, task continuation, policy action or live source change occurred. Original
+compiler failures in the diagnostic probe are retained with its later successful
+versions. This counterfactual is not a qualified production fix or new execution.
+The next implementation is that reversible restoration plus a behavioral
+post-review Context-to-Candidate/read_evidence regression.
+
+The committed quotation is an example that loads and plays an external VMD
+animation. The actual VMD/video motion was not retrieved by this README-only
+research path. Its literal integrity and generic planar adaptation do not prove
+learning concrete dance movements. Useful motion evidence and grounded
+creation/trial/revision/formal execution remain required, as do cross-task
+learning and the rest of the full vision.
+
+
+### 2026-10-29 r54 — evidence selectors after literal-source restoration
+
+The native Context evidence selector now restores and verifies the reversible
+literal-source representation before decoding the shared frame. This fixes the
+real r52 transition from a reviewed research reference through a fresh Context
+to a Candidate offer containing `read_evidence`. The unchanged source, scope,
+SHA, quote, typed argument, actor and safety checks still apply. No profile,
+crate, dependency, model budget or execution permission was added. Existing
+accepted representations retain their original encodings.
+
+The regression exactly reconstructs r52's16 original model inputs, then builds
+the previously refused Candidate/read_evidence/cancel request at7237 estimated
+tokens under the original8000 limit. Its native512-byte evidence selection
+matches the captured Context's actual reference source index and digest.
+Changed source bytes and rehashed forged selector offers are rejected. This is
+an offline view test, not resuming r52. A fresh controlled Worker additionally
+captures Context after reference commitment, offers all three Candidate choices,
+then records isolated trial and formal execution. Eight controlled model
+responses/80000 reservations and the six original cue Episodes are independently
+reopened; controlled sources and model responses are not actual learning.
+
+Qualification: 2667 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture graph and
+protocol schema gates pass. All998 compiled inputs,1441 frozen files and four
+live/saved entry programs are separately pinned. Previous r48–r53 archives,
+including r51's intentionally stopped check, remain unchanged.
+
+One new real DeepSeek task ran after qualification: 24 recorded
+requests, 24 accepted decisions,
+240000 recorded reservations,
+18 paid research reads. Process exit=2,
+elapsed=53.065439s, timeout=False.
+The separate public SDK reports source-read association
+`{"error":"Binding","verified":false}`
+and reference association
+`{"paid_selections":0,"retained":0,"verified":true}`;
+full-context CLI replay exit=2.
+The complete outcome, candidate/trial/formal checks and material limits are in
+`tmp/learning-evidence-v4-qualification-2026-10-29-r54/actual-strict-tools-diagnosis.json`.
+
+Next: Expose the remaining original budget and a bounded reference-review decision clearly, and investigate repeated requests for source spans already supplied in the current model input. Preserve valid rereads of omitted historical text, source rejection, search and cancellation; never auto-approve source relevance, fabricate movement claims, widen budgets or resume the exhausted task. Then qualify a new implementation before one fresh bounded task.
+A literal quote, reference commitment, generated candidate, stopped device or
+successful simulation does not by itself prove source understanding, learned
+movement, cross-task transfer or the full vision. Video, training, more bodies,
+real hardware and other unmet vision requirements remain active work.
+
+
+Additional r54 limits: the prior r53 full qualification failed one positive
+memory-evidence preparation test because its real 141.053418 ms read exceeded
+the unchanged 100 ms deadline. That original expiry and failed qualification
+are preserved. The test setup now permits at most one new, separately charged
+identical query after Expired, with a distinct ID, next ordinal, original limits
+and original duration. It neither changes Worker production code nor repairs
+an expired result; a second expiry remains a failure.
+
+The real r54 task used all 24 calls, including 18 available reads of candidate0
+from search5. Its 512-byte preview and first five paid reads covered the entire
+5132-byte document by attempt10. The remaining 13 reads revisited those bytes;
+attempt16 exactly repeated attempt15. Maximum reported input was
+7492/8000, with no input-capacity refusal.
+There were zero reviews, candidates, trials or formal executions. The final
+read has no subsequent model request: whole-history source-read association
+and full-context CLI replay remain Binding, not successful acceptance.
+This real task never reached the post-review branch; that repair is supported
+by the preserved r52 regression and the separate controlled Worker flow only.
+See `tmp/learning-evidence-v4-qualification-2026-10-29-r54/actual-read-loop-diagnosis.json`.
+
+
+### 2026-10-29 r55 — bounded current research decisions
+
+The new-task model view is version38. The current research offer now exposes
+original document byte coverage, the exact source span retained in this input,
+and the original model-call limit, used count and balance at the last owner
+receipt. The receipt is historical, not a current allowance or refreshed lease;
+unknown evidence stays unknown. A latest Context is checked before using its
+original limits. A newer Context usage receipt takes precedence over an older
+status receipt. Each current call still costs one original reservation.
+
+The model is told to assess the text already present, review only a useful
+literal movement passage with its own idea and body adaptation, or inspect a
+different candidate, search movement topics or cancel. Rereading omitted older
+bytes remains possible and charged. No model action, quotation, relevance,
+new search, movement candidate or completion is automatically supplied. The
+unchanged typed parser, pinned-source owner, quote, trial, authority and both
+safety gates continue to decide acceptance. This is a non-control projection
+within existing crates: no new dependency, actuator access or budget.
+
+A frozen regression exactly reconstructs all24 original r54 provider inputs
+under their original version37, then rederives all24 new version38 views under
+the same8000 estimated-input limit. Seventeen paid-read decision points check
+original coverage, exact retained span and original24-call balance. A forged,
+rehashed balance is rejected. The last view still retains an exact substring
+of the original5132-byte document. This offline test neither resumes the old
+exhausted task nor reserves another call. Version1–37 remain read-only original
+encodings. The new default additionally passes the real controlled Worker
+reference/Context/Candidate/trial/formal recording and public SDK verification;
+its six original simulation cue Episodes are independently reopened. Controlled
+sources and model responses do not prove autonomous learning.
+
+Qualification: 2668 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1001 compiled inputs and
+1444 frozen inputs, four live/saved entry programs, all helper
+sources and old r48–r54 evidence are independently pinned and checked.
+
+Exactly one fresh real DeepSeek task ran: 11 recorded requests,
+11 accepted decisions, 110000
+reserved tokens and 4 paid source reads. Its process exit
+was 2 after 25.466113s, with timeout
+False. Recorded positive outcome counters: {"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 1, "task_completed": 0, "trial_passed": 0}.
+The independent source-read association reports
+`{"delivered_available_slices":4,"reads":4,"verified":true}`; source-review
+association reports `{"error":"Binding","verified":false}`.
+The full-context public CLI replay exits 2.
+These scopes remain separate; a recording or source match is not success.
+
+Actual details and next action:
+`tmp/learning-evidence-v4-qualification-2026-10-29-r55/actual-strict-tools-diagnosis.json`.
+Next: Implement a versioned reversible representation for exact duplicate review arguments and retained source text, with original frame/source digest validation and tamper tests. Reconstruct all11 r55 inputs and its refused next Context at8117/8000; the scratch lossless representation restores identical original JSON and estimates7348, but is not an accepted production codec. Preserve this failed task and all original limits, then qualify before one fresh real task toward source-grounded candidate trial/revision/formal execution and cross-task effects.
+The full vision remains active: useful source-grounded creation, feedback-driven
+revision, measured cross-task effects, video, training, more bodies, actual
+hardware and other unmet requirements require their own implementation and
+acceptance. Finite simulation and tool success do not establish general learning.
+
+
+The actual r55 run made four consecutive nonoverlapping source reads, then
+committed one literal review. Its quoted text is a storyboard prompt example
+about standing, spinning and dancing; no measured movement/video payload was
+retrieved, and the body adaptation remains model interpretation. All four paid
+read deliveries verify independently. The final review has no later accepted
+model input: full review association and full-context CLI replay correctly
+remain Binding. There is no candidate, trial, formal action or task success.
+
+A pure offline source-copy probe reconstructs all11 original provider inputs
+exactly. The next ReadContext representation builds, but the unchanged complete
+normalized-request estimate is8117/8000, so no twelfth API request is recorded.
+The packed review entry repeats model_review arguments and source text already
+present in the same entry/input. A separate scratch JSON experiment references
+only these equal copies, restores the identical full original JSON and estimates
+7348. This is a lossless counterfactual, not an implemented/accepted codec,
+resumed task, allowance extension or model execution. Original source/scope,
+quote and frame digests must still be validated by any production implementation.
+Both old version37 helper assertion failures and their version38 successors are
+retained; the full production qualification passed on unchanged frozen sources.
+
+
+### 2026-10-30 r58 — reversible exact review duplicates
+
+New tasks use model-view version39. A successful review entry may reference its
+own equal proposed arguments instead of repeating model_review. If its selected
+reference content exactly equals the retained literal-source message, it may
+reference that same message's bytes, length and SHA. The frame records a bounded
+list of affected original turns and the original packed-frame digest. Expansion
+checks marker fields, original turn uniqueness, entry type, successful reference
+receipt, source bytes and digests before restoring the existing literal/shared
+frame. Source and authority metadata remain unchanged. Missing equality leaves
+the original values literal. This adds no call, permission, source lookup,
+dependency, crate, lease, automatic proposal or control-path work.
+
+A frozen regression reconstructs all11 actual r55 inputs exactly under their
+original version38. Its previously refused next ReadContext remains8117/8000
+under that old codec. Version39 constructs the same decision at7390/8000 and
+expands to identical original messages. Independent code restores the complete
+old packed frame and verifies its digest and original source bytes. Tampered
+source bytes, marker flags, duplicate turns and changed movement descriptions
+are refused even after resealing the outer projected-message hash. Version1–38
+recordings retain their encodings and limits; the old exhausted/failed task is
+not resumed. Earlier r55's7348 estimate was scratch JSON only;7390 is the
+qualified production representation including codec metadata.
+
+The new default also runs through a controlled real Worker reference review,
+fresh Context, three-choice Candidate offer, isolated trial and formal execution.
+The public SDK reopens its8 decisions/80000 original reservations and all6 cue
+Episodes. These controlled model/source responses are not actual learning.
+
+Qualification: 2670 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema checks pass. 1004 compiled inputs,
+1447 frozen inputs, all4 live/saved entry programs, helper sources
+and old r48–r57 archives are independently pinned and verified.
+
+Exactly one new real DeepSeek task ran: 7 recorded requests,
+7 accepted decisions, 70000
+reserved tokens and 0 paid source reads. Process exit=
+2, elapsed=14.014957s, timeout=False.
+Recorded positive counters: {"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 0, "task_completed": 0, "trial_passed": 0}.
+Independent source-read association:
+`{"delivered_available_slices":0,"reads":0,"verified":true}`.
+Independent review association:
+`{"paid_selections":0,"retained":0,"verified":true}`.
+Full-context public CLI replay exit=0.
+These distinct scopes are not interchangeable with task success or learning.
+
+Actual details and material limits:
+`tmp/learning-evidence-v4-qualification-2026-10-29-r58/actual-strict-tools-diagnosis.json`.
+Next: Expose original bounded search and model-call balances in the current Search/Cancel offer after no retainable document, using a validated typed original Context archive rather than positional JSON counters. Distinguish reported oversized responses from global source absence, clarify existing finite query-recovery choices, preserve the model-selected exact query and cancellation option, and add frozen r58 regression/tamper coverage. Do not resume this cancelled task, widen old budgets, automatically rewrite queries, fabricate source relevance or retry the provider; qualify a meaningful implementation before one fresh task toward grounded candidate/trial/revision/formal execution and cross-task effects.
+The full vision remains active. Source-grounded creation, isolated trial and
+feedback revision, exact passing-revision formal execution, measured cross-task
+effects, video, training, more bodies and actual hardware require their own
+implementation and acceptance. A reference, source match, stopped device or
+finite simulation does not prove general learning or the whole vision.
+
+
+The failed r56 whole qualification (two tests) and failed r57 whole qualification
+(one test), their exact original caller/Worker source copies and the unchanged
+r56 exact-test rechecks remain preserved. Both failures involved positive test
+preparation assuming a timely Context delivery. The owner Prepared replies in
+r56 completed after47.132959 ms and34.107334 ms, within their original100 ms
+query windows; caller delivery was refused. The exact caller elapsed values
+were not recorded and are not invented here. These failed whole checks are not
+reclassified as passes.
+
+After repeated evidence-mode preparation failure, only the research allowance
+test fixture changed. It follows the already-existing evidence retry contract:
+keep the expired receipt, reserve one new original model call and query, use a
+new Context identity/ordinal and the unchanged100 ms duration, and require a
+fresh Ready result. Missing sources, other refusals and a second expiry still
+fail. There is no retry loop or production deadline/budget change. All other
+1003 compiled inputs match r57; production source is unchanged. The subsequent
+r58 complete check and independent evidence checks stand on their own.
+
+This qualified run retained 0 actual test-preparation recovery pairs.
+An unobserved branch is not claimed as exercised. Separate controlled caller
+clock tests use actual Worker queries to verify one new paid recovery and
+cancellation after a second refusal; their controlled timing does not prove
+ordinary-host latency. See
+`tmp/learning-evidence-v4-qualification-2026-10-29-r58/context-preparation-verification.json`
+and `failed-r56-verification.json` in the same directory.
+
+
+Actual r58 outcome: seven accepted model calls/70000 recorded reservations in
+14.014957 seconds, one public search, then cancellation and reported stationary
+Stop with task_completed=false. The exact original query was
+`planar dance choreography body movement sequence in:readme`. The adapter
+reported two HTTP200 candidate responses with declared lengths512000 and379829
+bytes, both above its unchanged65536-byte response cap; neither was fully
+drained or retained as a source. No document was read or reviewed, and no
+candidate, trial or formal movement was produced. One failed finite search does
+not establish global absence of useful material, and model internal reasons
+for cancellation are not inferred.
+
+A separate cold probe decodes the original versioned Context archive through
+its typed protocol API, validates its digest and original declaration, and
+finds3 original search admissions with1 used:2 remained at that last Context.
+The same receipt reports24 model calls with6 used:18 remained before the final
+cancel call. These are historical balances; the task is now cancelled and none
+is a current allowance or permission to resume it. Its final offer contained
+only search_references/cancel_task; the review-gated research_choice overlay
+was absent. Raw sizes/outcomes and query guidance were present, but no explicit
+remaining-search balance was visible there. The public SDK and full-context CLI
+verify the complete cancelled history (CLI exit0), not task success.
+
+The real run therefore did not exercise successful-review duplicate expansion;
+that repair is supported by exact r55 reconstruction and the separately
+controlled Worker history. Next work is a versioned current Search/Cancel
+balance and finite-recovery view derived from a validated typed archive, with
+original failure/scope tests. Keep the exact model-selected query, old budgets
+and cancellation outcome; never auto-rewrite, auto-retry or fabricate relevance.
+See `actual-research-cancellation-diagnosis.json` and
+`actual-original-search-budget-verification.json` in the r58 evidence directory.
+
+
+### 2026-10-30 r59 — typed original research balances and finite recovery
+
+New tasks use model-view version40. When Search is offered without Review, the
+current offer exposes original search/model-call limits, used counts and checked
+remainders at the latest valid Reference Context. Context ID, source task/session,
+assembly time, archive version and complete original archive SHA accompany them.
+The balances remain historical, unauthenticated producer assertions, not current
+allowances, observation renewal or permission to resume a cancelled task. Missing,
+malformed or newer refused Context produces unknown budget rather than falling
+back to an older valid Context or manufacturing healthy zero usage.
+
+The existing protocol archive now supports reopening an exact canonical body
+against the whole original archive SHA. It reconstructs the same version1 envelope
+and delegates to existing bounded canonical/domain validation; existing encoding
+bytes remain unchanged. Capacity, altered digest, noncanonical and invalid usage
+are rejected. This adds an API within the existing codec, not a protocol version,
+new crate/dependency, producer authentication, source access or execution permit.
+The adapter obtains counters from this typed archive rather than interpreting
+positional JSON arrays. Existing local safety, scope and owner checks remain.
+
+The new recovery view distinguishes an unsuccessful finite retrieval from global
+source absence. It offers model-selected topic/field changes and explains the
+existing repository-size qualifier's units/limits while preserving the exact
+model-selected query, original budgets and cancellation option. No query rewrite,
+retrieval, extra admission or retry runs automatically. Data/model work remains
+outside control; Agents/models still own no device or actuator handle.
+
+A frozen regression reconstructs all7 actual r58 model inputs exactly as version39.
+Before its final cancellation, the typed original archive reports search3/used1/
+remaining2 and model24/used6/remaining18. Version40 exposes these in the previously
+missing Search/Cancel view at6596/8000
+estimated input tokens. The exact query and old search/cancel schemas remain.
+Tampered/rehashed offer balances and queries, changed packet bytes/digest, and a
+newer unavailable Context cannot substitute false or stale information. The old
+cancelled task is not resumed. A separate cold SDK probe decodes the original
+archive, binds its declaration and verifies exact new body restoration. Older
+profiles1–39 retain their original representations.
+
+The version40 default also passes the controlled real Worker reference review,
+fresh Context, Candidate/read_evidence/cancel offer, isolated trial and formal
+execution history. Its8 controlled decisions/80000 reservations and6 original cue
+Episodes are independently reopened. Controlled models/sources are not evidence
+of actual autonomous learning. Earlier r56/r57 failed qualifications and the r58
+qualified test-preparation correction remain unchanged; current Context delivery
+and that retry fixture retain their original production limits and implementation.
+
+Qualification: 2675 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1007 compiled inputs,
+1450 frozen inputs and4 live/saved entry programs are pinned, as are all
+helper sources and original r48–r58 archives (including failed checks).
+
+Exactly one new real DeepSeek task ran: 17 recorded requests,
+17 accepted decisions, 170000
+recorded reservations and 4 paid source reads. Process
+exit=2, elapsed=43.090178s,
+timeout=False. Recorded positive counters:
+{"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 1, "task_completed": 0, "trial_passed": 0}.
+Independent source-read association:
+`{"delivered_available_slices":4,"reads":4,"verified":true}`.
+Independent source-review association:
+`{"paid_selections":1,"retained":1,"verified":true}`.
+Full-context public CLI replay exit=2.
+These scopes are reported separately from task success, source understanding
+and learned movement. Details:
+`tmp/learning-evidence-v4-qualification-2026-10-30-r59/actual-strict-tools-diagnosis.json`.
+Next: Implement a bounded reversible representation of the post-read_evidence candidate frontier, preserving exact evidence bytes, source identity, original task allowances and safety gates. Regress all17 original inputs and the8514/8000 refused frontier offline before a separately qualified fresh task; never resume or retry this exhausted task. Then require grounded candidate, isolated trial/revision, exact passing-revision formal execution and cross-task effects.
+
+The full vision remains active: genuinely grounded creation, feedback revision,
+exact passing-revision formal execution, measured cross-task effects, video,
+training, more bodies, actual hardware and other unmet requirements still need
+their own implementation and acceptance. Finite task/tool success is not AGI.
+
+
+r59 actual frontier supplement: all17 original normalized inputs are exactly
+reconstructed by an offline append-only source-copy probe, with zero new model
+calls/reservations or execution. The next Candidate/read_evidence/cancel request
+constructs successfully but measures34055 normalized bytes and8514 estimated
+tokens against the unchanged8000 limit, and is never admitted. The final evidence
+read returns512/4213 bytes of Reference JSON beginning with embedded document
+text; there is no next accepted input proving delivery. Full-context public CLI
+replay remains Binding; independent source-read/review associations pass within
+their separate scopes. The quote concerns Rythm.js CSS translateX shake settings;
+the proposed mobile-base mapping is model interpretation, not measured movement,
+video understanding, training or physical learning. No candidate, trial or formal
+execution occurred. Preserve this failed boundary and all original artifacts.
+See actual-frontier-capacity-diagnosis.json in the r59 qualification directory.
+
+
+### 2026-10-30 r60 — lossless evidence pairs and typed reviewed-reference read progress
+
+New tasks use model-view version41. Repeated historical field/value pairs are
+represented by at most64 indexed pairs with an explicit format legend. A byte-exact
+Reference JSON prefix may refer to the existing bounded literal source message;
+UTF-8 boundaries and JSON escaping are preserved. Restoration rejects unknown or
+duplicate references, collisions, invalid lengths, altered source text, excess
+depth and changed original frame SHA. The resulting historical messages restore
+exactly before existing literal/shared-metadata decoding and source checks. This
+is reversible model representation, not dropped evidence, payload authorization,
+source authentication, current observation, extra budget or physical authority.
+Only a representation strictly smaller than its original is retained.
+
+The frozen regression reconstructs all17 original r59 requests exactly as version40.
+Its next Candidate/read_evidence/cancel request remains an original refused
+8514/8000 input. Version41 admits the corresponding offline view at
+7925/8000 estimated tokens with unchanged tools,
+task allowances and source selections. An independent decoder restores the exact
+original frame, literal JSON prefix and all historical messages against original
+r59 files/digests. No old task is resumed and no model call/reservation occurs in
+this regression. Capacity remains a real limit, not a guaranteed task headroom.
+
+The earlier read-progress parser only accepted legacy FetchedLearningReference
+JSON. A reviewed excerpt instead carries SelectedLearningReference and a typed
+LearningReferenceReview inside its retained envelope. Version41 separately checks
+those types, exact quote membership, source/document identity, original Context,
+manifest, query charges, time bounds and returned UTF-8 range. It then derives the
+next native selector from the contiguous returned prefix: the original r59 next
+offer advertised offset0 after512 returned bytes; the new offer advertises512.
+The original512-byte read and all old offers remain untouched. Complete returned
+ranges are not model consumption, understanding, an untruncated external source
+or permission. Versions1–40 retain their recorded representations and legacy
+progress interpretation. No worker/device/control path, crate, dependency or
+protocol version changes.
+
+Qualification: 2680 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1010 compiled and1453 frozen
+inputs, four live/saved entry programs, verification sources, original r48–r59
+archives and earlier failed qualifications are pinned. Controlled Worker review,
+fresh Context, candidate/trial/formal history and six separate original cue
+Episodes are independently checked; controlled models are not real learning.
+
+Exactly one new bounded real DeepSeek task: 20 recorded requests,
+20 accepted decisions and
+200000 recorded reserved tokens. Process exit
+2, timeout=False, elapsed
+52.258220s. Recorded positive outcome counters:
+{"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 1, "task_completed": 0, "trial_passed": 0}.
+Independent read association:
+`{"delivered_available_slices":2,"reads":2,"verified":true}`.
+Independent review association:
+`{"paid_selections":1,"retained":1,"verified":true}`.
+Full-context public CLI replay exit=2.
+These scopes remain separate from semantic source usefulness, autonomous learning,
+model understanding, formal simulation and physical success. Original records,
+including failures or missing next-input evidence, remain intact.
+Actual diagnosis: tmp/learning-evidence-v4-qualification-2026-10-30-r60/actual-strict-tools-diagnosis.json.
+Next: Repair the Candidate decision view so original validated reviewed-reference identity, completed returned ranges and distinct artifact/excerpt/source digest roles remain explicit after reading; supply no candidate/query or new allowance. Independently isolate and repair the full Context/evidence SDK and public CLI Binding failure without rewriting old results. Regress the20 original r60 inputs, cancellation and all source/identity substitutions, then separately qualify a fresh bounded task. Continue useful movement grounding, model-created candidate, isolated trial/revision, exact passing-revision formal execution and measured cross-task effects; never resume cancelled r60.
+
+The full vision stays active. Grounded creative motion, real feedback revision,
+exact passing-revision formal execution, measurable cross-task effects, video,
+training, more bodies, real cameras and physical hardware require their own
+implementation and acceptance. A finite task is not an AGI acceptance test.
+
+
+r60 actual outcome supplement: the one real task ended after20 accepted decisions
+and200000 reserved tokens,52.258220s, without timeout. It performed one search,
+two pinned source reads, one quoted review, eight available Reference-record reads,
+one refused read and explicit cancellation. The8 slices exactly cover3964 bytes,
+with original offsets0,512,1024,1536,2048,2560,3072,3584; every next offered native
+selector advances correctly and no further native read is listed after complete
+coverage. Original bytes, record SHA and all next model inputs are preserved.
+This actual branch no longer terminates at the first evidence-capacity boundary.
+
+The source is Bailando README prose about temporal coherence; the triangle/zigzag
+mobile-base adaptation is a model interpretation, not measured movement, a new
+policy or proof of understanding. After full record coverage the model proposed
+a foreign source digest (matching neither the retained record, selected excerpt
+nor complete external document digest). The owner returned SourceUnavailable
+with no evidence/motion; the model then cancelled. stopped=true, stationary=true,
+task_completed=false. Its internal reason and the foreign digest's origin are
+not established. No candidate, isolated trial or formal execution occurred.
+
+The selected excerpt identity is literal in input09 and once in a later slice,
+but is absent as a literal reference_id in current Candidate offers after full
+coverage; source_stage also becomes unknown after the first read. This is an
+observed presentation gap, not proof of why the model cancelled. Repair must
+preserve independently validated identity and digest roles without manufacturing
+candidate cues, query choices, source usefulness, authority or additional budget.
+
+Closed model/source-read/source-review SDK checks pass within their separate
+scopes. Full Context/evidence public CLI replay remains Binding. A separate cold
+public SDK probe using all4 original Contexts,9 original evidence outcomes and1
+Memory outcome also returns Binding. Exact returned-byte/next-selector checks do
+not establish that complete delivery/association contract. The failure remains
+unresolved and unmodified for the next implementation; this is not full end-to-end
+acceptance. Earlier offline helper assumptions about the foreign digest and cancel
+schema, and the first standalone probe build failure, remain retained with their
+corrected helper versions; none caused a provider retry or changed original data.
+
+See actual-reference-progress-verification.json, actual-reference-identity-diagnosis.json
+and actual-context-delivery-verification.json in the r60 qualification directory.
+
+
+### 2026-10-30 r61 — complete-reply delivery proof and retained Candidate identity
+
+The r60 binding failure is isolated in an append-only frozen-source inspection:
+all8 prepared evidence replies are present exactly in their next accepted input,
+but the old checker selects an optional compact projection absent from that input.
+Bounded source windows intentionally retain complete replies for unsupported
+progress formats. The corrected read_evidence delivery check accepts either the
+exact original full reply or its exact reversible compact view, with unchanged
+source checks, call identity and next-response acceptance. It does not add this
+fallback to Context/Memory, accept partial fields, rewrite records or resume tasks.
+The diagnostic's raw Context rows are not interpreted as Context API failures:
+that public path first derives the distinct Context decision projection.
+
+All146 original r60 model files are byte-exact in the regression fixture. Original
+root profile41,20 decisions and200000 historical reserved tokens remain unchanged.
+The full public SDK now verifies4 Contexts,9 evidence outcomes,8 available slices
+and1 Memory outcome. An independent cold public SDK probe and new qualified public
+CLI reopen those same cancelled originals; CLI exit=0.
+The old r60 SDK/CLI Binding outcomes remain preserved, and cancellation is still
+not success, understanding, new model work or physical execution. Changed content
+and foreign call identity continue to fail delivery proof.
+
+New tasks use model-view version42. The current source stage is derived from the
+newest checksum/domain-validated historical Context rather than a collapsed
+history frame. Candidate offers expose the typed reviewed excerpt's reference_id,
+a distinct Context-record SHA, original byte extent and checked returned ranges.
+The selected source is parsed through shared closed typed selection/review
+validation, including literal quote membership, trust flags and query/retention
+bounds. Missing, changed or newer refused Context cannot substitute stale identity.
+Returned record coverage is not model understanding, current source access,
+complete external-document selection, a renewed allowance or execution authority.
+No candidate cues or query are supplied; original tools and schemas are unchanged.
+Research-document selector guidance is omitted only from Candidate offers where
+those tools are absent; exact native Context selectors remain.
+
+The regression reconstructs all20 original r60 profile41 requests exactly. Each
+new profile42 historical message and tool set is unchanged; only current guidance
+and its versioned checksums differ. All20 current inputs remain within the original
+8000 limit, with maximum7987 estimated
+tokens. The older r59 first-evidence frontier also retains identity within the
+same bound at7940 estimated tokens. Resealed identity
+or artifact-digest substitutions, changed materials and newest refused Context
+are rejected or explicitly unknown. Earlier scoped capacity/static-check failures
+remain retained. Older1–41 views retain their exact recorded representations.
+
+Qualification: 2685 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1015 compiled and1458 frozen
+inputs, four live/saved entry programs, helpers and original r48–r60 archives are
+pinned. Controlled Worker review/candidate/trial/formal and6 separate original cue
+Episodes are independently verified. No crate, dependency, protocol version,
+worker/device owner, control, authority or safety-path change is introduced.
+
+Exactly one fresh bounded real DeepSeek task: 12 recorded requests,
+12 accepted decisions and
+120000 recorded reserved tokens. Process exit
+2, timeout=False, elapsed
+27.779979s. Recorded positive counters:
+{"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 0, "task_completed": 0, "trial_passed": 0}.
+Independent source-read association:
+`{"delivered_available_slices":3,"reads":3,"verified":true}`.
+Independent source-review association:
+`{"paid_selections":1,"retained":0,"verified":true}`.
+Full Context public CLI exit=0.
+Actual results and limitations remain separate from source usefulness, model
+understanding, learning, trial, formal execution and physical acceptance.
+Actual diagnosis: tmp/learning-evidence-v4-qualification-2026-10-30-r61/actual-strict-tools-diagnosis.json.
+Next: Implement a bounded current-tool and nonexecuting correction view that fits the original8000 limit after a schema rejection, while preserving complete native arguments, source bytes, feedback and replay. Make exact literal quotation (including Markdown) and the existing512 UTF-8 byte review bounds explicit; do not shorten/normalize a model quote, change a source/query, supply candidate cues, renew budgets or weaken membership. Regress all12 original r61 inputs and the8143-token refused frontier, plus previous Candidate identity/full-delivery controls. Then separately qualify one fresh task toward useful movement-source review, model-created candidate, isolated trial/revision, exact passing-revision formal execution and cross-task effects. Never resume ended r61.
+
+The full embodied-intelligence vision remains active. Source-grounded creative
+motion, feedback revision, exact passing-revision formal execution, measured
+cross-task effects, video/training, additional bodies, cameras and real hardware
+still need their respective implementation and acceptance. A finite success
+cannot establish AGI or the complete vision.
+
+
+r61 actual outcome supplement: the one new real task ended after12 accepted
+model decisions/120000 reserved tokens,27.779979s, process exit2 and no timeout.
+Three pinned source reads and one paid rejected reference review are independently
+associated with their original model inputs. The actual full Context public CLI
+now exits0 and verifies4 Contexts,0 Context-evidence reads and1 direct Memory read,
+as well as3 research reads and1 unretained review. No retained reference,
+candidate, trial, formal execution or learning result occurred. The new Candidate
+identity branch is exercised by frozen regressions and controlled Worker history,
+but this real task never reached that branch.
+
+The first review's287-byte quote omits Markdown emphasis present in the original
+selected source and is not a literal member. A diagnostic Markdown-removal check
+matches the phrase, but source/quote bytes were never normalized or replaced;
+the owner correctly returns QuotedTextNotInSelectedSource. The cited passage
+concerns Evolution Strategies, while the motion adaptation is unexecuted model
+interpretation, not measured choreography or a learned policy.
+
+After the required new Context, the model submits another review with647 quoted
+UTF-8 bytes against the existing512-byte limit. The tool name IS currently offered;
+its parameters are invalid. The local nonexecuting schema correction is retained,
+and no corresponding owner review query is dispatched. The generic correction
+reason does not establish an unavailable/unknown tool. Other review text remains
+within512 bytes. This distinction corrects an earlier live commentary inference.
+
+An append-only frozen-source probe reconstructs all12 original requests exactly,
+with no provider calls, reservations or execution. The next request constructs,
+but is32570 normalized bytes/8143 estimated tokens against the unchanged8000
+limit and is not admitted or sent. Its original rejected arguments and full
+expected-tool schema feedback remain intact. This later correction frontier was
+not covered by the earlier first-read/Candidate regressions. Source membership,
+quote limits, task allowance and refusal outcomes must not be weakened to fit.
+
+Next: keep current-tool/review-correction guidance bounded and explicit about
+literal Markdown-inclusive quotation and512 UTF-8 bytes; omit irrelevant tool
+hints or use a declared verifiable representation without dropping original
+records. Do not auto-shortcut quotes, choose sources/queries, supply candidate
+cues or resume this ended task. Require a fresh qualified task for any subsequent
+real model attempt, then genuine candidate/trial/revision/formal/transfer evidence.
+See actual-review-rejection-verification.json and actual-frontier-diagnosis.json
+in the r61 qualification directory.
+
+
+### 2026-10-30 r62：逐字审阅纠错与新的证据读取容量失败
+
+本轮默认视图为43。非执行的本地参数拒绝仍保存完整原生参数和原始反馈；模型视图中的重复工具约束用原工具名、schema SHA及整帧SHA作可逆引用。仅匹配原始完整约束时压缩，恢复后逐消息核对。当前审阅提示明确逐字保留Markdown与标点、引文/想法/身体改编各为1..512个UTF-8字节。最新本地拒绝也进入纠错提示；不会回退采用更早错误，不会截断或规范化模型引文，不会续期或增加预算。
+
+原r61的88个模型文件及12次原始输入逐一匹配；原下一次输入8143/8000，新视图为7953/8000。完整历史及工具约束准确恢复。篡改工具名、重复回合、重封校验值或伪造字节数均被行为测试拒绝。全工作区61组2688项测试零失败、零跳过，格式、编译、严格Clippy、协议和架构检查通过；公开SDK、独立命令入口及六段受控仿真Episode离线回放通过。这些是工程及受控证据，不证明真实任务已完成。
+
+固定代码后只运行一次新的真实DeepSeek任务，原24次调用和250000预留上限保持不变。实际21次请求、21次决策和21次反馈，210000预留，49.719428秒，进程退出2且未超时。三次搜索、七次原生资料读取后，序号17的审阅调用保留了2048字节的Bailando README段落，121字节引文逐字匹配；语义相关性仍未验证。资料包含特征提取、指标评估、训练及演示生成说明，不是已提取的动作轨迹、视频理解、训练结果或舞蹈执行证据。
+
+随后序号18的Context包含3924字节的审阅参考记录，序号19、20的调用按0、512偏移各读取512字节证据。下一次输入可构造，但32308规范化字节估算为8077，超过原8000限制，模型调用前拒绝。冻结代码的独立附加诊断逐一重建21次原始输入，未产生新预留或供应商调用，未恢复已结束任务。公开SDK核验21次决策、原始资料读取和审阅关联通过；完整Context公开命令入口退出2并返回Binding拒绝。独立完整SDK及原始解码器诊断显示，序号20的最后证据回执没有后续已接受的请求/响应，不能证明该段已被模型消费；原require_next约束正确拒绝，不补造消费记录或放宽校验。封存助手v1错误预期CLI退出0而失败，原脚本和失败日志保留，v2按实际拒绝事实记录。实际走到了候选阶段的来源身份提示，但没有提交类型化候选、没有试演、正式执行、新动作或学习成果。
+
+证据目录：`tmp/learning-evidence-v4-qualification-2026-10-30-r62/`，含`review-correction-verification.json`、`actual-strict-tools-verification.json`及`actual-evidence-frontier-verification.json`。下一步修复后续证据读取历史的容量，并核对完整任务剩余预算；保留原文、原生参数、来源和失败结果。目标继续为参考驱动的自主候选、隔离试演、反馈修正、准确版本正式执行及跨任务效果；视频、训练、更多身体、相机和实机仍需独立实施与验收。整体愿景保持未完成。
+
+
+### 2026-10-30 r63：候选调用预算、逐字片段复用与新的容量边界
+
+本轮默认视图为44，新增候选阶段的历史原始调用余额。最新类型化Context与原始调用序列必须一致；异常或失效Context不回退到旧余额，不补足次数。无失败情况下，候选→Context→试演→Context→正式执行至少需要五次调用；提示是历史信息，不授予权限，也不保证试演成功。原r62进入候选时剩五次，额外读取后只剩三次；新提示明确显示这一差额。
+
+历史证据片段仅在与现有原文JSON转义表示的对应字节范围完全相同、原偏移一致时使用可逆引用。记录仍保留完整原生参数、反馈与资料；全帧校验、UTF-8边界、长度/偏移上限、重复字段及篡改检查不放宽。原r62的157个模型文件、21次原始输入和终止位置保持不变；新表示将旧8077/8000输入降至7987/8000。旧任务没有复活，最后一段没有后续已接受输入这一事实保持不变。
+
+全工作区61组2691项测试零失败、零跳过，格式、编译、严格Clippy、协议及架构检查通过；1021个编译输入、1464个冻结输入和四个运行入口核对一致。公开SDK、独立命令入口、受控六段Episode及新预算/片段原始记录核验通过。独立验收曾因漏复制一个辅助脚本而停止；原失败日志保留，补齐已封存版本并核对引用依赖后，仅继续未完成检查。没有修改生产代码或重新运行真实任务。
+
+固定代码后只运行一次新的真实DeepSeek任务：17次请求、17次决策和17次反馈，170000预留，45.339187秒，退出2且未超时。一次搜索、六次资料读取后，序号12的审阅调用保留2048字节README摘录；引文逐字匹配，但语义相关性未验证。摘录讨论遗传算法的基因、编码、适应度及选择，不能当作已提取的舞蹈轨迹、视频理解或训练结果。
+
+序号13的Context包含4042字节参考记录；序号14、15、16的证据读取偏移分别为0、1024、2048，读取1024、1024、512字节。新调用预算分别显示剩余10、9、8次。下一次输入仍剩七次调用，但32176规范化字节估算为8045，超过原8000限制，在新供应商调用前被拒绝。冻结代码的只读诊断逐一重建17次原始输入，无新增模型调用、预留或执行。
+
+真实资料读取和审阅的公开SDK核验通过；完整Context公开命令入口退出2并返回Binding。原始解码器诊断确认四次Context和前两段证据准确进入后续已接受输入，最后一段没有下一次请求/响应，不能宣称已消费。另核对到：模型提出的movement_idea和body_adaptation在序号13输入仍可见，进入候选阶段的14至16输入后不可见。模型继续读取的内部原因未知，不能据此推断其动机。
+
+本轮没有类型化候选、试演、正式执行、新动作或学习证据。下一步保留有来源的原始审阅想法与身体改编作为候选工作材料，并在原预算内处理参考记录跨越原文字节范围后的容量；需明确区分模型解释、源资料及当前授权，不能通过截断、补写候选或续期制造成功。
+
+证据：`tmp/learning-evidence-v4-qualification-2026-10-30-r63/`中的`candidate-budget-verification.json`、`actual-strict-tools-verification.json`、`actual-candidate-budget-verification.json`及`review-working-material-visibility.json`。原始检查助手v1错误假定第三段也是1024字节，失败脚本和日志保留；v2绑定实际512字节及其原始范围。完整愿景、参考驱动创作、反馈修正、跨任务效果、视频、训练、更多身体、相机与实机继续保持未完成。
+
+
+### 2026-10-30 r64：候选工作材料、可逆字节表与真实取消
+
+本轮默认视图为45。仅在最新类型化Context与原始审阅调用、资料身份逐项一致且当前提供候选工具时，显示模型原来的movement_idea和body_adaptation；明确标为模型解释，不是源资料、候选或执行权限。历史字节表采用有界、可逆的四字节到五符号表示，原文及原生参数不变，恢复整帧校验不放宽。当前提示根部的execution_authority:false覆盖整份提示；仅省略其下完全相同的重复false，工具契约、访问和新鲜度字段保持不变。
+
+原r63的127个模型文件、17次原始输入及8045/8000终止位置逐一重建；新输入为31933规范化字节、7984/8000，完整历史可精确恢复。工作材料与原始模型调用及Context一致；改动字节表、重封伪造工作材料或提供失效最新Context均被拒绝。旧任务没有重启，原最后一段未证明消费这一事实保持。全工作区61组2695项测试零失败、零跳过，格式、编译、严格Clippy、协议和架构检查通过；1025个编译输入、1468个冻结输入及四个运行入口参与封存核对。公开SDK、命令入口及六段受控仿真记录独立核验通过。这些受控结果不代表真实任务已创作或学会动作。
+
+固定代码后只运行一次新的真实DeepSeek任务。实际10次请求、10次决策、10次反馈，100000预留，17.121559秒，进程退出2且未超时。序号4搜索后，序号6、7、8读取同一README的512、1536、2560偏移，各1024字节；序号9调用原生空参数cancel_task，回执stopped=true、stationary=true、task_completed=false。最大估算输入7489/8000，取消输入7481/8000；这次没有容量拒绝。没有审阅、类型化候选、试演、正式执行或新运动，因此真实任务未进入新增候选工作材料路径。
+
+公开SDK核验10次决策/反馈、三段实际资料交付及零次审阅关联；完整Context命令入口退出0，核对三次Context与一次直接Memory查询。此处是本轮取消历史的完整记录核验，不是任务成功、物理真值或学习证明。74个原始模型文件、18个原始Worker文件及独立副本保持不变。当前后端仍仅覆盖GitHub仓库/README；这次读取包括配置和进化算法介绍，不能作为已提取的动作轨迹或训练结果。
+
+取消时搜索、读取、审阅和取消工具仍全部提供，原三次搜索仅使用一次，仍有两次未用；原24次模型调用未耗尽。模型没有给出可观察的取消原因，不能据此推断其动机。检查到现有搜索余额提示仅在“提供搜索且不提供审阅”时显示；这次两者同时可用，当前提示没有明确列出原搜索余额。这是提示覆盖缺口，不能宣称已经解释或修复真实取消。下一步在既有边界内，为参考阶段的可选搜索补齐有来源的历史原额度和有限来源范围提示，不选择模型的查询、来源或动作，不强制继续，不放宽取消、原预算或最新Context校验。
+
+证据：`tmp/learning-evidence-v4-qualification-2026-10-30-r64/`中的`candidate-material-verification.json`、`actual-strict-tools-verification.json`、`actual-candidate-material-verification.json`及`actual-reference-options-verification.json`。完整愿景、可用动作资料、参考驱动候选、反馈修正、跨任务效果、视频、训练、更多身体、相机与实机继续保持未完成。
+
+
+### 2026-10-30 r65：参考阶段搜索余额与真实证据读取预算失败
+
+本轮默认视图为46。在参考阶段同时提供搜索与审阅时，新增原始最新类型化Context的历史搜索余额、Context身份、归档SHA与组装时间，并声明当前仅覆盖GitHub仓库/README及原单页/两候选配置。提示不验证当前权限、可用性或语义，不更新额度，不替模型选择查询或限制取消。失效或错误的最新Context保持未知，不回退采用更早余额。旧45及更早记录仍按原版本重开，原生工具契约和历史消息保持。
+
+原r64的74个模型文件、10次原始输入和原取消结果精确核对；新最高估算7680/8000，取消前输入7673/8000，原7481/8000取消输入未被改写。重封伪造余额、无效及被拒绝最新Context均被拒绝。全工作区61组2697项测试零失败、零跳过，模型适配模块393项通过；格式、编译、严格Clippy、协议、架构及独立验收通过。1028个编译输入、1471个冻结输入与四个运行入口参与封存核对。受控试演/正式执行记录不等于真实模型已学会动作。
+
+固定代码后只运行一次新的真实DeepSeek任务：21次请求、21次决策、21次反馈，210000预留，62.183192秒，退出2且未超时。实际三次搜索、三次资料读取、一次审阅；新增搜索余额提示出现在两次输入中，原始审阅想法与身体改编出现在五次候选阶段输入中。模型选择这些工具的内部原因未知，不能由单次任务归因于提示变化。原三次搜索及24次模型调用限制未增加。
+
+序号14审阅保留RoboMimic_Deploy README的2048字节片段（偏移1536，完整文档6898字节）。98字节引文逐字匹配“Charleston dance routine”表格行；原模型想法和身体改编有来源关联，但表格标题及部署介绍不是已提取的动作轨迹、视频理解、训练结果或语义理解证据。序号15的Context包含3801字节参考记录。序号16至20按0、512、1024、1536、2048偏移各读取512字节证据；五次候选输入中都保留原始工作材料，并显示原剩余调用8、7、6、5、4及无失败至少五次的完成路径。没有类型化候选、试演、正式执行、新运动或学习成果。
+
+下一次输入可构造，32555规范化字节估算为8139，超过原8000，在新供应商调用前被拒绝；此时剩三次调用，已少于候选→Context→试演→Context→正式执行的名义五次。冻结副本逐一重建21次原始输入，没有新预留、供应商调用或执行。最后片段跨越可复用的原文JSON前缀进入记录元数据，原来源、偏移及完整反馈不改写。
+
+公开SDK核验21次决策/反馈、三段实际资料读取和一次审阅关联。完整Context SDK与公开命令入口均保留Binding拒绝；原始解码器观察确认七次Context与前四段证据准确进入后续已接受输入，最后序号20没有下一次请求/响应，不能宣称已消费；也不据这次提前拒绝另行宣称完整Memory来源核验。159个原始模型文件、42个原始Worker文件及副本保持不变。
+
+首轮离线核验因300秒观察上限停止，原脚本和失败日志保留；确认进程已终止后，仅用同一固定程序在900秒只读观察上限下重新核验，原真实任务期限、调用和预算完全不变，没有重跑供应商。完整交付诊断首轮缺少源码副本而编译停止，失败脚本/日志保留；从本轮冻结源码补齐副本，仅增加两处观察日志，原require_next与校验逻辑保持。
+
+另核对到：证据工具上限4096字节，原示例及模型本次选择均为512。整份3801字节记录的无损尺寸原型保留原始LF，但当前原型仍大于8000；它使用构造回执，仅是非执行尺寸测算，不能作为有效请求、消费或执行证明。下一步先明确参考记录包装与当前创作材料的角色，并对照真实Worker契约证明完整包装读取不是候选提交前提；继续研究有界表示与完整路径调用成本，不能增加原预算、补写模型动作或复活旧任务。
+
+证据：`tmp/learning-evidence-v4-qualification-2026-10-30-r65/`中的`reference-alternatives-verification.json`、`actual-strict-tools-verification.json`、`actual-reference-alternatives-verification.json`、`actual-candidate-material-verification.json`及`actual-reference-budget-path-verification.json`。完整愿景、可用动作资料、参考驱动创作、反馈修正、跨任务效果、视频、训练、更多身体、相机与实机继续保持未完成。
+
+
+### 2026-10-30 r67：引用记录角色与真实任务容量边界
+
+默认模型视图47明确：候选阶段的完整引用记录包装不是提交候选的前提；原始来源、审阅材料、最新Context与执行安全检查保持。原r65的159个文件、21次输入可精确重建，新视图最高7992/8000；原超限任务仍拒绝，不恢复执行。
+
+r66完整测试为2698项通过、1项原生视觉延迟失败：37.987541毫秒超过原20毫秒，系统拒绝发布且没有运动。原记录与副本保留。r67只为因果执行成功路径测试在启动前声明100毫秒非实时配置；默认及独立20毫秒拒绝测试不变，生产代码和请求期限不变。重新完整验收61组2699项零失败、零跳过；协议、架构、格式、编译和严格Clippy通过。
+
+固定代码后仅一次真实DeepSeek任务：16次调用、160000预留、36.434276秒，未超时，下一输入8198/8000被拒绝。八次资料读取的前七段准确进入后续已接受输入；最后一段没有下一请求/响应，不能证明消费。完整资料交付SDK及命令入口保留Binding拒绝。无审阅、候选、试演、正式执行或新运动，候选阶段新提示未被实际使用。证据见`tmp/learning-evidence-v4-qualification-2026-10-30-r67/`；完整愿景仍未完成。
+
+
+### 2026-10-30 r69：历史空搜索引用与真实任务取消
+
+默认视图48以原日志SHA、原时间、状态和完整零结果页生成可恢复的历史摘要；当前资料与原生工具不变。受控原r67超限输入从8198降至7888/8000，原任务不恢复，缺少后续响应的交付仍拒绝。r68全量2702通过、1失败且未调用供应商；r69仅修复既有cfg(test)矩阵对macOS已断开连接关闭的误报，并加强五种非法请求的ProtocolState断言。生产逻辑、权限和期限不变。
+
+全量61组2703项零失败、零跳过，所有工程与独立检查通过。一次真实DeepSeek任务23次调用、230000预留、52.817681秒后取消，输入最大7677/8000；十二次资料读取中五次重复既有范围，没有审阅、候选、试演、新动作或学习成果。公开SDK与完整命令入口核验五次Context、一次Memory及十二段资料关联；新空搜索引用在五个真实输入核验。完整文档消费、语义相关性及整体愿景仍未证明。165个原始模型文件、33个Worker文件与副本保持不变。
+
+下一步核对参考阶段资料选择及完整路径调用成本，推进有用来源、模型候选、试演修正、正式执行和跨任务效果。详见docs/audit-0.9-learning-context-model-projection.md及tmp/learning-evidence-v4-qualification-2026-10-30-r69/；视频、训练、更多身体、相机和实机继续未完成。

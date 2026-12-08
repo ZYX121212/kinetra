@@ -116,6 +116,10 @@ impl Drop for Session {
         let _ = self.child.kill();
         let _ = self.child.wait();
         if let Some(path) = self.original["evidence_directory"].as_str() {
+            if std::thread::panicking() {
+                eprintln!("learning_session_failure_evidence={path}");
+                return;
+            }
             let _ = fs::remove_dir_all(path);
         }
     }

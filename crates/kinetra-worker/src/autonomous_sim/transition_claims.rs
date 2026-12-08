@@ -95,8 +95,47 @@ pub(super) fn claims(
             optional_child(w, *stop_child)?;
         }
         TaskTransition::GoalAccepted { phase: result, .. } => w.byte(phase(*result)),
+        TaskTransition::GoalObserved {
+            measurement,
+            phase: result,
+            ..
+        } => {
+            goal_measurement(w, measurement);
+            w.byte(phase(*result));
+        }
     }
     Ok(())
+}
+fn goal_measurement(w: &mut Writer, measurement: &kinetra_core::TaskGoalObservation) {
+    // Compare all original source fields after independent source replay;
+    // neither the claim nor a recomputed source checksum grants trust.
+    let task = measurement.task();
+    let snapshot = measurement.snapshot();
+    let state = snapshot.state();
+    w.id(measurement.id().as_u128());
+    w.id(task.id().as_u128());
+    w.id(task.session().as_u128());
+    w.id(task.principal().as_u128());
+    w.time(task.declared_at());
+    w.time(task.deadline());
+    w.id(measurement.execution_id().as_u128());
+    w.id(measurement.intent_id().as_u128());
+    w.number(snapshot.version().get());
+    w.id(snapshot.source().as_u128());
+    w.time(snapshot.observed_at());
+    w.time(snapshot.valid_until());
+    w.id(state.device_id().as_u128());
+    w.time(state.observed_at());
+    let pose = state.pose();
+    let velocity = state.velocity();
+    w.id(pose.frame().as_u128());
+    w.number(pose.x_meters().to_bits());
+    w.number(pose.y_meters().to_bits());
+    w.number(pose.heading_radians().to_bits());
+    w.id(velocity.frame().as_u128());
+    w.number(velocity.x_meters_per_second().to_bits());
+    w.number(velocity.y_meters_per_second().to_bits());
+    w.number(velocity.yaw_radians_per_second().to_bits());
 }
 fn optional_child(w: &mut Writer, child: Option<ExecutionId>) -> Result<(), CodecError> {
     w.optional(child, |w, c| {

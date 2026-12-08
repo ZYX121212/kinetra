@@ -146,7 +146,7 @@ fn actual_collection_protects_live_sources_then_collects_expired_tombstoned_sour
             .success()
     );
     let mut reader = memory_reader(&fixture.repository);
-    let query = memory_query(&mut reader, "knowledge-v1");
+    let query = delivered_memory_query(&mut reader, "knowledge-v1");
     assert!(
         response(&query)
             .hits()

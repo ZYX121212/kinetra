@@ -19,6 +19,7 @@ pub struct TaskReplayWorldContext<'a> {
     pub(super) capabilities: &'a CapabilityRegistry,
     pub(super) profile: &'a WorldMotionProfile,
     pub(super) goal_config: VisitGoalConfig,
+    pub(super) goal_observations: Option<&'a [kinetra_core::TaskGoalObservation]>,
 }
 impl<'a> TaskReplayWorldContext<'a> {
     /// Borrows independently selected original bindings, without refreshing them.
@@ -36,7 +37,19 @@ impl<'a> TaskReplayWorldContext<'a> {
             capabilities,
             profile,
             goal_config,
+            goal_observations: None,
         }
+    }
+    /// Explicitly joins independent original owner measurements for the v2 policy.
+    /// Callers must bind the original runtime/generation and original policy first.
+    /// This does not authenticate metadata or enable older roots automatically.
+    #[must_use]
+    pub const fn with_goal_observations(
+        mut self,
+        sources: &'a [kinetra_core::TaskGoalObservation],
+    ) -> Self {
+        self.goal_observations = Some(sources);
+        self
     }
 }
 
@@ -105,6 +118,15 @@ pub enum TaskReplayOperation {
         execution: ExecutionId,
         /// Original intent identity.
         intent: IntentId,
+    },
+    /// Join a separately supplied original source, never the journal's own claim.
+    AcceptObservedGoal {
+        /// Original sealed physical execution.
+        execution: ExecutionId,
+        /// Original intent.
+        intent: IntentId,
+        /// Independent original owner observation identity.
+        observation: kinetra_core::EventId,
     },
 }
 /// One untrusted decoded operation with the original source sequence and timestamp.
@@ -196,6 +218,16 @@ fn operation(transition: &TaskTransition<WorldMotionIntent>) -> TaskReplayOperat
         TaskTransition::StopRequested { reason, .. } => {
             TaskReplayOperation::Stop { reason: *reason }
         }
+        TaskTransition::GoalObserved {
+            execution,
+            intent,
+            observation,
+            ..
+        } => TaskReplayOperation::AcceptObservedGoal {
+            execution: *execution,
+            intent: *intent,
+            observation: *observation,
+        },
         TaskTransition::GoalAccepted {
             execution, intent, ..
         } => TaskReplayOperation::AcceptGoal {

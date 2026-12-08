@@ -1069,3 +1069,6 @@ mod learning;
 
 #[path = "brain_record_learning_memory_tests.rs"]
 mod learning_memory;
+
+#[path = "brain_record_learning_context_tests.rs"]
+mod learning_context;

@@ -323,6 +323,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if worker == "--learning-memory-model-replay" {
         return learning_sim::replay_memory_model(arguments);
     }
+    if worker == "--learning-context-model-replay" {
+        return learning_sim::replay_context_model(arguments);
+    }
     if worker == "--learning-model-replay" {
         return learning_sim::replay_model(arguments);
     }

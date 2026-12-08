@@ -1,0 +1,58 @@
+{
+  "content": [
+    {
+      "text": "I have the reference_id and source info. Now I need to read the Reference source using read_evidence. The Reference is source_index 2, with sha256 [7,97,218,140,169,83,50,5,156,80,200,244,167,84,222,64,76,54,126,108,167,47,163,88,160,77,61,224,202,3,211,93], source_bytes 1878, context_id \"00000000000018e00bf496785a48a747\".\n\n{\"working_notes_profile\":\"learning-working-notes-v1\",\"through_evidence_query\":0,\"notes\":\"Body SimMobileBase, radius 250mm, speed 250mm/s, yaw 250mrad/s, gain 4/s, tolerances 5mm/5mrad. Must return home, final zero x/y/heading. Reference_id 200b5b988f47e3bd79e23e02927edc21e509cc0d34638cef0e7115a192de5045; source_index 2, bytes 1878, context 00000000000018e00bf496785a48a747. Need to read full Reference before proposing.\"}</｜｜DSML｜｜parameter>\n</｜｜DSML｜｜invoke>\n</｜｜DSML｜｜tool_calls>",
+      "type": "text"
+    }
+  ],
+  "finish_reason": "stop",
+  "id": "e2bd9731-0f01-4b25-bfd0-cbe3b928845c",
+  "model": {
+    "name": "deepseek-v4-pro",
+    "provider": "deepseek"
+  },
+  "provider_events": [
+    {
+      "kind": "chat.completion",
+      "provider": "deepseek",
+      "value": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "I have the reference_id and source info. Now I need to read the Reference source using read_evidence. The Reference is source_index 2, with sha256 [7,97,218,140,169,83,50,5,156,80,200,244,167,84,222,64,76,54,126,108,167,47,163,88,160,77,61,224,202,3,211,93], source_bytes 1878, context_id \"00000000000018e00bf496785a48a747\".\n\n{\"working_notes_profile\":\"learning-working-notes-v1\",\"through_evidence_query\":0,\"notes\":\"Body SimMobileBase, radius 250mm, speed 250mm/s, yaw 250mrad/s, gain 4/s, tolerances 5mm/5mrad. Must return home, final zero x/y/heading. Reference_id 200b5b988f47e3bd79e23e02927edc21e509cc0d34638cef0e7115a192de5045; source_index 2, bytes 1878, context 00000000000018e00bf496785a48a747. Need to read full Reference before proposing.\"}</｜｜DSML｜｜parameter>\n</｜｜DSML｜｜invoke>\n</｜｜DSML｜｜tool_calls>",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1792445804,
+        "id": "e2bd9731-0f01-4b25-bfd0-cbe3b928845c",
+        "model": "deepseek-v4-pro",
+        "object": "chat.completion",
+        "system_fingerprint": "a307abda487cd1b463329ccb945ce396",
+        "usage": {
+          "completion_tokens": 285,
+          "prompt_cache_hit_tokens": 896,
+          "prompt_cache_miss_tokens": 4683,
+          "prompt_tokens": 5579,
+          "prompt_tokens_details": {
+            "cached_tokens": 896
+          },
+          "total_tokens": 5864
+        }
+      }
+    }
+  ],
+  "provider_metadata": {},
+  "usage": {
+    "cache_write_tokens": 0,
+    "cached_input_tokens": 896,
+    "cost_microusd": 0,
+    "input_tokens": 5579,
+    "output_tokens": 285,
+    "reasoning_tokens": 0
+  },
+  "warnings": []
+}

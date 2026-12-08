@@ -101,7 +101,14 @@ pub(super) fn persist_origin(
     // root file is not a complete task journal or physical success proof.
     let archive = setup::build(
         "original task origin",
-        kinetra_protocol::TaskOriginArchive::new(
+        (match owner.goal_evidence {
+            kinetra_protocol::TaskGoalEvidencePolicy::OriginalOutcome => {
+                kinetra_protocol::TaskOriginArchive::new
+            }
+            kinetra_protocol::TaskGoalEvidencePolicy::IndependentObservation => {
+                kinetra_protocol::TaskOriginArchive::new_with_goal_observations
+            }
+        })(
             RuntimeId::new(clock.get()).ok_or(OwnerError::Scope)?,
             clock
                 .get()

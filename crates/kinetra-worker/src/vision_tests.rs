@@ -138,15 +138,25 @@ impl OnnxVisionReader for ObservedReader {
     }
 }
 impl NativeFixture {
-    #[expect(
-        clippy::too_many_lines,
-        reason = "fixture preserves actual file acquisition and each complete provenance field"
-    )]
     fn start(
         index: usize,
         corrupt: bool,
         require_resource: bool,
         gate: Option<(usize, mpsc::SyncSender<()>, mpsc::Receiver<()>)>,
+    ) -> Option<(Self, VisionTask, VisionClient)> {
+        Self::start_with_profile(index, corrupt, require_resource, gate, trust())
+    }
+
+    #[expect(
+        clippy::too_many_lines,
+        reason = "fixture preserves actual file acquisition and each complete provenance field"
+    )]
+    fn start_with_profile(
+        index: usize,
+        corrupt: bool,
+        require_resource: bool,
+        gate: Option<(usize, mpsc::SyncSender<()>, mpsc::Receiver<()>)>,
+        mut profile: VisualReplayTrustData,
     ) -> Option<(Self, VisionTask, VisionClient)> {
         let Ok(library) = std::env::var("KINETRA_ONNXRUNTIME_LIBRARY") else {
             eprintln!("native visual task test skipped: KINETRA_ONNXRUNTIME_LIBRARY is not set");
@@ -154,7 +164,6 @@ impl NativeFixture {
         };
         let origin = Instant::now();
         let clock = ClockId::new(317).expect("host fixture clock");
-        let mut profile = trust();
         let resources = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../kinetra-onnx/resources/visual_landmark_v1");
         let mut image = std::fs::read(resources.join(format!("validation_{index:02}.rgb")))
@@ -377,6 +386,10 @@ impl NativeFixture {
 }
 impl Drop for NativeFixture {
     fn drop(&mut self) {
+        if thread::panicking() {
+            eprintln!("retained_failed_native_fixture={}", self.path.display());
+            return;
+        }
         std::fs::remove_dir_all(&self.path).expect("remove only owned fixture directory");
     }
 }
@@ -645,6 +658,10 @@ fn native_visual_task_retains_late_native_output_and_refuses_candidate() {
     );
     let journal = finish(task, client);
     let record = &journal.records()[0];
+    assert_eq!(
+        record.deadline_evidence.expect("deadline location").stage,
+        super::recording::VisionDeadlineStage::ManagedCompletion
+    );
     assert!(record.raw.is_some() && record.probabilities.is_some());
     assert!(
         record
@@ -2073,7 +2090,18 @@ fn local_execution_fixture() -> Option<(
     crate::vision_motion::VisionWorldOwner,
     PathBuf,
 )> {
-    let (fixture, task, mut client) = NativeFixture::start(0, false, false, None)?;
+    local_execution_fixture_for_profile(&trust())
+}
+
+fn local_execution_fixture_for_profile(
+    profile: &VisualReplayTrustData,
+) -> Option<(
+    NativeFixture,
+    crate::vision_motion::VisionWorldOwner,
+    PathBuf,
+)> {
+    let (fixture, task, mut client) =
+        NativeFixture::start_with_profile(0, false, false, None, *profile)?;
     let now = || crate::app::control_timestamp(fixture.origin, fixture.clock);
     let mut owner =
         crate::vision_motion::VisionWorldOwner::new(&fixture.profile, now()).expect("owner");
@@ -2132,9 +2160,42 @@ fn assert_stationary_archive(archive: &kinetra_protocol::VisualEpisodeArchive<40
 
 #[test]
 fn native_visual_local_execution_arrives_stops_and_replays_actual_three_streams() {
-    let Some((fixture, mut owner, directory)) = local_execution_fixture() else {
+    // This tests causal execution on an ordinary host, not a 20 ms scheduling
+    // guarantee. Declare its finite latency before native startup. The default
+    // fixture and explicit 20 ms native-latency rejection test remain unchanged.
+    let mut profile = trust();
+    let model = profile.visual.model;
+    profile.visual.model = ModelDescriptor::new(
+        model.model_id(),
+        model.revision(),
+        model.artifact_digest(),
+        model.backend_id(),
+        model.policy_id(),
+        model.maximum_input_bytes(),
+        model.maximum_output_bytes(),
+        model.policy_contract_revision(),
+        ModelLatencyContract::new(Duration::from_millis(100)).expect("finite test latency"),
+        model.requirements(),
+        model.fallback(),
+    )
+    .expect("explicit non-real-time test deployment");
+    let Some((fixture, mut owner, directory)) = local_execution_fixture_for_profile(&profile)
+    else {
         return;
     };
+    let attempt = kinetra_protocol::VisualAttemptArchive::read_from(
+        &mut File::open(fixture.path.join("attempts/attempt-0/result.pb"))
+            .expect("original native attempt"),
+    )
+    .expect("cold original native attempt");
+    assert_eq!(
+        attempt.spec().configured.visual.model.latency(),
+        profile.visual.model.latency()
+    );
+    assert!(matches!(
+        attempt.spec().outcome,
+        kinetra_protocol::VisualAttemptOutcome::Candidate(_)
+    ));
     let now = || crate::app::control_timestamp(fixture.origin, fixture.clock);
     let request = kinetra_protocol::WorldMoveToInvocationRequest::new(
         fixture.profile.visual.entity,
@@ -9700,4 +9761,131 @@ fn assert_original_world_outcome(
     eprintln!(
         "native_visual_world_outcome=true actual_sim_owner=true original_three_streams=true original_proposal=true original_intent=true original_ack=true original_observation=true original_clock=true task_completion=false"
     );
+}
+
+#[test]
+fn native_visual_latency_failure_preserves_exact_stage_and_original_output_without_publication() {
+    use super::recording::VisionDeadlineStage;
+    let (started, observed) = mpsc::sync_channel(1);
+    let (release, held) = mpsc::sync_channel(1);
+    let Some((fixture, task, mut client)) =
+        NativeFixture::start(0, false, false, Some((3, started, held)))
+    else {
+        return;
+    };
+    let request = fixture.request(62, Duration::from_secs(2));
+    client
+        .try_submit(&request)
+        .expect("original native request");
+    observed
+        .recv_timeout(STARTUP_TIMEOUT)
+        .expect("raw retained, native entered");
+    let limit = fixture
+        .profile
+        .visual
+        .model
+        .latency()
+        .maximum_inference_duration();
+    assert_eq!(limit, Duration::from_millis(20));
+    thread::sleep(limit + Duration::from_millis(10));
+    release.send(()).expect("release controlled backend delay");
+    let (paired, result) = response(&mut client);
+    assert_eq!(paired, request);
+    assert_eq!(result.outcome, Err(VisionRunFailure::Deadline));
+    let now = || crate::app::control_timestamp(fixture.origin, fixture.clock);
+    let mut owner =
+        crate::vision_motion::VisionWorldOwner::new(&fixture.profile, now()).expect("owner");
+    assert!(matches!(
+        owner.publish(&paired, &result, now()),
+        Err(BootstrapError::WorldCandidate(VisionRunFailure::Deadline))
+    ));
+    assert!(owner.selected(now()).is_err());
+    let journal = finish(task, client);
+    let record = &journal.records()[0];
+    let evidence = record.deadline_evidence.expect("original failure location");
+    assert_eq!(evidence.stage, VisionDeadlineStage::NativeLatency);
+    let entered = record.native_started_at.expect("original native entry");
+    let returned = record.native_returned_at.expect("original native return");
+    assert_eq!(evidence.checked_at, returned);
+    assert!(returned.checked_duration_since(entered).expect("monotonic") > limit);
+    assert!(
+        returned.as_nanos()
+            < request
+                .bound()
+                .expect("request")
+                .input()
+                .deadline()
+                .as_nanos()
+    );
+    assert_eq!(record.request, request);
+    let directory = fixture.path.join("attempts/attempt-0");
+    let archived = kinetra_protocol::VisualAttemptArchive::read_from(
+        &mut File::open(directory.join("result.pb")).expect("original result"),
+    )
+    .expect("cold read");
+    let spec = archived.spec();
+    assert_eq!(spec.request, request.metadata().expect("original scope"));
+    assert_eq!(spec.native_completed_at, record.native_completed_at);
+    assert_eq!(
+        spec.outcome,
+        kinetra_protocol::VisualAttemptOutcome::Rejected(
+            kinetra_protocol::VisualAttemptRejection::Deadline
+        )
+    );
+    assert!(
+        spec.diagnostic
+            .contains("deadline-stage-v1 stage=NativeLatency")
+    );
+    assert!(spec.diagnostic.contains(&format!(
+        "native_started_at_nanos=Some({})",
+        entered.as_nanos()
+    )));
+    assert!(spec.diagnostic.contains(&format!(
+        "native_returned_at_nanos=Some({})",
+        returned.as_nanos()
+    )));
+    assert!(
+        spec.diagnostic
+            .contains("native_latency_limit_nanos=20000000")
+    );
+    assert!(spec.diagnostic.len() <= 512);
+    let saved = OnnxVisionProbabilities::read_from(
+        &mut File::open(directory.join("output.f32le")).expect("original output"),
+        spec.output_digest.expect("original digest"),
+    )
+    .expect("cold full output");
+    record
+        .probabilities
+        .as_ref()
+        .expect("original output")
+        .verify_exact(&saved)
+        .expect("all bits");
+    export_native_deadline_evidence(&fixture.path, entered, returned);
+    eprintln!(
+        "native_latency_stage=true actual_native=true controlled_backend_delay=true original_latency_limit_ns=20000000 original_request_deadline=true full_output_retained=true publication=false motion=false provider=none"
+    );
+}
+fn export_native_deadline_evidence(
+    source: &std::path::Path,
+    entered: Timestamp,
+    returned: Timestamp,
+) {
+    fn copy(source: &std::path::Path, destination: &std::path::Path) {
+        std::fs::create_dir(destination).expect("exclusive evidence directory");
+        for entry in std::fs::read_dir(source).expect("retained native evidence") {
+            let entry = entry.expect("entry");
+            if entry.file_type().expect("kind").is_dir() {
+                copy(&entry.path(), &destination.join(entry.file_name()));
+            } else {
+                std::fs::copy(entry.path(), destination.join(entry.file_name()))
+                    .expect("exact evidence copy");
+            }
+        }
+    }
+    let Some(path) = std::env::var_os("KINETRA_NATIVE_DEADLINE_EVIDENCE") else {
+        return;
+    };
+    let path = PathBuf::from(path);
+    copy(source, &path);
+    std::fs::write(path.join("observed-native-interval.json"),serde_json::json!({"native_started_at_nanos":entered.as_nanos(),"native_returned_at_nanos":returned.as_nanos(),"controlled_delay":true,"diagnostic_is_not_authority":true}).to_string()).expect("test observed interval");
 }

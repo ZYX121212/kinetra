@@ -29,7 +29,14 @@ mod error;
 mod json;
 mod research;
 mod tools;
-pub use research::{ReadOnlyResearch, ResearchError};
+pub use research::{
+    MAX_RESEARCH_DOCUMENT_BYTES, MAX_RESEARCH_DOCUMENT_SLICE_BYTES, ReadOnlyResearch,
+    ResearchCapabilities, ResearchDiagnostics, ResearchDocument, ResearchDocumentError,
+    ResearchDocumentFetchFailure, ResearchDocumentHandle, ResearchDocumentMetadata,
+    ResearchDocumentSlice, ResearchError, ResearchFailure, ResearchFailureKind,
+    ResearchRecoveryGuidance, ResearchRecoveryStrategy, ResearchReferenceReview,
+    ResearchReferenceSelection, ResearchRejectedDocument, ResearchSourceScope, ResearchStage,
+};
 
 pub use binding::WorldInvocationScope;
 pub use brain::{BrainClient, BrainConfig, BrainConversation, BrainProvider};
@@ -63,3 +70,37 @@ mod learning_memory_feedback;
 pub use learning_memory_feedback::{LearningMemoryBinding, LearningMemoryFeedbackError};
 
 mod learning_memory_history;
+
+mod learning_context_delivery;
+mod learning_context_feedback;
+mod learning_context_history;
+mod learning_context_refusal;
+pub use learning_context_delivery::learning_context_delivery_refusal_feedback;
+pub use learning_context_feedback::{
+    LearningContextFeedbackError, LearningEvidenceSelection, MAX_LEARNING_EVIDENCE_BYTES,
+    learning_context_decision_feedback, learning_context_declaration,
+    learning_context_evidence_feedback, learning_context_evidence_result_feedback,
+    learning_context_tool_feedback,
+};
+pub use learning_context_refusal::learning_context_result_feedback;
+
+pub use learning_context_history::LearningEvidenceConsumption;
+
+mod learning_research_feedback;
+pub use learning_research_feedback::{
+    LearningResearchReadError, LearningResearchReadRefusal, learning_research_document_feedback,
+    learning_research_document_refusal,
+};
+
+mod learning_research_history;
+pub use learning_research_history::{
+    LearningResearchReadConsumption, LearningResearchReadEvidence,
+};
+
+mod learning_reference_history;
+pub use learning_reference_history::{
+    LearningReferenceSelectionConsumption, LearningReferenceSelectionEvidence,
+};
+
+#[cfg(test)]
+mod learning_complete_delivery_tests;

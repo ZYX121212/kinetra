@@ -59,7 +59,10 @@ impl Session {
             input,
             output,
             bootstrap: serde_json::Value::Null,
-            deadline: Instant::now() + Duration::from_secs(30),
+            // The three-action progress fixture declares its observation window
+            // before bootstrap, matching the existing 60-second model lifetime.
+            // Other fixtures retain 30 seconds. No deadline is renewed by a read.
+            deadline: Instant::now() + Duration::from_secs(if progress { 60 } else { 30 }),
         };
         session.bootstrap = serde_json::from_str(&session.read().await).expect("bootstrap");
         session

@@ -97,7 +97,7 @@ fn actual_expiration_clears_corrected_knowledge_body_withdraws_context_and_prese
     );
     assert_eq!(fixture.repository.snapshot(), initial);
     let mut reader = memory_reader(&fixture.repository);
-    let query = memory_query(&mut reader, "knowledge-v1");
+    let query = delivered_memory_query(&mut reader, "knowledge-v1");
     assert_eq!(
         response(&query).hits().expect("before expiry").records(),
         std::slice::from_ref(&original)
@@ -134,7 +134,7 @@ fn actual_expiration_clears_corrected_knowledge_body_withdraws_context_and_prese
     assert!(
         matches!(context_memory::packet(&withdrawn).memory().entries(),[ContextMemoryEntry::Excluded {id,revision,..}] if *id==original.id() && *revision==original.revision())
     );
-    let empty = memory_query(&mut reader, "knowledge-v1");
+    let empty = delivered_memory_query(&mut reader, "knowledge-v1");
     assert!(
         response(&empty)
             .hits()

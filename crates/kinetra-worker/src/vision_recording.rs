@@ -33,6 +33,20 @@ pub(crate) enum VisionRunFailure {
     Decode(OnnxVisionDecodeError),
     Managed(kinetra_runtime::ModelDeploymentManagerError),
 }
+/// Model-thread deadline location; diagnostic only, never execution evidence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum VisionDeadlineStage {
+    Admission,
+    AfterRetention,
+    ManagedCompletion,
+    NativeLatency,
+    AfterDecode,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct VisionDeadlineEvidence {
+    pub(super) stage: VisionDeadlineStage,
+    pub(super) checked_at: Timestamp,
+}
 /// Storage stage observed before queue delivery; no publication authority.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum VisionPersistence {
@@ -72,6 +86,9 @@ pub(super) struct VisionRecord {
     pub(super) native_completed_at: Option<Timestamp>,
     pub(super) native_error: Option<ModelBackendFailure>,
     pub(super) retention_error: Option<OnnxVisionRecordingError>,
+    pub(super) deadline_evidence: Option<VisionDeadlineEvidence>,
+    pub(super) native_started_at: Option<Timestamp>,
+    pub(super) native_returned_at: Option<Timestamp>,
     pub(super) response: VisionResponse,
 }
 #[derive(Debug)]
@@ -142,6 +159,9 @@ impl VisionJournal {
             native_completed_at: None,
             native_error: None,
             retention_error: None,
+            deadline_evidence: None,
+            native_started_at: None,
+            native_returned_at: None,
             response: VisionResponse {
                 original: request
                     .metadata()
@@ -227,7 +247,7 @@ impl VisionJournal {
 }
 impl VisionRecord {
     fn admitted_input<R>(
-        &self,
+        &mut self,
         owner: &VisionSession<R>,
     ) -> Result<
         kinetra_core::BoundModelStateInput<kinetra_onnx::OnnxVisionPayload, 2>,
@@ -265,7 +285,7 @@ impl VisionRecord {
             }));
         }
         if started.as_nanos() >= bound.input().deadline().as_nanos() {
-            return Err(VisionRunFailure::Deadline);
+            return Err(self.deadline_failure(VisionDeadlineStage::Admission, started));
         }
         owner
             .model
@@ -316,12 +336,24 @@ impl VisionRecord {
             return Err(VisionRunFailure::Cancelled);
         }
         // Recheck after file sync; persistence work must never extend freshness.
-        if owner.now().as_nanos() >= bound.input().deadline().as_nanos() {
-            return Err(VisionRunFailure::Deadline);
+        let retained_at = owner.now();
+        if retained_at.as_nanos() >= bound.input().deadline().as_nanos() {
+            return Err(self.deadline_failure(VisionDeadlineStage::AfterRetention, retained_at));
         }
+        self.infer_native(owner, bound, cancelled)
+    }
+
+    fn infer_native<R: OnnxVisionReader>(
+        &mut self,
+        owner: &mut VisionSession<R>,
+        bound: kinetra_core::BoundModelStateInput<kinetra_onnx::OnnxVisionPayload, 2>,
+        cancelled: &AtomicBool,
+    ) -> Result<VisualProjectionEvidence, VisionRunFailure> {
         let native_started = owner.now();
+        self.native_started_at = Some(native_started);
         let inference = owner.native.infer(bound, &self.request.leases());
         let completed = owner.now();
+        self.native_returned_at = Some(completed);
         if let Some((native_completed, result)) = inference.raw {
             self.native_completed_at = Some(native_completed);
             self.response.native_completed_at = Some(native_completed);
@@ -339,7 +371,7 @@ impl VisionRecord {
         let output = inference.checked.map_err(|error| match error {
             kinetra_runtime::ModelDeploymentManagerError::Inference(
                 kinetra_runtime::HeterogeneousModelRunError::DeadlineMissed,
-            ) => VisionRunFailure::Deadline,
+            ) => self.deadline_failure(VisionDeadlineStage::ManagedCompletion, completed),
             other => VisionRunFailure::Managed(other),
         })?;
         owner
@@ -350,7 +382,7 @@ impl VisionRecord {
             .checked_duration_since(native_started)
             .map_err(VisionRunFailure::Time)?;
         if elapsed > owner.model.latency().maximum_inference_duration() {
-            return Err(VisionRunFailure::Deadline);
+            return Err(self.deadline_failure(VisionDeadlineStage::NativeLatency, completed));
         }
         if cancelled.load(Ordering::Acquire) {
             return Err(VisionRunFailure::Cancelled);
@@ -359,10 +391,19 @@ impl VisionRecord {
             .decoder
             .decode(output, owner.now())
             .map_err(VisionRunFailure::Decode)?;
-        if owner.now().as_nanos() >= candidate.input().input().deadline().as_nanos() {
-            return Err(VisionRunFailure::Deadline);
+        let decoded_at = owner.now();
+        if decoded_at.as_nanos() >= candidate.input().input().deadline().as_nanos() {
+            return Err(self.deadline_failure(VisionDeadlineStage::AfterDecode, decoded_at));
         }
         Ok(*candidate.output())
+    }
+    fn deadline_failure(
+        &mut self,
+        stage: VisionDeadlineStage,
+        checked_at: Timestamp,
+    ) -> VisionRunFailure {
+        self.deadline_evidence = Some(VisionDeadlineEvidence { stage, checked_at });
+        VisionRunFailure::Deadline
     }
 }
 
@@ -487,6 +528,25 @@ impl VisionRecord {
                 error.to_string()
             } else if let Some(error) = &self.native_error {
                 error.to_string()
+            } else if let Some(deadline) = self.deadline_evidence {
+                format!(
+                    "Deadline deadline-stage-v1 stage={:?} checked_at_nanos={} original_deadline_nanos={} native_started_at_nanos={:?} native_returned_at_nanos={:?} native_latency_limit_nanos={}",
+                    deadline.stage,
+                    deadline.checked_at.as_nanos(),
+                    self.request
+                        .metadata()
+                        .map_err(super::BootstrapError::contract)?
+                        .deadline()
+                        .as_nanos(),
+                    self.native_started_at.map(Timestamp::as_nanos),
+                    self.native_returned_at.map(Timestamp::as_nanos),
+                    trust
+                        .visual
+                        .model
+                        .latency()
+                        .maximum_inference_duration()
+                        .as_nanos()
+                )
             } else {
                 format!("{reason:?}")
             };

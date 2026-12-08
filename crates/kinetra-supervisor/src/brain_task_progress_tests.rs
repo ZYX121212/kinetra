@@ -89,6 +89,7 @@ fn actual_supervisor_progress_route_preserves_complete_context_domain_and_fresh_
         let binding = tests::original_binding(&config, &bootstrap, worker.join("origin.pb")).await;
         let mut previous: Option<Value> = None;
         let mut route = Vec::with_capacity(10);
+        let mut refusals = Vec::with_capacity(12);
         for entity in [4_u128, 5, 6] {
             let state: Value = serde_json::from_str(
                 &call(&mut input, &mut output, "state", deadline)
@@ -109,7 +110,8 @@ fn actual_supervisor_progress_route_preserves_complete_context_domain_and_fresh_
             if entity == 6 {
                 assert_eq!(result["feedback"]["task_completed"], true);
             } else {
-                let query = read_progress(&binding, &mut input, &mut output, deadline).await;
+                let query =
+                    read_progress(&binding, &mut input, &mut output, deadline, &mut refusals).await;
                 route.push(serde_json::json!({"kind":"memory","feedback":query}));
                 let record = query["memory_query"]["snapshot"]["records"][0].clone();
                 assert_eq!(record["revision"], if entity == 4 { 1 } else { 2 });
@@ -118,13 +120,13 @@ fn actual_supervisor_progress_route_preserves_complete_context_domain_and_fresh_
                         assert_eq!(record[field], old[field]);
                     }
                 }
-                let feedback: Value = serde_json::from_str(
-                    &binding
-                        .context(&mut input, &mut output, deadline)
-                        .await
-                        .expect("model Context route"),
-                )
-                .expect("normalized feedback");
+                let (feedback, rejected) =
+                    tests::delivered_context(&binding, &mut input, &mut output, deadline).await;
+                refusals.extend(
+                    rejected
+                        .into_iter()
+                        .map(|feedback| serde_json::json!({"kind":"context","feedback":feedback})),
+                );
                 route.push(serde_json::json!({"kind":"context","feedback":feedback}));
                 assert_context_domain(&worker, &feedback, &record).await;
                 assert_eq!(feedback["fresh_state_required"], true);
@@ -156,7 +158,7 @@ fn actual_supervisor_progress_route_preserves_complete_context_domain_and_fresh_
                 .expect("body")
                 .contains("final_return_confirmed=true")
         );
-        retain_route(&repository, &worker, &route).await;
+        retain_route(&repository, &worker, &route, &refusals).await;
     });
     runtime.shutdown_timeout(Duration::from_secs(5));
     println!(
@@ -170,15 +172,16 @@ async fn read_progress(
     input: &mut ChildStdin,
     output: &mut BufReader<ChildStdout>,
     deadline: Instant,
+    refusals: &mut Vec<Value>,
 ) -> Value {
     let terms = MemorySearchTerms::new("task-progress-v1").expect("terms");
-    let feedback: Value = serde_json::from_str(
-        &binding
-            .query(&terms, input, output, deadline)
-            .await
-            .expect("model Memory route"),
-    )
-    .expect("feedback");
+    let (feedback, rejected) =
+        tests::delivered_memory(binding, &terms, input, output, deadline).await;
+    refusals.extend(
+        rejected
+            .into_iter()
+            .map(|feedback| serde_json::json!({"kind":"memory","feedback":feedback})),
+    );
     assert_eq!(feedback["memory_query"]["health"], "Available");
     assert_eq!(
         feedback["memory_query"]["snapshot"]["records"]
@@ -263,13 +266,15 @@ fn original_invocation(bootstrap: &Value, state: &Value, entity: u128) -> String
     )
 }
 
-async fn retain_route(repository: &Path, worker: &Path, route: &[Value]) {
+async fn retain_route(repository: &Path, worker: &Path, route: &[Value], refusals: &[Value]) {
     let Some(destination) = std::env::var_os("KINETRA_SUPERVISOR_PROGRESS_EVIDENCE") else {
         return;
     };
     let repository = repository.to_path_buf();
     let worker = worker.to_path_buf();
     let route = route.to_vec();
+    assert!(refusals.len() <= 12);
+    let refusals = refusals.to_vec();
     tokio::task::spawn_blocking(move || {
         use std::{io::Write as _,os::unix::fs::{DirBuilderExt,OpenOptionsExt}};
         let destination=std::path::PathBuf::from(destination);
@@ -285,7 +290,7 @@ async fn retain_route(repository: &Path, worker: &Path, route: &[Value]) {
             }
         }
         let mut output=std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(destination.join("route.json")).expect("exclusive route data");
-        let bytes=serde_json::to_vec(&serde_json::json!({"provider":"none","normalized_tool_route":true,"model_calls":0,"events":route})).expect("actual route");
+        let bytes=serde_json::to_vec(&serde_json::json!({"provider":"none","normalized_tool_route":true,"model_calls":0,"events":route,"test_orchestration_refusals":refusals,"refusal_profile":"separately-paid-expired-reads-v1"})).expect("actual route");
         output.write_all(&bytes).expect("complete original route");output.sync_all().expect("sync route");
     }).await.expect("ordinary evidence retention");
 }

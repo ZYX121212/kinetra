@@ -1,6 +1,7 @@
 //! Complete progress-source bytes. Structural integrity is not task or producer proof.
 use crate::{
-    EpisodeArchiveError, MAX_TASK_TRANSITION_ARCHIVE_BYTES, MAX_WORLD_EPISODE_ARCHIVE_BYTES,
+    EpisodeArchiveError, MAX_TASK_GOAL_OBSERVATION_BYTES, MAX_TASK_TRANSITION_ARCHIVE_BYTES,
+    MAX_WORLD_EPISODE_ARCHIVE_BYTES, TaskGoalEvidencePolicy, TaskGoalObservationArchive,
     TaskTransitionArchive, TaskTransitionArchiveError, WorldEpisodeArchive,
 };
 use sha2::{Digest, Sha256};
@@ -31,6 +32,7 @@ pub struct TaskProgressArchive<const EVENTS: usize, const SOURCES: usize, const 
 {
     task: TaskTransitionArchive,
     children: Vec<Vec<u8>>,
+    observations: Vec<TaskGoalObservationArchive>,
 }
 impl<const E: usize, const S: usize, const D: usize> TaskProgressArchive<E, S, D> {
     /// Validates complete canonical member bytes before retaining them outside control.
@@ -61,7 +63,81 @@ impl<const E: usize, const S: usize, const D: usize> TaskProgressArchive<E, S, D
             previous = Some(execution.execution_id());
             seen_episodes.push(execution.episode_id());
         }
-        Ok(Self { task, children })
+        if task.origin().goal_evidence_policy() != TaskGoalEvidencePolicy::OriginalOutcome {
+            return Err(TaskProgressArchiveError::Identity);
+        }
+        Ok(Self {
+            task,
+            children,
+            observations: Vec::new(),
+        })
+    }
+    /// Retains independently captured goal measurements with an explicit v2 root.
+    /// # Errors
+    /// Rejects foreign roots, duplicated or unsorted child/measurement identities and bounds.
+    pub fn new_with_goal_observations(
+        task: TaskTransitionArchive,
+        children: Vec<Vec<u8>>,
+        observations: Vec<TaskGoalObservationArchive>,
+    ) -> Result<Self, TaskProgressArchiveError> {
+        if task.origin().goal_evidence_policy() != TaskGoalEvidencePolicy::IndependentObservation
+            || observations.len() > MAX_TASK_PROGRESS_CHILDREN
+            || observations.len()
+                > usize::from(task.origin().declaration().limits().motion_attempts())
+        {
+            return Err(TaskProgressArchiveError::Identity);
+        }
+        let prefix = task
+            .encode()
+            .map_err(|e| TaskProgressArchiveError::Prefix(Box::new(e)))?;
+        validate_extent(&task, prefix.len(), &children)?;
+        let mut previous = None;
+        let mut episodes = Vec::with_capacity(children.len());
+        for bytes in &children {
+            let child = WorldEpisodeArchive::<E, S, D>::decode(bytes)
+                .map_err(|e| TaskProgressArchiveError::Child(Box::new(e)))?;
+            let execution = child.execution();
+            if execution.runtime_id() != task.origin().runtime_id()
+                || execution.generation() != task.origin().generation()
+                || previous.is_some_and(|id| id >= execution.execution_id())
+                || episodes.contains(&execution.episode_id())
+            {
+                return Err(TaskProgressArchiveError::Identity);
+            }
+            previous = Some(execution.execution_id());
+            episodes.push(execution.episode_id());
+        }
+        for (index, archive) in observations.iter().enumerate() {
+            let observation = archive.observation();
+            if archive.runtime_id() != task.origin().runtime_id()
+                || archive.generation() != task.origin().generation()
+                || observation.task() != task.origin().declaration().identity()
+                || observations[..index].iter().any(|old| {
+                    old.observation().id() == observation.id()
+                        || old.observation().execution_id() >= observation.execution_id()
+                })
+            {
+                return Err(TaskProgressArchiveError::Identity);
+            }
+        }
+        Ok(Self {
+            task,
+            children,
+            observations,
+        })
+    }
+    /// Complete independently supplied owner observations, still requiring causal replay.
+    #[must_use]
+    pub fn goal_observations(&self) -> impl ExactSizeIterator<Item = &TaskGoalObservationArchive> {
+        self.observations.iter()
+    }
+    /// Exact original source format; old sources retain version one.
+    #[must_use]
+    pub fn version(&self) -> u32 {
+        match self.task.origin().goal_evidence_policy() {
+            TaskGoalEvidencePolicy::OriginalOutcome => 1,
+            TaskGoalEvidencePolicy::IndependentObservation => 2,
+        }
     }
     /// Borrows original task/origin assertions; not a current task or resume handle.
     #[must_use]
@@ -80,10 +156,21 @@ impl<const E: usize, const S: usize, const D: usize> TaskProgressArchive<E, S, D
             .task
             .encode()
             .map_err(|e| TaskProgressArchiveError::Prefix(Box::new(e)))?;
-        let total = validate_extent(&self.task, prefix.len(), &self.children)?;
+        let observation_bytes = self
+            .observations
+            .iter()
+            .map(|o| o.encode().map_err(|_| TaskProgressArchiveError::Encoding))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut total = validate_extent(&self.task, prefix.len(), &self.children)?;
+        if self.version() == 2 {
+            total += 2 + observation_bytes.iter().map(|b| 4 + b.len()).sum::<usize>();
+        }
+        if total > MAX_TASK_PROGRESS_ARCHIVE_BYTES {
+            return Err(TaskProgressArchiveError::Bounds);
+        }
         let mut bytes = Vec::with_capacity(total);
         bytes.extend_from_slice(TASK_PROGRESS_ARCHIVE_MAGIC);
-        bytes.extend_from_slice(&TASK_PROGRESS_ARCHIVE_VERSION.to_le_bytes());
+        bytes.extend_from_slice(&self.version().to_le_bytes());
         bytes.extend_from_slice(
             &u32::try_from(total - HEADER)
                 .map_err(|_| TaskProgressArchiveError::Bounds)?
@@ -98,6 +185,16 @@ impl<const E: usize, const S: usize, const D: usize> TaskProgressArchive<E, S, D
         );
         for child in &self.children {
             append_part(&mut bytes, child)?;
+        }
+        if self.version() == 2 {
+            bytes.extend_from_slice(
+                &u16::try_from(self.observations.len())
+                    .map_err(|_| TaskProgressArchiveError::Bounds)?
+                    .to_le_bytes(),
+            );
+            for observation in &observation_bytes {
+                append_part(&mut bytes, observation)?;
+            }
         }
         let checksum = checksum(&bytes);
         bytes[16..HEADER].copy_from_slice(&checksum);
@@ -116,7 +213,7 @@ impl<const E: usize, const S: usize, const D: usize> TaskProgressArchive<E, S, D
         }
         let mut header = Fields::new(&bytes[8..16]);
         let version = header.u32()?;
-        if version != TASK_PROGRESS_ARCHIVE_VERSION {
+        if !matches!(version, 1 | 2) {
             return Err(TaskProgressArchiveError::Version(version));
         }
         if header.u32()? as usize != bytes.len() - HEADER {
@@ -143,10 +240,37 @@ impl<const E: usize, const S: usize, const D: usize> TaskProgressArchive<E, S, D
         for _ in 0..count {
             children.push(fields.part(MAX_WORLD_EPISODE_ARCHIVE_BYTES)?.to_vec());
         }
+        let mut observations = Vec::new();
+        if version == 2 {
+            let count = usize::from(u16::from_le_bytes(
+                fields
+                    .take(2)?
+                    .try_into()
+                    .map_err(|_| TaskProgressArchiveError::Encoding)?,
+            ));
+            if count > MAX_TASK_PROGRESS_CHILDREN
+                || count > usize::from(task.origin().declaration().limits().motion_attempts())
+            {
+                return Err(TaskProgressArchiveError::Bounds);
+            }
+            observations.reserve(count);
+            for _ in 0..count {
+                observations.push(
+                    TaskGoalObservationArchive::decode(
+                        fields.part(MAX_TASK_GOAL_OBSERVATION_BYTES)?,
+                    )
+                    .map_err(|_| TaskProgressArchiveError::Encoding)?,
+                );
+            }
+        }
         if fields.offset != fields.bytes.len() {
             return Err(TaskProgressArchiveError::Encoding);
         }
-        Self::new(task, children)
+        if version == 1 {
+            Self::new(task, children)
+        } else {
+            Self::new_with_goal_observations(task, children, observations)
+        }
     }
     /// Hashes complete current source bytes with fixed scratch storage and the source ceiling.
     /// This does not decode/authenticate bytes; only a previously validated pinned digest can

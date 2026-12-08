@@ -13,6 +13,8 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+#[path = "learning_context_evidence.rs"]
+mod evidence;
 const MAX_REPLY_BYTES: usize = kinetra_protocol::MAX_LEARNING_CONTEXT_REPLY_BYTES;
 struct Job {
     catalog: Catalog,
@@ -78,27 +80,54 @@ struct Pending {
     wall: Instant,
     memory_reads: u16,
     memory_configured: bool,
+    catalog: Catalog,
 }
 pub(super) struct Reader {
     service: Service,
     pending: Option<Pending>,
+    capture: Option<evidence::Capture>,
+    evidence: Option<evidence::Reader>,
 }
 impl Reader {
     pub(super) fn new() -> Result<Self, OwnerError> {
         Ok(Self {
             service: Service::spawn()?,
             pending: None,
+            capture: None,
+            evidence: None,
         })
     }
-    pub(super) const fn pending(&self) -> bool {
+    pub(super) fn pending(&self) -> bool {
         self.pending.is_some()
+            || self
+                .evidence
+                .as_ref()
+                .is_some_and(evidence::Reader::pending)
+    }
+    pub(super) fn begin_evidence(
+        &mut self,
+        owner: &mut LearningOwner,
+        memory: &super::memory::Reader,
+        request: kinetra_protocol::LearningEvidenceRequest,
+    ) -> Result<Option<Value>, OwnerError> {
+        if self.pending() || memory.pending() {
+            return Err(OwnerError::Scope);
+        }
+        if self.evidence.is_none() {
+            self.evidence = Some(evidence::Reader::new(memory.evidence_access())?);
+        }
+        self.evidence.as_mut().ok_or(OwnerError::Scope)?.begin(
+            owner,
+            self.capture.as_ref(),
+            request,
+        )
     }
     pub(super) fn begin(
         &mut self,
         owner: &mut LearningOwner,
         memory: &super::memory::Reader,
     ) -> Result<Option<Value>, OwnerError> {
-        if self.pending.is_some()
+        if self.pending()
             || memory.pending()
             || matches!(owner.phase, Phase::Completed | Phase::Stopped)
             || !build("idle context stationary device", owner.device.observe())?
@@ -146,7 +175,9 @@ impl Reader {
             wall,
             memory_reads: memory.reads(),
             memory_configured: memory.enabled(),
+            catalog: owner.archive.context_catalog(),
         };
+        self.capture = None;
         owner.archive.context_record(
             pending.ordinal,
             "admitted",
@@ -155,7 +186,7 @@ impl Reader {
         if self
             .service
             .submit(Job {
-                catalog: owner.archive.context_catalog(),
+                catalog: pending.catalog.clone(),
                 until: wall,
             })
             .is_err()
@@ -166,6 +197,11 @@ impl Reader {
         Ok(None)
     }
     pub(super) fn poll(&mut self, owner: &mut LearningOwner) -> Result<Option<Value>, OwnerError> {
+        if let Some(reader) = &mut self.evidence {
+            if let Some(result) = reader.poll(owner)? {
+                return Ok(Some(result));
+            }
+        }
         let result = self.service.poll()?;
         let Some(pending) = &self.pending else {
             return Ok(None);
@@ -182,7 +218,13 @@ impl Reader {
         }
         match result {
             Some(Ok(verified)) => match complete(owner, &pending, verified) {
-                Ok(response) => Ok(Some(response)),
+                Ok(response) => {
+                    self.capture = Some(evidence::Capture {
+                        id: pending.id,
+                        catalog: pending.catalog,
+                    });
+                    Ok(Some(response))
+                }
                 Err(error) => {
                     refusal_reason(owner, &pending, "SourceUnavailable", Some(&error)).map(Some)
                 }
@@ -195,6 +237,13 @@ impl Reader {
     }
     /// Cancel is metadata-only. Stop confirmation never joins a parked file read.
     pub(super) fn cancel(&mut self, owner: &LearningOwner) -> Option<(u16, Value)> {
+        if let Some(cancelled) = self
+            .evidence
+            .as_mut()
+            .and_then(|reader| reader.cancel(owner))
+        {
+            return Some(cancelled);
+        }
         let pending = self.pending.take()?;
         Some((pending.ordinal, receipt(owner, &pending, "Cancelled")))
     }

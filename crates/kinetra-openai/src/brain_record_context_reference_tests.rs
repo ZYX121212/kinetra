@@ -88,7 +88,8 @@ pub(super) fn refuse_resealed_nested_reference(
     queries: &[MemoryQueryArchive],
     contexts: &[ContextQueryArchive],
 ) {
-    let replacement = altered(&contexts[0]);
+    let (selected, attempt, response, old) = selected(f, records, original, scope, contexts);
+    let replacement = altered(&contexts[selected]);
     let bytes = replacement.encode().expect("canonical replacement query");
     assert_eq!(
         ContextQueryArchive::decode_with_digest(&bytes)
@@ -97,19 +98,6 @@ pub(super) fn refuse_resealed_nested_reference(
         replacement
     );
     let mut changed_records = records.to_vec();
-    let response = changed_records
-        .iter()
-        .position(|r| {
-            r.input_index() == 6
-                && matches!(
-                    r.event(),
-                    E::Response {
-                        original_input: None,
-                        ..
-                    }
-                )
-        })
-        .expect("original Worker response");
     let record = &changed_records[response];
     let E::Response { bytes: raw, .. } = record.event() else {
         panic!("actual response");
@@ -120,10 +108,6 @@ pub(super) fn refuse_resealed_nested_reference(
     let raw = bridge.to_string();
     let feedback =
         crate::context_tool_feedback(&raw, original, scope).expect("valid replacement projection");
-    let old = f.read("attempt-02-tool-result.json").payload()["original_result"]
-        .as_str()
-        .expect("original result")
-        .to_owned();
     assert_eq!(
         old.len(),
         feedback.len(),
@@ -141,10 +125,14 @@ pub(super) fn refuse_resealed_nested_reference(
         },
     )
     .expect("valid resealed Worker stage");
-    super::super::super::super::history_tests::repair(f, "attempt-02-tool-result.json", |frame| {
-        frame.payload["original_result"] = json!(feedback);
-    });
-    for index in 3..6 {
+    super::super::super::super::history_tests::repair(
+        f,
+        &format!("attempt-{attempt:02}-tool-result.json"),
+        |frame| {
+            frame.payload["original_result"] = json!(feedback);
+        },
+    );
+    for index in attempt + 1..history(f).closure().attempts() {
         super::super::super::super::history_tests::repair(
             f,
             &format!("attempt-{index:02}-request.json"),
@@ -154,7 +142,7 @@ pub(super) fn refuse_resealed_nested_reference(
         );
     }
     let mut independent = contexts.to_vec();
-    independent[0] = replacement;
+    independent[selected] = replacement;
     let h = history(f);
     h.verify_worker_feedback(close, &changed_records)
         .expect("internally consistent model/Worker/action history remains valid");
@@ -170,4 +158,41 @@ pub(super) fn refuse_resealed_nested_reference(
         .is_err(),
         "matching resealed Context/model/Worker bytes cannot replace original Memory reference"
     );
+}
+
+fn selected(
+    f: &Fixture,
+    records: &[TaskCommandRecord],
+    original: &TaskDeclaration,
+    scope: MemoryScope,
+    contexts: &[ContextQueryArchive],
+) -> (usize, u16, usize, String) {
+    let selected = contexts
+        .iter()
+        .position(|archive| match archive.outcome() {
+            ContextQueryOutcome::Response(r) => {
+                r.archive().recorded_packet().memory().reference().is_some()
+            }
+            ContextQueryOutcome::Rejected(_) => false,
+        })
+        .expect("actual delivered Context with original nested reference");
+    let encoded = hex(&contexts[selected].encode().expect("original Context"));
+    let response = records.iter().position(|r| match r.event() {
+        E::Response { bytes, original_input: None } => serde_json::from_str::<serde_json::Value>(bytes).expect("original bridge")["context_query_archive_hex"] == encoded,
+        _ => false,
+    }).expect("exact original Worker delivery");
+    let E::Response { bytes, .. } = records[response].event() else {
+        panic!("original response")
+    };
+    let old = crate::context_tool_feedback(bytes, original, scope).expect("original projection");
+    let attempts = history(f).closure().attempts();
+    let matching = (0..attempts)
+        .filter(|attempt| {
+            f.read(&format!("attempt-{attempt:02}-tool-result.json"))
+                .payload()["original_result"]
+                == old
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(matching.len(), 1, "exact selected model result");
+    (selected, matching[0], response, old)
 }

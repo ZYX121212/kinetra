@@ -80,6 +80,22 @@ struct Reply {
     id: ReadId,
     result: Result<Value, ServiceError>,
 }
+// A completion hint carries no operation, result or execution authority. The
+// bounded reply queue remains the only source of results; a stored park token
+// prevents losing a completion between the owner's poll and its idle park.
+struct ReplySender {
+    channel: SyncSender<Box<Reply>>,
+    wake_owner: Option<thread::Thread>,
+}
+impl ReplySender {
+    fn try_send(&self, reply: Box<Reply>) -> Result<(), TrySendError<Box<Reply>>> {
+        self.channel.try_send(reply)?;
+        if let Some(owner) = &self.wake_owner {
+            owner.unpark();
+        }
+        Ok(())
+    }
+}
 struct Slot {
     id: ReadId,
     deadline: Option<std::time::Instant>,
@@ -110,7 +126,29 @@ impl Service {
         directory: PathBuf,
         scope: MemoryScope,
     ) -> Result<Self, ServiceError> {
-        let mut service = Self::spawn_with(directory, scope, inspect)?;
+        Self::spawn_preparing(directory, scope, None)
+    }
+    /// Opt-in hint for a known idle composition thread, never a device handle.
+    /// Moving the service does not move this hint; bounded polling remains valid.
+    pub(in crate::autonomous_sim) fn spawn_notifying_owner(
+        directory: PathBuf,
+        scope: MemoryScope,
+        owner: thread::Thread,
+    ) -> Result<Self, ServiceError> {
+        Self::spawn_preparing(directory, scope, Some(owner))
+    }
+    fn spawn_preparing(
+        directory: PathBuf,
+        scope: MemoryScope,
+        wake_owner: Option<thread::Thread>,
+    ) -> Result<Self, ServiceError> {
+        let mut service = Self::spawn_configured(
+            directory,
+            scope,
+            inspect,
+            Box::new(super::query::QueryCache::prepare),
+            wake_owner,
+        )?;
         service.preparation = Some(service.enqueue(Operation::Prepare, None)?);
         Ok(service)
     }
@@ -147,10 +185,12 @@ impl Service {
                     .expect("release preparation test gate");
                 cache.prepare(directory, scope, stop)
             }),
+            None,
         )?;
         service.preparation = Some(service.enqueue(Operation::Prepare, None)?);
         Ok(service)
     }
+    #[cfg(test)]
     pub(in crate::autonomous_sim) fn spawn_with(
         directory: PathBuf,
         scope: MemoryScope,
@@ -168,6 +208,7 @@ impl Service {
             scope,
             reader,
             Box::new(super::query::QueryCache::prepare),
+            None,
         )
     }
     fn spawn_configured(
@@ -182,9 +223,14 @@ impl Service {
         + Send
         + 'static,
         preparer: Box<Preparation>,
+        wake_owner: Option<thread::Thread>,
     ) -> Result<Self, ServiceError> {
         let (input, requests) = mpsc::sync_channel::<Request>(MEMORY_IO_SLOTS);
         let (replies, output) = mpsc::sync_channel(MEMORY_IO_SLOTS);
+        let replies = ReplySender {
+            channel: replies,
+            wake_owner,
+        };
         let stop = Arc::new(AtomicBool::new(false));
         let worker_stop = Arc::clone(&stop);
         let worker = thread::Builder::new()
@@ -470,7 +516,7 @@ fn worker_loop(
         Option<std::time::Instant>,
     ) -> Result<MemoryEpisodeProjection, LookupError>,
     requests: &Receiver<Request>,
-    replies: &SyncSender<Box<Reply>>,
+    replies: &ReplySender,
     stop: &AtomicBool,
     preparer: Box<Preparation>,
 ) {
@@ -526,5 +572,112 @@ fn worker_loop(
         {
             break;
         }
+    }
+}
+
+#[cfg(test)]
+mod wake_tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn queued_completion_wakes_an_owner_even_when_it_has_not_parked_yet() {
+        let (ready, target) = mpsc::sync_channel(1);
+        let gate = Arc::new(AtomicBool::new(false));
+        let owner_gate = Arc::clone(&gate);
+        let (observed, result) = mpsc::sync_channel(1);
+        let owner = thread::spawn(move || {
+            ready.send(thread::current()).expect("owner identity");
+            let limit = Instant::now() + Duration::from_secs(5);
+            while !owner_gate.load(Ordering::Acquire) {
+                assert!(Instant::now() < limit, "bounded nonblocking gate");
+                thread::yield_now();
+            }
+            let started = Instant::now();
+            thread::park_timeout(Duration::from_secs(5));
+            observed.send(started.elapsed()).expect("wake observation");
+        });
+        let wake_owner = target
+            .recv_timeout(Duration::from_secs(5))
+            .expect("owner thread");
+        let (channel, queued) = mpsc::sync_channel(1);
+        let replies = ReplySender {
+            channel,
+            wake_owner: Some(wake_owner),
+        };
+        let id = ReadId {
+            owner: Arc::new(()),
+            sequence: 1,
+        };
+        replies
+            .try_send(Box::new(Reply {
+                id: id.clone(),
+                result: Ok(Value::Prepared),
+            }))
+            .expect("bounded queued completion");
+        // Notify first, park second: the token must be retained. No result is
+        // invented by waking; the original bounded queue still contains it.
+        assert_eq!(
+            queued.try_recv().expect("original reply before wake").id,
+            id
+        );
+        gate.store(true, Ordering::Release);
+        assert!(
+            result
+                .recv_timeout(Duration::from_secs(1))
+                .expect("stored completion wake")
+                < Duration::from_secs(1)
+        );
+        owner.join().expect("bounded owner exits");
+    }
+
+    #[test]
+    fn completion_wake_never_renews_an_expired_original_credit_or_result() {
+        let fixture = super::super::tests::Fixture::new();
+        let (started, arrival) = mpsc::sync_channel(1);
+        let (release, gate) = mpsc::sync_channel(1);
+        let mut service = Service::spawn_configured(
+            fixture.directory.clone(),
+            fixture.scope,
+            move |_, _, _, _| {
+                started.send(()).expect("original operation started");
+                gate.recv_timeout(Duration::from_secs(5))
+                    .expect("release original operation");
+                Err(LookupError::Missing)
+            },
+            Box::new(super::super::query::QueryCache::prepare),
+            Some(thread::current()),
+        )
+        .expect("ordinary notification service");
+        let budget = MemoryIoBudget::new(
+            fixture.reference.task(),
+            crate::autonomous_sim::tests::at(0),
+        )
+        .expect("original finite budget");
+        let id = service
+            .submit(&fixture.reference, Some(budget))
+            .expect("one original credit");
+        arrival
+            .recv_timeout(Duration::from_secs(5))
+            .expect("actual active work");
+        thread::sleep(Duration::from_millis(110));
+        assert!(matches!(service.poll(&id), Ok(Poll::Expired)));
+        assert_eq!(service.outstanding(), 1);
+        release.send(()).expect("complete same original work");
+        let limit = Instant::now() + Duration::from_secs(5);
+        loop {
+            match service.poll(&id).expect("same original identity") {
+                Poll::Complete(result) => {
+                    assert!(matches!(*result, Err(ServiceError::Expired)));
+                    break;
+                }
+                Poll::Pending | Poll::Expired => {
+                    assert!(Instant::now() < limit);
+                    thread::park_timeout(Duration::from_millis(10));
+                }
+            }
+        }
+        assert_eq!(service.outstanding(), 0);
+        service.close();
     }
 }

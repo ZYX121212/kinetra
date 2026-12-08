@@ -39,6 +39,10 @@ use input::{emit, ingress};
 mod context;
 #[path = "learning_memory.rs"]
 mod memory;
+#[path = "learning_reference.rs"]
+mod reference;
+#[path = "learning_research_read.rs"]
+mod research_read;
 
 struct LearningOwner {
     archive: archive::LearningArchive,
@@ -52,7 +56,8 @@ struct LearningOwner {
     revision: u64,
     phase: Phase,
     continuation_stop: Option<continuation::Blocked>,
-    reference: Option<FetchedLearningReference>,
+    reference: Option<reference::Reference>,
+    research_reservation: Option<reference::Reservation>,
     reference_at: Option<Timestamp>,
     candidate: Option<DanceCandidate>,
     trial: Option<dance_trial::IsolatedTrial>,
@@ -132,6 +137,7 @@ impl LearningOwner {
             phase: Phase::Reference,
             continuation_stop: None,
             reference: None,
+            research_reservation: None,
             reference_at: None,
             candidate: None,
             trial: None,
@@ -193,12 +199,12 @@ impl LearningOwner {
         self.phase = Phase::Candidate;
         build("bounded model proposal", proposal.validate())?;
         let reference = self.reference.as_ref().ok_or(OwnerError::Scope)?;
-        if proposal.reference_id != reference.digest {
+        if proposal.reference_id != reference.digest() {
             return Err(OwnerError::Scope);
         }
         let mut digest = [0_u8; 32];
         for (index, byte) in digest.iter_mut().enumerate() {
-            *byte = u8::from_str_radix(&reference.digest[index * 2..index * 2 + 2], 16)
+            *byte = u8::from_str_radix(&reference.digest()[index * 2..index * 2 + 2], 16)
                 .map_err(|_| OwnerError::Scope)?;
         }
         let task = self.budget.declaration().identity();
@@ -206,9 +212,9 @@ impl LearningOwner {
             "retrieved source lineage",
             LearningReference::new(
                 task,
-                &reference.source_url,
+                reference.source_url(),
                 digest,
-                u32::try_from(reference.content.len()).map_err(|_| OwnerError::Scope)?,
+                u32::try_from(reference.content_bytes()).map_err(|_| OwnerError::Scope)?,
                 self.reference_at.ok_or(OwnerError::Scope)?,
             ),
         )?;
@@ -481,23 +487,14 @@ pub(crate) fn run() -> Result<(), OwnerError> {
         if (memory.pending() || context.pending()) && !matches!(command, LearningSimCommand::Stop) {
             return Err(OwnerError::Scope);
         }
-        if matches!(command, LearningSimCommand::Context) {
-            if let Some(response) = context.begin(&mut owner, &memory)? {
-                emit(&response)?;
-            }
-            continue;
-        }
-        if let LearningSimCommand::Memory { query } = &command {
-            if let Some(mut response) = memory.begin(&mut owner, query)? {
-                response["status"] = owner.status();
-                owner.archive.memory_wire(&response)?;
-                emit(&response)?;
-            }
+        if begin_read(&mut owner, &mut memory, &mut context, &command)? {
             continue;
         }
         let check_continuation = matches!(
             &command,
             LearningSimCommand::Reference { .. }
+                | LearningSimCommand::SelectedReference { .. }
+                | LearningSimCommand::ReviewedReference { .. }
                 | LearningSimCommand::Candidate { .. }
                 | LearningSimCommand::RejectedCandidate
                 | LearningSimCommand::Trial { .. }
@@ -507,9 +504,9 @@ pub(crate) fn run() -> Result<(), OwnerError> {
             LearningSimCommand::Stop => {
                 return stop_all(&mut owner, &mut memory, &mut context, emit);
             }
-            LearningSimCommand::Memory { .. } | LearningSimCommand::Context => {
-                Err(OwnerError::Scope)
-            }
+            LearningSimCommand::Memory { .. }
+            | LearningSimCommand::Context
+            | LearningSimCommand::Evidence { .. } => Err(OwnerError::Scope),
             LearningSimCommand::Model => build(
                 "original model budget",
                 owner.budget.reserve(TaskWorkKind::ModelCall, owner.at),
@@ -523,16 +520,24 @@ pub(crate) fn run() -> Result<(), OwnerError> {
             )
             .map(|_| json!({"reserved":"search"})),
             LearningSimCommand::Body => Ok(owner.read_body()?),
+            LearningSimCommand::ResearchRead { request } => owner.reserve_research_read(&request),
             LearningSimCommand::Reference { document } => Ok(owner.retain_reference(document)?),
+            LearningSimCommand::SelectedReference {
+                document,
+                query_ordinal,
+            } => owner.retain_selected_reference(document, query_ordinal),
+            LearningSimCommand::ReviewedReference {
+                document,
+                review,
+                query_ordinal,
+            } => owner.retain_reviewed_reference(document, review, query_ordinal),
             LearningSimCommand::Candidate { proposal } => match owner.submit(&proposal) {
                 Ok(value) => Ok(value),
-                Err(error) => {
-                    let mut value = rejection(&error);
-                    if proposal.validate().is_ok() {
-                        value["candidate_timing"] = timing_guidance(&proposal);
-                    }
-                    Ok(value)
-                }
+                Err(error) => Ok(candidate_rejection(
+                    &error,
+                    &proposal,
+                    owner.budget.declaration(),
+                )),
             },
             LearningSimCommand::RejectedCandidate => build(
                 "original rejected candidate budget",
@@ -558,6 +563,35 @@ pub(crate) fn run() -> Result<(), OwnerError> {
             return Ok(());
         }
     }
+}
+
+/// Admit non-control reads through their original shared ledger and bounded workers.
+fn begin_read(
+    owner: &mut LearningOwner,
+    memory: &mut memory::Reader,
+    context: &mut context::Reader,
+    command: &LearningSimCommand,
+) -> Result<bool, OwnerError> {
+    let response = match command {
+        LearningSimCommand::Context => context.begin(owner, memory)?,
+        LearningSimCommand::Evidence { request } => {
+            context.begin_evidence(owner, memory, request.clone())?
+        }
+        LearningSimCommand::Memory { query } => {
+            let response = memory.begin(owner, query)?;
+            if let Some(mut response) = response {
+                response["status"] = owner.status();
+                owner.archive.memory_wire(&response)?;
+                emit(&response)?;
+            }
+            return Ok(true);
+        }
+        _ => return Ok(false),
+    };
+    if let Some(response) = response {
+        emit(&response)?;
+    }
+    Ok(true)
 }
 
 impl LearningOwner {
@@ -587,7 +621,7 @@ impl LearningOwner {
         }
         let digest = document.digest.clone();
         self.archive.reference(&document, self.at)?;
-        self.reference = Some(document);
+        self.reference = Some(reference::Reference::Fetched(document));
         self.reference_at = Some(self.at);
         self.phase = Phase::Candidate;
         Ok(json!({"reference_retained":true,"reference_id":digest}))
@@ -597,6 +631,18 @@ impl LearningOwner {
 fn rejection(error: &OwnerError) -> Value {
     json!({"proposal_rejected":true,"executed":false,"task_completed":false,
         "reason":error.to_string().chars().take(256).collect::<String>()})
+}
+fn candidate_rejection(
+    error: &OwnerError,
+    proposal: &DanceCandidateInput,
+    original: &DanceTaskDeclaration,
+) -> Value {
+    let mut value = rejection(error);
+    if proposal.validate().is_ok() {
+        value["candidate_timing"] = timing_guidance(proposal);
+        value["candidate_feasibility"] = feasibility_guidance(proposal, original);
+    }
+    value
 }
 // Only a bounded, wire-validated rejected proposal reaches this ordinary phase.
 // These necessary kinematic bounds never replace the compiler or an actual trial.
@@ -632,6 +678,65 @@ fn timing_guidance(proposal: &DanceCandidateInput) -> Value {
         "rule":"arrive_ms must be strictly after previous arrive_ms + hold_ms; transit must cover both speed bounds; final arrive_ms + hold_ms must equal duration_ms",
         "necessary_not_sufficient":true,"trial_required":true,"execution_authority":false,
         "segments":segments})
+}
+
+// Mathematical diagnostics only, outside motion/control. No targets or times are
+// repaired, and the original compiler, binding, budgets and trial still decide.
+fn feasibility_guidance(proposal: &DanceCandidateInput, original: &DanceTaskDeclaration) -> Value {
+    let mut previous = (0.0_f64, 0.0_f64, 0.0_f64, 0_u32);
+    let mut geometry = Vec::with_capacity(proposal.cues.len());
+    let mut outside = Vec::with_capacity(proposal.cues.len());
+    let mut shortfall = Vec::with_capacity(proposal.cues.len());
+    let mut distinct = Vec::with_capacity(proposal.cues.len());
+    let mut lower_bound_ms = 0.0;
+    for (index, cue) in proposal.cues.iter().enumerate() {
+        let (x, y, heading) = (
+            f64::from(cue.x_mm),
+            f64::from(cue.y_mm),
+            f64::from(cue.heading_milliradians),
+        );
+        let radius = x.hypot(y);
+        let in_range = radius <= f64::from(BODY_RADIUS_MM);
+        geometry.push(json!([index, radius, in_range]));
+        if !in_range {
+            outside.push(index);
+        }
+        let linear_ms =
+            (x - previous.0).hypot(y - previous.1) / f64::from(LINEAR_MM_PER_SECOND) * 1000.0;
+        // Valid wire headings differ by at most 1 radian, so no wrap is required.
+        let angular_ms =
+            (heading - previous.2).abs() / f64::from(ANGULAR_MILLIRADIANS_PER_SECOND) * 1000.0;
+        let necessary_ms = linear_ms.max(angular_ms);
+        if cue
+            .arrive_ms
+            .checked_sub(previous.3)
+            .is_none_or(|ms| ms == 0 || f64::from(ms) < necessary_ms)
+        {
+            shortfall.push(index);
+        }
+        lower_bound_ms += necessary_ms + f64::from(cue.hold_ms);
+        let target = (cue.x_mm, cue.y_mm, cue.heading_milliradians);
+        if target != (0, 0, 0) && !distinct.contains(&target) {
+            distinct.push(target);
+        }
+        // Wire validation bounds arrival+hold to 70,000ms before this phase.
+        previous = (x, y, heading, cue.arrive_ms + cue.hold_ms);
+    }
+    let declared_ms = original.duration().as_millis();
+    let final_release = proposal.cues.last().map(|c| c.arrive_ms + c.hold_ms);
+    let home = proposal
+        .cues
+        .last()
+        .is_some_and(|c| (c.x_mm, c.y_mm, c.heading_milliradians) == (0, 0, 0));
+    json!({"profile":"planar-necessary-feasibility-v1","body_version":1,"necessary_not_sufficient":true,"trial_required":true,"execution_authority":false,
+        "radius_mm":BODY_RADIUS_MM,"radius_rule":"x_mm^2 + y_mm^2 <= radius_mm^2, relative to original start",
+        "geometry_columns":["cue_index","radius_mm","within_radius"],"geometry":geometry,"out_of_radius_cues":outside,"transit_shortfall_cues":shortfall,
+        "duration_lower_bound_ms":lower_bound_ms,"declared_duration_ms":declared_ms,
+        "lower_bound_exceeds_task":lower_bound_ms > original.duration().as_secs_f64()*1000.0,
+        "final_release_ms":final_release,"duration_matches_task":final_release.is_some_and(|ms| u128::from(ms)==declared_ms),
+        "cue_count":proposal.cues.len(),"minimum_cues":original.minimum_cues(),"minimum_cues_met":proposal.cues.len()>=original.minimum_cues(),
+        "distinct_nonhome_targets":distinct.len(),"minimum_distinct_nonhome_targets":2,"ends_at_home":home,
+        "rule":"Lower bound sums max(linear, angular) transit plus holds, excluding settling and verification. If it exceeds the task duration, change targets/headings/holds, not the original duration or limits. Passing these checks is not reference binding, authorization, trial success or task completion."})
 }
 
 fn announce(owner: &LearningOwner, memory: &memory::Reader) -> Result<(), OwnerError> {

@@ -529,6 +529,34 @@ impl<I: Copy> TaskPlanCoordinator<I> {
         );
         Ok(())
     }
+    pub(super) fn accept_goal_observation_at(
+        &mut self,
+        execution: kinetra_core::ExecutionId,
+        intent: kinetra_core::IntentId,
+        measurement: &kinetra_core::TaskGoalObservation,
+        completed: bool,
+        at: Timestamp,
+    ) -> Result<(), TaskPlanError> {
+        self.require_goal_live_at(at)?;
+        self.journal
+            .require_slot()
+            .map_err(TaskPlanError::Journal)?;
+        if completed {
+            self.phase = TaskPlanPhase::Completed;
+        }
+        self.last_at = at;
+        self.journal.append(
+            at,
+            TaskTransition::GoalObserved {
+                execution,
+                intent,
+                observation: measurement.id(),
+                measurement: measurement.clone(),
+                phase: self.phase,
+            },
+        );
+        Ok(())
+    }
     fn require_open(&self) -> Result<(), TaskPlanError> {
         if matches!(
             self.phase,

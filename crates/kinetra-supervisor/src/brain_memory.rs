@@ -207,6 +207,158 @@ mod tests {
     use std::{os::unix::fs::DirBuilderExt, process::Stdio, time::Duration};
     use tokio::process::{Child, Command};
 
+    /// Controlled test orchestration only; every retry is a new original paid Worker read.
+    pub(super) async fn delivered_read(
+        binding: &Binding,
+        arguments: &kinetra_openai::ToolArguments,
+        input: &mut ChildStdin,
+        output: &mut BufReader<ChildStdout>,
+        deadline: Instant,
+    ) -> (serde_json::Value, Vec<serde_json::Value>) {
+        use kinetra_openai::{ToolArguments, ToolKind};
+        let is_memory = matches!(arguments, ToolArguments::ReadMemory(_));
+        assert!(is_memory || matches!(arguments, ToolArguments::Query(ToolKind::ReadContext)));
+        let mut refusals = Vec::with_capacity(3);
+        let mut previous: Option<(u64, Option<u64>, u128)> = None;
+        for attempt in 0..4 {
+            let value: serde_json::Value = serde_json::from_str(
+                &binding
+                    .read(arguments, input, output, deadline)
+                    .await
+                    .expect("original bound read"),
+            )
+            .expect("complete original projection");
+            assert_eq!(value["execution_authority"], false);
+            assert_eq!(value["current_observation"], false);
+            let query = &value[if is_memory {
+                "memory_query"
+            } else {
+                "context_query"
+            }];
+            let rejected = query["health"] == "Rejected";
+            let charge = if is_memory {
+                if rejected {
+                    (
+                        query["charge"][1].as_u64().expect("original query cost"),
+                        Some(query["charge"][0].as_u64().expect("original Memory cost")),
+                    )
+                } else {
+                    (
+                        query["query_ordinal"]
+                            .as_u64()
+                            .expect("original query cost"),
+                        Some(query["ordinal"].as_u64().expect("original Memory cost")),
+                    )
+                }
+            } else {
+                (
+                    query["ordinal"].as_u64().expect("original Context cost"),
+                    None,
+                )
+            };
+            let cause = u128::from_str_radix(
+                value[if is_memory { "query_id" } else { "context_id" }]
+                    .as_str()
+                    .expect("original cause"),
+                16,
+            )
+            .expect("canonical original cause");
+            if let Some((old, memory, original_cause)) = previous {
+                assert_eq!(charge.0, old + 1);
+                assert_eq!(charge.1, memory.map(|n| n + 1));
+                assert_eq!(cause, original_cause + 1);
+            }
+            if !rejected {
+                return (value, refusals);
+            }
+            assert_eq!(query["reason"], "Expired");
+            assert!(
+                query["wall_elapsed_nanos"]
+                    .as_u64()
+                    .expect("original elapsed wait")
+                    >= 100_000_000
+            );
+            previous = Some((charge.0, charge.1, cause));
+            refusals.push(value);
+            if attempt < 3 {
+                tokio::time::timeout_at(
+                    deadline.into(),
+                    tokio::time::sleep(Duration::from_secs(1)),
+                )
+                .await
+                .expect("same caller deadline during pre-admission backoff");
+            }
+        }
+        panic!("no delivered result within four separately charged original reads");
+    }
+    pub(super) async fn delivered_memory(
+        binding: &Binding,
+        terms: &MemorySearchTerms,
+        input: &mut ChildStdin,
+        output: &mut BufReader<ChildStdout>,
+        deadline: Instant,
+    ) -> (serde_json::Value, Vec<serde_json::Value>) {
+        delivered_read(
+            binding,
+            &kinetra_openai::ToolArguments::ReadMemory(terms.clone()),
+            input,
+            output,
+            deadline,
+        )
+        .await
+    }
+    pub(super) async fn delivered_context(
+        binding: &Binding,
+        input: &mut ChildStdin,
+        output: &mut BufReader<ChildStdout>,
+        deadline: Instant,
+    ) -> (serde_json::Value, Vec<serde_json::Value>) {
+        delivered_read(
+            binding,
+            &kinetra_openai::ToolArguments::Query(kinetra_openai::ToolKind::ReadContext),
+            input,
+            output,
+            deadline,
+        )
+        .await
+    }
+    fn find_query_bytes(directory: &std::path::Path, digest: &str, prefix: &str) -> Vec<u8> {
+        use std::io::Read as _;
+        let mut count = 0;
+        for entry in std::fs::read_dir(directory).expect("owned original evidence") {
+            let entry = entry.expect("original entry");
+            if !entry.file_name().to_string_lossy().starts_with(prefix) {
+                continue;
+            }
+            count += 1;
+            assert!(count <= 48, "original query ceiling");
+            let mut bytes = Vec::new();
+            std::fs::File::open(entry.path())
+                .expect("original query source")
+                .take(131_073)
+                .read_to_end(&mut bytes)
+                .expect("bounded original query read");
+            assert!(bytes.len() <= 131_072);
+            let sha = kinetra_protocol::WorldEpisodeArchive::<4096, 256, 1>::original_bytes_digest(
+                &mut bytes.as_slice(),
+            )
+            .expect("bounded original bytes");
+            let text: String = sha
+                .iter()
+                .flat_map(|b| {
+                    let digits = b"0123456789abcdef";
+                    [
+                        char::from(digits[usize::from(b >> 4)]),
+                        char::from(digits[usize::from(b & 15)]),
+                    ]
+                })
+                .collect();
+            if text == digest {
+                return bytes;
+            }
+        }
+        panic!("original whole-query digest has no matching source");
+    }
     pub(super) fn directory(label: &str) -> PathBuf {
         let nonce = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -220,7 +372,12 @@ mod tests {
             .mode(0o700)
             .create(&path)
             .expect("private directory");
-        path.canonicalize().expect("canonical")
+        let path = path.canonicalize().expect("canonical");
+        eprintln!(
+            "supervisor_memory_fixture label={label} path={}",
+            path.display()
+        );
+        path
     }
     pub(super) fn config(path: &std::path::Path) -> Config {
         let mut args = vec![
@@ -391,13 +548,7 @@ mod tests {
         deadline: Instant,
         evidence: &std::path::Path,
     ) {
-        let unknown: serde_json::Value = serde_json::from_str(
-            &binding
-                .context(input, output, deadline)
-                .await
-                .expect("actual unknown context"),
-        )
-        .expect("projection");
+        let (unknown, _) = delivered_context(binding, input, output, deadline).await;
         assert_eq!(
             unknown["context_query"]["decision_view"]["missing_goal_observations"],
             3
@@ -410,13 +561,7 @@ mod tests {
             .await
             .expect("fresh current state");
         assert!(fresh.contains("\"observation\""));
-        let context: serde_json::Value = serde_json::from_str(
-            &binding
-                .context(input, output, deadline)
-                .await
-                .expect("actual complete context"),
-        )
-        .expect("model projection");
+        let (context, _) = delivered_context(binding, input, output, deadline).await;
         assert_eq!(context["fresh_state_required"], true);
         assert_eq!(context["current_observation"], false);
         assert_eq!(context["context_projection"], "complete-typed-v3");
@@ -427,11 +572,18 @@ mod tests {
                 .len(),
             3
         );
-        let cold = kinetra_protocol::ContextQueryArchive::read_from(
-            &mut std::fs::File::open(evidence.join("context-query-6.pb"))
-                .expect("independent Context file"),
-        )
-        .expect("canonical Context");
+        let directory = evidence.to_path_buf();
+        let digest = context["query_archive_digest"]
+            .as_str()
+            .expect("original Context digest")
+            .to_owned();
+        let bytes = tokio::task::spawn_blocking(move || {
+            find_query_bytes(&directory, &digest, "context-query-")
+        })
+        .await
+        .expect("ordinary exact-source reopen");
+        let cold = kinetra_protocol::ContextQueryArchive::read_from(&mut bytes.as_slice())
+            .expect("canonical selected Context");
         let kinetra_protocol::ContextQueryOutcome::Response(response) = cold.outcome() else {
             panic!("original response");
         };
@@ -495,13 +647,8 @@ mod tests {
                 original_binding(&config, &current, evidence.join("task/origin.pb")).await;
             let terms =
                 MemorySearchTerms::new("task-declaration-v1").expect("exact declaration query");
-            let result: serde_json::Value = serde_json::from_str(
-                &binding
-                    .query(&terms, &mut input, &mut output, deadline)
-                    .await
-                    .expect("actual query"),
-            )
-            .expect("model feedback");
+            let (result, _) =
+                delivered_memory(&binding, &terms, &mut input, &mut output, deadline).await;
             assert_eq!(result["memory_query"]["health"], "Available");
             assert_eq!(result["execution_authority"], false);
             assert_eq!(result["fresh_state_required"], true);
@@ -517,13 +664,7 @@ mod tests {
                     .expect("declaration")
                     .contains("Declaration only; no plan, progress, physical outcome")
             );
-            let context: serde_json::Value = serde_json::from_str(
-                &binding
-                    .context(&mut input, &mut output, deadline)
-                    .await
-                    .expect("actual Context"),
-            )
-            .expect("feedback");
+            let (context, _) = delivered_context(&binding, &mut input, &mut output, deadline).await;
             assert_eq!(context["execution_authority"], false);
             assert_eq!(
                 context["context_query"]["packet"]["body"]["history"]["query"]["digest"]["$bytes"],
@@ -549,7 +690,7 @@ mod tests {
             .enable_all()
             .build()
             .expect("runtime");
-        runtime.block_on(async {
+        let selected_empty = runtime.block_on(async {
             let deadline = Instant::now() + Duration::from_secs(30);
             let (child, mut input, mut output, origin) =
                 open_worker(&config, &evidence.join("task-a"), deadline).await;
@@ -587,26 +728,16 @@ mod tests {
             )
             .expect("projection");
             assert_eq!(preparation["fresh_state_required"], true);
-            let result: serde_json::Value = serde_json::from_str(
-                &binding
-                    .query(&terms, &mut input, &mut output, deadline)
-                    .await
-                    .expect("new charged read"),
-            )
-            .expect("projection");
+            let (result, _) =
+                delivered_memory(&binding, &terms, &mut input, &mut output, deadline).await;
             assert_eq!(result["memory_query"]["health"], "Available");
             assert_eq!(result["historical_record"], true);
             assert_eq!(result["execution_authority"], false);
             assert_eq!(result["current_observation"], false);
             assert_eq!(result["memory_query"]["snapshot"], original_payload);
             let exact = MemorySearchTerms::new("历史  轨迹").expect("unicode");
-            let empty: serde_json::Value = serde_json::from_str(
-                &binding
-                    .query(&exact, &mut input, &mut output, deadline)
-                    .await
-                    .expect("exact nonmatching terms"),
-            )
-            .expect("projection");
+            let (empty, _) =
+                delivered_memory(&binding, &exact, &mut input, &mut output, deadline).await;
             assert_eq!(empty["memory_query"]["health"], "Available");
             context_views(
                 &binding,
@@ -621,13 +752,18 @@ mod tests {
                 .expect("actual progress");
             assert!(progress.contains("\"steps\":0"));
             close_worker(child, input, output, deadline).await;
+            empty
         });
         runtime.shutdown_timeout(Duration::from_secs(5));
-        let original = kinetra_protocol::MemoryQueryArchive::read_from(
-            &mut std::fs::File::open(evidence.join("task-b/memory-query-3.pb"))
-                .expect("cold query file"),
-        )
-        .expect("canonical");
+        let bytes = find_query_bytes(
+            &evidence.join("task-b"),
+            selected_empty["query_archive_digest"]
+                .as_str()
+                .expect("exact selected digest"),
+            "memory-query-",
+        );
+        let original = kinetra_protocol::MemoryQueryArchive::read_from(&mut bytes.as_slice())
+            .expect("canonical selected query");
         assert_eq!(original.outcome().request().terms(), "历史  轨迹");
         assert!(!evidence.join("task-b/step-0.pb").exists());
         println!(

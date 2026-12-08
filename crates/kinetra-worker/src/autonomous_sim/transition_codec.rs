@@ -5,7 +5,7 @@ use super::{
     transition_claims as claims,
     transition_values::{CodecError, Reader, Writer, domain},
 };
-use kinetra_core::{ExecutionId, IntentId, WorldMotionIntent};
+use kinetra_core::{EventId, ExecutionId, IntentId, WorldMotionIntent};
 use kinetra_protocol::MAX_TASK_TRANSITION_RECORD_BYTES;
 use kinetra_runtime::{
     CapabilityRegistry, TaskJournalRecord, TaskReplayOperation, TaskReplayOperationRecord,
@@ -39,7 +39,13 @@ pub(super) fn encode_parts(
         transition.clone(),
     ));
     let mut w = Writer::new();
-    w.0.extend(MAGIC);
+    w.0.extend(
+        if matches!(transition, TaskTransition::GoalObserved { .. }) {
+            b"KTR2"
+        } else {
+            MAGIC
+        },
+    );
     w.size(sequence)?;
     w.time(at);
     let mut op = Writer::new();
@@ -60,8 +66,9 @@ pub(super) fn decode(
     if bytes.len() > MAX_TASK_TRANSITION_RECORD_BYTES {
         return Err(CodecError::Bounds);
     }
+    let observed = bytes.starts_with(b"KTR2");
     let rest = bytes
-        .strip_prefix(MAGIC)
+        .strip_prefix(if observed { b"KTR2".as_slice() } else { MAGIC })
         .ok_or(CodecError::Invalid("record version"))?;
     let mut r = Reader::new(rest);
     let sequence = r.size()?;
@@ -70,6 +77,9 @@ pub(super) fn decode(
     let mut op_reader = Reader::new(operation_bytes);
     let operation = read_operation(&mut op_reader, registry)?;
     op_reader.finish()?;
+    if observed != matches!(operation, TaskReplayOperation::AcceptObservedGoal { .. }) {
+        return Err(CodecError::Invalid("operation version"));
+    }
     // Result bytes remain claims. They cannot manufacture a receipt or accepted
     // classification. Re-emitting the original record compares every byte.
     r.bytes()?;
@@ -119,6 +129,16 @@ fn write_operation(w: &mut Writer, op: &TaskReplayOperation) -> Result<(), Codec
             w.byte(6);
             w.byte(claims::reason(*reason));
         }
+        TaskReplayOperation::AcceptObservedGoal {
+            execution,
+            intent,
+            observation,
+        } => {
+            w.byte(8);
+            w.id(execution.as_u128());
+            w.id(intent.as_u128());
+            w.id(observation.as_u128());
+        }
         TaskReplayOperation::AcceptGoal { execution, intent } => {
             w.byte(7);
             w.id(execution.as_u128());
@@ -163,6 +183,11 @@ fn read_operation(
         7 => TaskReplayOperation::AcceptGoal {
             execution: ExecutionId::from_u128(r.id()?),
             intent: IntentId::from_u128(r.id()?),
+        },
+        8 => TaskReplayOperation::AcceptObservedGoal {
+            execution: ExecutionId::from_u128(r.id()?),
+            intent: IntentId::from_u128(r.id()?),
+            observation: EventId::from_u128(r.id()?),
         },
         _ => return Err(CodecError::Invalid("operation kind")),
     })

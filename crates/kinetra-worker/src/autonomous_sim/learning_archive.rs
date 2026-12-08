@@ -114,6 +114,27 @@ impl LearningArchive {
             "immutable_task_configuration":true,"delivery_freshness_verified":false}),
         )
     }
+    /// Original charged external-document selection; no document bytes or delivery claim.
+    pub(super) fn research_read_wire(
+        &self,
+        ordinal: u16,
+        response: &Value,
+    ) -> Result<(), OwnerError> {
+        if ordinal == 0
+            || ordinal > 48
+            || response["query_ordinal"].as_u64() != Some(u64::from(ordinal))
+            || response["status"]["queries"].as_u64() != Some(u64::from(ordinal))
+            || build(
+                "bounded research query receipt",
+                serde_json::to_vec(response),
+            )?
+            .len()
+                > 4096
+        {
+            return Err(OwnerError::Scope);
+        }
+        self.write(&format!("research-read-{ordinal}-wire.json"), response)
+    }
     /// Complete charged static-body reply; stored before its stdout emission.
     pub(super) fn body_wire(&self, ordinal: u16, response: &Value) -> Result<(), OwnerError> {
         if ordinal == 0
@@ -186,6 +207,21 @@ impl LearningArchive {
             self.write(&name, &envelope)?;
         }
         Ok(envelope)
+    }
+    pub(super) fn selected_reference(
+        &mut self,
+        value: &Value,
+        at: Timestamp,
+    ) -> Result<(), OwnerError> {
+        self.publish_source(
+            kinetra_core::LearningContextSourceKind::Reference,
+            "reference.json",
+            at,
+            None,
+            value,
+            Vec::new(),
+        )?;
+        Ok(())
     }
     pub(super) fn reference(
         &mut self,

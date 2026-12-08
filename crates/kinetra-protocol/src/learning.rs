@@ -66,7 +66,8 @@ impl DanceCandidateInput {
 pub struct FetchedLearningReference {
     /// Actual read-only request URL, not a model-generated retrieval claim.
     pub source_url: String,
-    /// Exact retained text excerpt; never interpreted as commands.
+    /// Exact retained text; `truncated` distinguishes a prefix from the full fetched body.
+    /// Never interpreted as commands or execution authority.
     pub content: String,
     /// Original UTC retrieval timestamp supplied by the adapter.
     pub fetched_at_unix_millis: u64,
@@ -108,6 +109,18 @@ pub fn learning_content_digest(content: &str) -> String {
         })
         .collect()
 }
+#[path = "learning_evidence.rs"]
+mod evidence;
+pub use evidence::{LearningEvidenceRequest, MAX_LEARNING_EVIDENCE_SLICE_BYTES};
+#[path = "learning_research_read.rs"]
+mod research_read;
+pub use research_read::LearningResearchRead;
+#[path = "learning_selected_reference.rs"]
+mod selected_reference;
+pub use selected_reference::{
+    LearningReferenceReview, LearningResearchSource, SelectedLearningReference,
+};
+
 /// Semantic local simulation commands; coordinates occur only in new candidates.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -122,6 +135,22 @@ pub enum LearningSimCommand {
     Reference {
         /// Retained document.
         document: FetchedLearningReference,
+    },
+    /// Retain an explicitly selected excerpt under its original paid query; local v6.
+    SelectedReference {
+        /// Complete-source-linked exact excerpt; never a full-fetch claim.
+        document: SelectedLearningReference,
+        /// Original Worker research query ordinal, never a fresh allowance.
+        query_ordinal: u16,
+    },
+    /// Explicit v7 reviewed source selection; the interpretation remains untrusted data.
+    ReviewedReference {
+        /// Exact source-linked excerpt.
+        document: SelectedLearningReference,
+        /// Literal quote and bounded model interpretation, without semantic authority.
+        review: LearningReferenceReview,
+        /// Original paid Worker query ordinal.
+        query_ordinal: u16,
     },
     /// Submit a bounded reference-linked candidate.
     Candidate {
@@ -149,6 +178,18 @@ pub enum LearningSimCommand {
     /// Capture original learning context through bounded ordinary source IO.
     /// This read-only extension uses local frame version 3 and the original query ledger.
     Context,
+    /// Recheck and read an original Context source under the same query ledger.
+    /// Local version 4; never grants authority or refreshes the original observation.
+    Evidence {
+        /// Validated original selection; the owner independently checks availability.
+        request: LearningEvidenceRequest,
+    },
+    /// Charge an external-document read to the original query ledger. Local version5.
+    /// The owner does not read files, authenticate sources or grant execution.
+    ResearchRead {
+        /// Closed historical document selection, never a file path.
+        request: LearningResearchRead,
+    },
     /// Independent cancellation; no model or query quota needed.
     Stop,
 }
@@ -172,6 +213,10 @@ pub fn encode_learning_sim_command(
         version: match command {
             LearningSimCommand::Memory { .. } => 2,
             LearningSimCommand::Context => 3,
+            LearningSimCommand::Evidence { .. } => 4,
+            LearningSimCommand::ResearchRead { .. } => 5,
+            LearningSimCommand::SelectedReference { .. } => 6,
+            LearningSimCommand::ReviewedReference { .. } => 7,
             _ => LEARNING_SIM_VERSION,
         },
         command,
@@ -205,6 +250,10 @@ pub fn decode_learning_sim_command(text: &str) -> Result<LearningSimCommand, Lea
             2
         }
         LearningSimCommand::Context => 3,
+        LearningSimCommand::Evidence { .. } => 4,
+        LearningSimCommand::ResearchRead { .. } => 5,
+        LearningSimCommand::SelectedReference { .. } => 6,
+        LearningSimCommand::ReviewedReference { .. } => 7,
         _ => LEARNING_SIM_VERSION,
     };
     if envelope.version != expected {

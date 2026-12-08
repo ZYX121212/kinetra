@@ -13,6 +13,10 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
+#[path = "brain_goal_feedback.rs"]
+mod goal_feedback;
+use goal_feedback::{finish_settlement_reporting, settled_reply};
+
 #[derive(Debug)]
 enum Command {
     State,
@@ -190,6 +194,7 @@ fn ingress(
     closed: &mpsc::SyncSender<kinetra_protocol::TaskCommandIngressEnd>,
     origin: Instant,
     clock: ClockId,
+    wake_owner: &thread::Thread,
 ) {
     let input = io::stdin();
     let mut input = input.lock();
@@ -261,20 +266,18 @@ fn ingress(
             // A frame which never reaches the consumer remains a detectable count gap.
             report_ingress(closed, index + 1, reason, origin, clock);
         }
-        if tx
-            .send(Envelope {
-                input: Input {
-                    index,
-                    received,
-                    complete: fault.is_none(),
-                    fault,
-                    bytes,
-                },
-                command,
-            })
-            .is_err()
-            || failed
-        {
+        let sent = tx.send(Envelope {
+            input: Input {
+                index,
+                received,
+                complete: fault.is_none(),
+                fault,
+                bytes,
+            },
+            command,
+        });
+        wake_owner.unpark();
+        if sent.is_err() || failed {
             return;
         }
     }
@@ -487,6 +490,9 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<(), OwnerError> 
     let at = now();
     let declaration = declaration(at, nonce)?;
     let mut owner = AutonomousSim::new(declaration)?;
+    // Declared before evidence, Memory, commands or any physical work. Legacy
+    // retained roots keep their original outcome-only verification policy.
+    owner.goal_evidence = kinetra_protocol::TaskGoalEvidencePolicy::IndependentObservation;
     let mut evidence: Option<super::evidence::EvidenceCapture> = None;
     let context_queries = context_robot
         .map(|robot| context_capture::bind(&owner, robot, at))
@@ -503,9 +509,14 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<(), OwnerError> 
     let mut calls = super::brain_calls::Journal::new();
     let (tx, rx) = mpsc::sync_channel(1);
     let (end_tx, end_rx) = mpsc::sync_channel(1);
-    thread::spawn(move || ingress(&tx, &end_tx, origin, clock));
+    let wake_owner = thread::current();
+    thread::spawn(move || {
+        ingress(&tx, &end_tx, origin, clock, &wake_owner);
+        drop(tx);
+        wake_owner.unpark();
+    });
     emit(&format!(
-        "{{\"session\":\"local_simulation\",\"task_id\":\"{:032x}\",\"session_id\":\"{nonce:032x}\",\"clock_id\":\"{nonce:032x}\",\"goal\":\"visit both landmarks in any order then return to original home\",\"targets\":[\"00000000000000000000000000000004\",\"00000000000000000000000000000005\"],\"home\":\"00000000000000000000000000000006\",\"deadline_seconds\":180,\"simulation_scenario\":\"{}\"}}",
+        "{{\"session\":\"local_simulation\",\"goal_evidence_policy\":\"independent_owner_observation_v2\",\"task_id\":\"{:032x}\",\"session_id\":\"{nonce:032x}\",\"clock_id\":\"{nonce:032x}\",\"goal\":\"visit both landmarks in any order then return to original home\",\"targets\":[\"00000000000000000000000000000004\",\"00000000000000000000000000000005\"],\"home\":\"00000000000000000000000000000006\",\"deadline_seconds\":180,\"simulation_scenario\":\"{}\"}}",
         owner.task.declaration().identity().id().as_u128(),
         if scene_change.enabled {
             "scene_change_once"
@@ -588,10 +599,16 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<(), OwnerError> 
                     }
                 }
             }
-            let Envelope { input, command } = match rx.recv_timeout(Duration::from_millis(10)) {
+            let Envelope { input, command } = match rx.try_recv() {
                 Ok(frame) => frame,
-                Err(mpsc::RecvTimeoutError::Timeout) => continue,
-                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                Err(mpsc::TryRecvError::Empty) => {
+                    // Ingress and ordinary Memory completions wake this idle
+                    // thread. The finite fallback still detects missed/closed
+                    // producers and original expiry; no actuator tick parks here.
+                    thread::park_timeout(Duration::from_millis(10));
+                    continue;
+                }
+                Err(mpsc::TryRecvError::Disconnected) => {
                     if owner.phase() != TaskPlanPhase::Completed {
                         owner.cancel(now())?;
                     }
@@ -1048,36 +1065,41 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<(), OwnerError> 
                         }
                         thread::sleep(Duration::from_millis(10));
                     }
-                    let outcome = owner.settle_step(&now)?;
-                    if let Some(capture) = evidence.as_mut() {
-                        capture.step(&owner, &outcome)?;
+                    let settled = owner.settle_step(&now);
+                    // A rejected goal still owns an original settled physical child.
+                    // Retain it and report the rejection before returning the error.
+                    if matches!(&settled, Err(error) if !matches!(error, OwnerError::Goal { .. } | OwnerError::GoalObservation { .. }))
+                    {
+                        return settled.map(|_| ());
                     }
-                    for (queued, event) in deferred {
-                        observe_input(&mut evidence, &queued, now())?;
-                        if let Some(event) = event {
-                            observe(&mut evidence, &queued, event, now())?;
-                        } else {
-                            duplicates.push(queued);
+                    let reporting = (|| {
+                        let result = settled_reply(
+                            &mut owner,
+                            &mut evidence,
+                            &settled,
+                            changed_scene,
+                            &now,
+                        )?;
+                        for (queued, event) in deferred {
+                            observe_input(&mut evidence, &queued, now())?;
+                            if let Some(event) = event {
+                                observe(&mut evidence, &queued, event, now())?;
+                            } else {
+                                duplicates.push(queued);
+                            }
                         }
-                    }
-                    let verified = outcome.settlement().kind()
-                        == kinetra_runtime::ChildSettlementKind::VerifiedSuccess;
-                    let feedback = progress(&mut owner, now())?;
-                    let result = format!(
-                        "{{\"entity_id\":\"{:032x}\",\"invocation_id\":\"{:032x}\",\"verified\":{verified},\"simulation_scene_change\":{changed_scene},\"feedback\":{feedback}}}",
-                        entity.as_u128(),
-                        owner.step_id(owner.retained_steps - 1, 4)
-                    );
-                    duplicates.insert(0, input);
-                    finish_call(
-                        &result,
-                        &owner,
-                        &mut evidence,
-                        &mut calls,
-                        call_index,
-                        &duplicates,
-                        &now,
-                    )?;
+                        duplicates.insert(0, input);
+                        finish_call(
+                            &result,
+                            &owner,
+                            &mut evidence,
+                            &mut calls,
+                            call_index,
+                            &duplicates,
+                            &now,
+                        )
+                    })();
+                    finish_settlement_reporting(settled, reporting)?;
                     if invalid_during_motion {
                         return Err(ingress_error.unwrap_or(OwnerError::Scope));
                     }

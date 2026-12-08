@@ -1697,3 +1697,1269 @@ MemoryIndex/可信 Worker 管理入口补齐过期正文持久清除：最多 25
 ### 第六十八检查点：实际学习 Worker 上下文
 
 只读 v3 查询组装原 scope/额度/实际观测与 owner 固定的参考、候选和复合试验来源；独立普通 IO 核对完整原字节与原物理子档案，超时/变更明确拒绝，Stop 不等待扫描。历史 Memory 回执不是当前仓库状态；新模型 profile/tool 消费绑定和 aggregate 经验来源仍待连接，完整愿景 active。详见 [实际 Worker 上下文审计](audit-0.9-learning-context-worker.md)。
+
+
+第六十八检查点验收补记：`tmp/learning-context-worker-qualification-2026-10-18-r11/` 七阶段通过，2,359 tests/60 groups、13 crate 架构、33 组独立核验通过。验收范围为实际学习 Worker 的有限来源组装、原 UTF-8 材料、查询收费和公开历史回放；模型消费完整 Context、aggregate 经验、训练、视频、硬件与完整愿景仍未完成。历史视觉提前 EOF 根因仍未确认。
+
+
+### 学习 Context 的纯模型投影层
+
+第五轮固定源码七阶段、2,363 tests/60 groups、13 crate 架构与 34 组独立复核通过，限定范围为公开纯校验/完整投影 API。9 份实际 Worker 原回复及 29 项负向输入、完整来源字节/摘要、原观测和历史 Memory 均已核对；原件不变。模型工具注册、下一次模型请求及接受响应关联、真实学习 Context 消费仍未完成。历次失败、测试窗口的明确变更和验收范围见 [投影层审计](audit-0.9-learning-context-model-projection.md)。
+
+
+学习 Context 后续模型配置已实现明确 profile、原声明解析和闭合消费关联，两个实际 Worker 场景的受控 normalized 模型输入关联通过，Memory compact-v2 独立范围保持。完整资格首轮未通过：六项前置检查及架构通过，测试 2,235 通过/1 失败后停止；旧进度发布正向测试的四次原收费读取均交付过期。104 份原文件及公开拒绝关联已保留，未改期限、额度或跳过断言。组件通过不代表全量或真实供应商验收；Supervisor 驱动、拒绝投影、长任务窗口和经验聚合未完成。详见 [后续 Context 组件与全量失败审计](audit-0.9-learning-context-model-projection.md)。
+
+
+相同编译输入的第二轮完整资格仍未通过：六项前置检查和架构通过，52 组中 1,875 项通过、1 项旧 Supervisor 进度用例在三次动作结果断言后等待退出耗尽原 35 秒观察窗。105 份原文件保留，公开接口确认原 180 秒任务声明、29.220478500 秒关闭记录及三个子记录，但不证明进程退出或物理结果。首轮失败用例在恢复原四份资格二进制并保持源码/额度/期限后定向通过；不覆盖任一完整失败，不确认延迟根因。未扩大期限或跳过断言，35 组独立全量复核仍未运行通过；详见模型投影审计。
+
+
+### 学习 Context 受控模型消费与档案校验性能验收
+
+第三轮固定源码七阶段、2,372 tests/61 groups、13 crate 架构和 36 组独立核验通过。初始 Context→下一次接受、Memory→Context→下一次接受两份实际 Worker 资料公开重开通过；原 24 次/250k 模型额度和 8k 单次输入限制保持。档案查重和时间前缀不再逐事件重扫，冷 Context 持久化核对完整原编码，外部严格解码、原 100ms 查询、35s 测试观察窗及控制额度不改。前两轮失败与三组诊断现场 501 份文件保留，不覆盖历史失败或确认更早视觉 EOF 根因。验收仍限本机受控 normalized 模型；Supervisor 学习 Context 入口、拒绝投影、长任务整理、试验后完整模型接受、真实供应商、聚合学习和硬件继续实施。详见 [受控消费及性能审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### Supervisor 学习 Context 与有界 v2 模型历史
+
+显式 Supervisor Context 驱动、明确拒绝投影及完整来源包含关系下的历史整理已通过本机固定源码七阶段：2,385 tests/61 groups、零失败/ignored、13 crate 架构和 37 组独立核验。实际 Worker 隔离试验后的完整原历史超过旧 64 KiB，下一次模型输入仍在原 8k 内；三段原仿真 Episode 及 SourceUnavailable→下一次受控模型输入分别重放。旧根不能自动升级，来源/期限/额度失败仍停止。首轮旧 Supervisor 超时 93 份、次轮旧 Worker 超时 102 份、采样失败 103 份现场保留；现有 SHA-256 依赖仅调整调试优化，保留断言、原校验、期限和次数，没有新依赖边。真实供应商完整 Context 任务、v2 Memory/试验后组合、经验聚合、训练、视频和硬件仍未验收，完整愿景保持未完成。详见 [本阶段完整审计](audit-0.9-learning-context-model-projection.md)。
+
+
+真实 Supervisor→DeepSeek 首次 Context 运行已独立复核：6 次/60k 原调用，两份原 Context 进入下一次真实请求及接受响应；最高估计/报告输入为 4,289/5,536。原任务在第六次全局未知工具名处严格失败，候选、试验和正式执行均为零，完整记录保留。此为真实输入与拒绝证据，不是自主学习任务完成；下一步为显式版本的非执行错误恢复。见 [实际运行审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 显式 v3 未知提案的非执行纠正
+
+新增额外启用标记 --learning-proposal-recovery，旧 Context 标记及 v2 Root 保持严格未知名称拒绝。新版本只把有界未知名称作为非执行拒绝反馈，给出唯一当前工具/schema；原两次纠正机会、模型/候选/查询额度和期限不变，不映射别名或增加执行权限。实际 Worker 的受控三次/30k 模型、两次查询、零候选/试验/运动历史公开重放通过；原真实 v2 六次调用的失败继续保留。七阶段、2,391 tests/61 groups、13 crate 和 39 组独立核验通过，无新依赖/编译配置/控制路径变化；真实 v3 完整任务及余下愿景仍待独立验收。详见 [v3 纠正审计](audit-0.9-learning-context-model-projection.md)。
+
+
+真实 v3 Flash 已触发拒绝/继续分支：8 次/80k 原调用、三份 Context 的真实后续输入关联通过。两次错误纠正后，第八次候选中的 heading_milliradians 900/-1100/1000 超出原 [-500,500]；第三次 schema 错误仍按原上限停止，候选/试验/正式执行/运动为零。证明真实错误恢复，不代表完整任务成功；原范围、次数和期限不变。详见 [真实 v3 运行审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-19：被拒候选的修订计数与 Context 延续
+
+已修复 body 拒绝后消耗修订与已接受来源最高修订不一致造成的 Context 绑定失败。保留原额度/current/完整来源及 body 拒绝，不扩大范围或执行权限。固定七阶段、2,393 tests/61 groups、13 crate 架构及 40 组独立核验通过；实际 Worker 受控后续消费与同一份原 DeepSeek Pro 最后 Context 的只读投影通过。原 Pro 任务仍 CallerFailed，未消费最后 Context 仍被拒绝计入消费证明；本轮无新增供应商调用、试验或真机验收。完整真实学习任务及愿景仍未完成，见 [详细审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-19：原生工具说明、真实恢复与容量拒绝
+
+已补充学习工具的用途、径向/时序与试演/正式完成判据；名称、schema、预算和执行权限不变。第二轮七阶段、2,394 tests/61 groups、13 crate 架构与 41 独立核验通过；首轮原生记录超时、原程序与冷读证据保留，根因未确认。修订计数修复后的真实任务已核验四次 Context 后续接受关联，但最终 input 8,178 超限；新说明的真实对照返回全部当次 offered 函数，仍因时序和最终 input 8,008 超限失败。最后一份 Context 虽发送，下一响应未接受，完整消费声明仍拒绝。没有已接受候选、试验、正式执行或运动；可靠学习、来源充分阅读、迁移与真机不因此完成。见 [详细审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-19：可逆上下文压缩与原限制下的真实失败
+
+已实现新 v3/window-v7 的有界字典和原配置精确引用，旧 v3/window-v6 保持原表示核验；原投影/文档完整还原，不增加来源信任或权限。原捕获请求离线缩小 1,555 字节；第二轮七阶段、2,397 tests/61 groups、13 crate 架构及 42 独立核验通过。首轮 Context 交付超时的 74 份原现场保留，原期限未变、根因未确认。真实 v7/Pro 11 次/110k 证明字典送达及原值还原；四 Context 有下一次接受响应，最后 input 8,147 超限后完整消费仍拒绝。候选越过 250mm 原半径，无试演/正式执行/运动；完整自主学习、迁移、训练、视频与真机未完成。见 [详细审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 候选必要可行性反馈验收（2026-10-19）
+
+既有 Worker 拒绝反馈增加半径、transit 及总时长必要条件，原接纳/控制实现和限制不变。保留上一真实候选原 cues，实际 Worker 离线回归独立重算 12,320ms > 原 8,000ms，不修复或执行。第三轮七阶段、2,400 tests/61 groups、13 crate 架构及 43 独立核验通过；中断轮与前轮两项视觉失败的原 24 文件保留，原源码/期限不变，根因未确认。真实 Pro 10 次/100k、一份候选接纳，随后耗尽工具纠正额度，任务失败且无试演/正式执行/运动。四 Context 完整关联通过，但新增拒绝反馈未触发，真实消费及规划改善仍无证据；完整自主学习、迁移、训练、视频及真机未完成。见 [详细审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 拒绝反馈真实消费补证（2026-10-19）
+
+在相同生产 Rust 和已验收程序上，新 Pro 任务 9 次/90k、8 接受响应/8 反馈。首份原拒绝反馈进入下一次接受响应及修订候选请求；第三段不足消除，最后回家段不足仍被拒绝。第二份反馈已发送，但随后 input 8190 > 原 8000 拒绝，不能计为接受消费。四 Context 公开关联通过，无已接纳候选、试演或运动。离线原请求重编码及一次隔离供应商诊断未发现指定工具编码缺失，旧错名根因仍未确认；可靠规划改善、完整学习及迁移仍未证明。证据见 [详细审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### window v8 原值反馈与真实任务复核（2026-10-19）
+
+已实现候选拒绝的可还原时序表格与原规则引用；原文字节门槛防止既有 JSON 读取器的浮点舍入被新表示写入，未知格式保留原文。旧 v7 实际历史不变。第五轮七阶段、2,405 tests/61 groups、13 crate 架构及 44 独立核验通过；旧中断、未合格数值记录、87 文件到期和 68 文件 v6 容量失败均保留，未放宽期限或预算。真实 v8/Pro 12 次/120k 确认表格送达及修订候选接纳，随后试演请求因 input 8602 > 原 8000 被拒绝，零试演/正式执行/运动。五 Context 中四份有下一次接受响应，完整消费仍拒绝。完整学习、迁移、深入参考、训练、视频及真机仍未完成。见 [详细审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-19：按需上下文的数据接口基础
+
+已验证既有模型模块的显式决策视图及有界历史证据片，完整原字段与 scope/time/version 保留，来源逐字节重组；完整投影不变。七阶段、2,410 tests/61 groups、13 crate 架构及 45 独立核验通过。原真实快照离线完整/决策视图为 10,519/6,405 bytes，不能推断 token 或任务成功。模型分发、证据工具、查询计费、当前访问撤销与送达关联尚未接入，默认 v8 仍是完整 Context。零新增供应商调用，原 input 8602 超限任务仍失败，无试演或运动；深入参考、完整学习、迁移、训练、视频和真机仍未完成。见 [详细边界与证据](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-19：证据读取 Worker 入口与未完成的回归
+
+本地显式 version-4 Evidence 入口已实现：原 Context 和来源摘要绑定、每次共享查询扣账、普通有界 IO 检查来源、至多 4KiB UTF-8 内容及不等待 IO 的停止。七项新增行为测试和真实 Worker 三次 Context/48 次查询独立核验通过；原来源元数据保持，不刷新观察或授予权限。新入口尚不支持 Memory 文档，模型工具与默认 v8 未变。
+
+完整验收仍不通过。两轮原失败均留存；第二轮加剩余目标补跑为 61 groups、2,414 passed/3 failed。旧 v6 的六次 100ms 到期、原关闭缺失 ingress_end，以及两个 StaleFeedback 现场均独立记录；单项复测成功未替代整轮结论。尚无新真实模型任务或自主学习成功，当前 Memory 核验、模型工具/版本/送达、深入参考、迁移、训练、视频及真机仍待完成。见 [完整审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-20：过期拒绝可记录性与关闭语义
+
+已补齐 Sim 目标过期拒绝后的原子动作归档、原目标错误和独立记录错误保留、明确失败投影及进度 JSON 原文保持。原 100ms 仍有效，不重标观察时间。停止成功与输入 EOF 分开：前者在输入保持打开时可完成，但不能证明完整输入历史；后者由真实 EOF 记录及公共回放验证。
+
+最终源码七阶段、2,420 tests/61 groups、零失败零忽略，13 crate 架构和六项独立公共核验通过。原失败语料未改写，旧调度延迟根因未宣称解决；受控过期样本不是模型或管道交付证明。默认模型窗口、当前 Memory 访问、模型 Evidence 工具仍待集成，深入参考、学习迁移、训练、视频和真机目标仍未完成。见 [审计与原始证据](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-20：当前 Memory 证据访问限定完成
+
+Worker 已接通当前仓库/原命中/来源的逐段重核验：旧副本不能绕过删除、过期、版本变化、范围或来源失效。保留原记录时间、原文摘要和 UTF-8 切片，仅附所选 Memory 的点时证明；整份 Context 的当前仓库/新鲜度声明仍不提升，不授予执行权或租约。原 48 次查询和 100ms/任务余量不变，无新依赖边。
+
+固定源码七阶段、2,425 tests/61 groups、13 crate 架构及独立实际 Worker 核验通过。13 次共享查询包括逐段重核验、损坏/撤回/恢复和公共 CAS 删除；旧来源与文档存在也不能使已删记录继续输出。完整证据为 `tmp/learning-memory-evidence-qualification-2026-10-20-r1/memory-evidence-acceptance.json`，详见学习 Context 模型投影审计末节。
+
+本次未启用模型按需证据工具或新会话版本，未新增供应商调用、试验/正式执行、模型任务成功、训练、视频或真机证据；深入参考、自主学习闭环与迁移仍未完成。旧失败现场和 v8 超预算结论保留。
+
+
+### 2026-10-20：证据工具与真实读取结果的适配边界限定完成
+
+新增受限 `read_evidence` 参数声明和纯回复绑定 API；实际来源字节、原元数据、费用、时钟和明确拒绝保持关联，Worker 的当前仓库检查与控制规则未变。旧学习会话仍拒绝新工具，默认完整 Context 路径未变；新会话/window、模型读取调度与闭合送达关联仍待实现。
+
+七阶段、2,433 tests/61 groups、13 crate 架构，以及新实际 Worker 与公开 SDK 核验通过。21 份旧读取与 21 份新读取通过绑定；各三份原 Context 的未配置 Memory/正查询费用组合继续拒绝，此模型兼容缺口仍保留。首次独立探针的 Cargo 构建变体链接失败资料保留，修正匹配依赖指纹后通过，原源码与七阶段资格未修改。详见 `tmp/model-evidence-reply-qualification-2026-10-20-r1/evidence-reply-acceptance.json` 与学习 Context 模型投影审计末节。
+
+本阶段只完成适配边界，没有新增供应商调用、模型证据消费、真实深度参考阅读、自主学习迁移、训练、视频或实机成功。完整愿景继续保持未完成。
+
+
+### 2026-10-20：显式 v4 模型证据读取集成通过，真实学习任务未完成
+
+新增 opt-in v4/window-v10，沿既有 Worker 路径实际分发受限证据读取，关联当前模型预留、原共享查询账本、原墙钟期限及持久化 wire/pin。历史决策视图和可逆字典减少重复内容，完整原文仍保留；只读公开验证要求后续已接受模型输入，不提升权限或新鲜度。旧会话行为、24/250k/8k、48 次查询及 100ms 不变。七阶段、2,443 tests/61 groups、13 crate 架构及独立实际 Worker/公开 SDK/CLI 核验通过。
+
+真实 DeepSeek v10 确实读取了一个 Memory 首段及另一任务的 512-byte Reference 首段，但各自下一请求仍以 8,902 和 8,545 输入超限而拒绝；没有有效消费、候选、试验、正式动作或任务完成。原 v9 七调用容量失败不追认成功。完整证据为 `tmp/learning-evidence-v4-qualification-2026-10-20-r2/learning-evidence-v4-acceptance.json`；模型 journal/原 Worker 字节均保留，辅助 runner 的首项驱动输出丢失事故单独披露于完整审计。实现和回归通过不等于真实自主学习闭环通过；累计上下文容量、外部全文深读、学习迁移、训练、视频、实机及完整愿景仍未完成。
+
+
+### 2026-10-20：window-v11 与真实局部消费证据
+
+新显式 v4 会话通过消费账本和精确来源引用减小重复历史，保留阅读/候选反思笔记、最新证据及所有原 journal；旧 v9/v10 回放不变。七阶段、2,446 tests/61 groups、13 crate 架构及独立实际 Worker/公开 SDK/只读 CLI 检查通过，原预算与控制边界不变。最终证据见 `tmp/learning-evidence-v4-qualification-2026-10-20-r4/learning-evidence-window11-acceptance.json`。
+
+真实任务的两段 Memory 证据共 1,024 bytes 已进入随后接受的规范化响应；第三段 Reference 的后续请求仍以 8,607 输入超限拒绝，总计 11 调用/110k，零候选/试验/动作。完整消费 API 继续拒绝；未完成整个保留 Reference，更不是外部全文阅读。模型对 Memory health/当前访问标志的混淆、累计上下文及异常历史尾项保留继续处理。原源码、真实模型/Worker 文件和前轮失败保持各自结论；完整自主学习、迁移、训练、视频、实机及愿景仍未完成。
+
+
+### 2026-10-20：v12 有界笔记集成通过，真实工具切换尚未通过
+
+显式 v4 新会话使用 v12：原 Memory health 与持续访问租约分开；只允许精确覆盖先前 Evidence 查询、最多 1,024 UTF-8 bytes 的显式模型笔记替代已覆盖旧阅读文字，原 journal 与待消费来源保留，摘要不提升真值或权限。未知/无效笔记和异常历史尾项不被静默丢弃，旧 v9/v10/v11 保持原回放。七阶段、2,453 tests/61 groups、13 crate 架构及实际 Worker/公开 SDK/只读检查通过，原额度与控制边界不变。
+
+真实 v12 任务仍失败：三次提议当前未提供的工具，耗尽原两次纠正额度后停止（8 调用/80k，最高输入 6,611）。公开核验只证明两份 Context 和一次 Memory 的送达，Evidence=0、有效笔记=0，零候选/试验/动作。未触发原容量场景，不能认定容量已解决。详细原请求/响应及 Named 选择与模型提议的不一致记录在 `tmp/learning-evidence-v4-qualification-2026-10-20-r5/actual-tool-offer-failure.json`；未捕获真实 HTTP 请求体，不虚构供应商强制或传输根因。限定结论见 `learning-evidence-window12-acceptance.json` 及学习 Context 审计末节。当前工具/历史纠错作用域、真实笔记与完整阅读、自主学习、迁移、训练、视频和真机继续实施，完整愿景未完成。
+
+
+### 2026-10-20：v13 当前工具表达通过单项真实核验，容量仍未解决
+
+新显式 v4 用本次真实 Native tools/choice 构造最终工具快照，历史纠错 schemas 后续仅作原 journal 引用；旧 v9-v12 原样回放，预算、原记录和执行边界不变。七阶段、2,458 tests/61 groups、13 crate 架构、实际 Worker/公开 SDK/只读核验通过。证据见 `tmp/learning-evidence-v4-qualification-2026-10-20-r6/learning-evidence-window13-acceptance.json`。
+
+真实任务十次提议全部符合当时当前集合与 Named choice，未再耗尽纠正额度；这是一项任务的事实，不能泛化可靠性。Reference 首段 512 bytes 后，下一响应仍因 8,514 > 原 8,000 输入上限拒绝（10 调用/100k、零候选/试验/动作），有效笔记和证据后续消费均未验证。最新 Context 消息占 6,024 bytes，后续继续精简重复元数据并保留决策所需原观测 lineage。全部旧失败各按原事实保留；容量、完整阅读、自主学习、迁移、训练、视频、实机和完整愿景仍未完成。
+
+
+### 2026-10-20：window-v14 精简决策视图与完整保留参考记录送达
+
+显式 v4 新会话采用 v14：只向模型提供选定决策字段和可用来源引用，完整原 packet/source metadata 留存 journal。原 scope、状态、观测时间/版本/来源/有效期以及数字原始表示保留，省略项明确标识；未知格式保持 opaque，不提升新鲜度、权限或完整消费。代表 Context 从 5,282 降至 3,225 UTF-8 bytes。旧 v9–v13 按原版本回放，原 24 调用/250k 预留/8k 输入/2k 输出、48 查询、100ms 和两次纠正上限不变，无新增 crate、依赖边、工具或控制路径。
+
+固定源码 `tmp/learning-evidence-v4-qualification-2026-10-20-r7/` 七阶段全部 exit 0，2,462 tests/61 groups、零失败零忽略；879 编译输入/1,322 全输入及四份入口程序摘要核对。架构、实际 Worker 48 查询、Memory 13 查询、受控公开 SDK/只读 CLI、旧公开 API 和真实 v9–v13 历史冷回放通过。受控验证不算真实模型服从或物理任务成功。
+
+一项新真实 DeepSeek 任务在 29.3 秒后 Supervisor exit 2，非超时：13 实际请求、13 已接受响应、13 确认反馈，130k reservation。Reference 原保留 JSON 共 1,866 bytes，四次读取覆盖 [0,512)、[512,1024)、[1024,1536)、[1536,1866)，均逐字节匹配独立原来源，且进入后续已接受规范化响应。该 JSON 的外部内容本来仅保留 1,600 bytes 且 truncated=true，所以只证明整个保留记录送达，不是外部全文深读、理解或学习。12 次精简视图出现均与原完整结果核对了选定状态和观测 lineage。
+
+attempt 11 的 submit_dance_candidate 首 cue.arrive_ms=0，原 schema minimum=1，正确拒绝，executed=false、candidate_revision=0。candidates=1 是被收费的拒绝提议，不是有效候选；trials=0、motions=0、task_completed=false。attempt 12 刷新 Context 后以 Capacity 退出，未记录 attempt 13；原运行没有精确 Capacity 分支观测，不能虚构具体估算值或宣称是供应商报超限。全部已返回供应商输入最高 7,716。有效显式笔记为零，容量问题尚未解决。完整 all-outcome 送达核验继续因末 Context 无后续接受响应返回 Binding；四段较早 Reference 的逐项送达事实独立成立，不放宽公开验证门槛。
+
+限定验收见 learning-evidence-window14-acceptance.json、actual-v14-verification.json、actual-v14-failure-diagnosis.json 与 final-source-verification.json。开发失败和旧真实失败原样保留。下一步处理有效候选的接口约束表达与拒绝后的有界上下文恢复，继续保留原预算；不预填候选或绕过安全校验。外部全文、真实笔记、自主试演/正式完成、未配置 Memory 正查询费用的既有 Context 兼容、学习迁移、训练、视频、真机和完整愿景仍未完成。
+
+
+### 2026-10-20：window-v15 带原状态的历史纠错与有界投影校验元数据
+
+显式 v4 新会话使用 v15。原真实纠错带有 status，旧 v13 规则只识别不带 status 的精确形状，导致该类旧完整 schema 留在历史。新规则只在后续完整确认回合之后，将已识别的旧 schema 转原 journal 引用，逐项保留原计费、phase、candidate_revision、task_completed 等 status，明确 current_status_verified=false。原 assistant 文字、候选参数和实际结果不摘要或删除；紧随纠错的完整定义、未知/扩展字段、错误身份及非 error 结果保持原文。所有历史失败继续按原版本重放。
+
+新请求的重复投影校验明细用确定性摘要关联：公开闭合核验从完整原消息、原版本算法重建全部明细并校验摘要与投影消息；不是丢弃来源，也不降低后续接受响应、原 Scope/clock/费用/selection/精确字节绑定要求。显式笔记元数据和必要计数保留，投影不能证明资料语义、当前访问或执行权。当前候选提示的 arrive_ms 最小/最大值来自实际 Native tool schema，明确第一点也必须符合到达时间下界、heading 使用毫弧度；不提供应用预填候选。没有新增 crate、依赖边、工具、协议字段、Worker/控制源码或预算。
+
+原 v14 已录制请求逐项精确回放，离线重建其下一请求 34,408 bytes，按原估算规则确实 Capacity；新版本同一后续请求为 30,501 bytes、7,631 estimated tokens，低于原 8,000 上限。所有非纠错消息与 v14 相同，原思考/阅读文字、参数和最新 Context 保留。不得以此离线复现声称供应商输入或真实恢复已通过。三项新行为测试加入全量；初次仅退休 schema 仍超限的失败、旧测试依赖完整 metadata list 的失败、默认并发适配器运行的九项期限/来源过期失败均保留。按既有逐项验证方式，原期限未改，209 项适配器测试全部通过。
+
+固定源码 `tmp/learning-evidence-v4-qualification-2026-10-20-r8/` 七阶段 exit 0、2,465 tests/61 groups、零失败零忽略；882 编译输入/1,325 全输入及四份入口程序核对。13 crate 架构和九项独立核验通过，覆盖实际 Worker 48 查询、Memory 13 查询、公开 SDK/只读 CLI，以及原真实 v9–v14 冷回放。v14 四段保留 Reference 的送达和末 Context 未消费的失败结论保持，未追认为整个旧任务成功。
+
+一项新真实 DeepSeek v15 任务约 10.4 秒后 Supervisor exit 2，非超时：7 次模型调用/70k reservation、7 接受响应、6 确认反馈。第 7 响应 finish=stop、output_tokens=285，只含 809 字符文字及不完整 DSML 尾标记，没有原生工具调用，并非 2k 输出耗尽。应用没有从文字伪造函数调用，正确报告 model text cannot complete a dance task。公开送达核验通过的范围仅为 3 Context 和 1 Memory；Evidence=0、有效显式笔记=0、候选/试验/动作=0、task_completed=false。当前请求 Native ToolChoice=Auto，虽文字要求恰好一个工具，仍允许只返回文字；下一步检查并修复学习路径的原生必选工具约束，保留旧版本和原预算。此次没有触发历史候选纠错恢复场景，不能宣称真实容量问题已解决。
+
+最终限定验收见 learning-evidence-window15-acceptance.json、actual-v15-verification.json、actual-v15-outcome-diagnosis.json、final-source-verification.json。另已定位检索固定只保留 1,600 bytes，而当前协议内容上限为 4,096 bytes；next-research-gap.json 保留确切源码摘要，尚未修改该部分。外部全文、真实笔记、独立试演与正式完成、既有未配置 Memory 正查询费用兼容、学习迁移、训练、视频、实机和完整愿景仍未完成。
+
+
+### 2026-10-20：window-v16 原生必选工具已真实核验，重复阅读耗尽原预算
+
+新显式 v4 使用 v16：多个当前工具时设置 Native ToolChoice::Required，单工具仍精确 Named；不从文字或 DSML 尾标记构造函数。模型缺少原生 ToolCall 时，本地 InvalidResponse，原响应先保存，原预留仍收费，不提交历史消息、call 或执行。旧 v15 对同一原文字响应的接受语义保持，旧 Supervisor 仍拒绝把文字当任务完成。新根的公开冷回放拒绝将该文字伪造为接受，也拒绝把 Required 降级成 Auto；旧 v9–v15 继续按原版本处理。并行、schema、身份、期限、8k/2k、24/250k、48 查询、100ms、两次纠正与执行边界不变，无新依赖、crate、边或 Worker/控制修改。
+
+已检查锁定 Runifold 0.10.1 的 Chat encoder 将 Required 编为 JSON required；DeepSeek 官方接口文档说明 Required 与 Named 需关闭 thinking，现有配置正是 disabled。依据：https://api-docs.deepseek.com/api/create-chat-completion/ 。此源码与文档检查不是实际 HTTP 请求体捕获；没有据此虚构传输强制或认证证据。
+
+三项新行为测试保留原 v15 stop/285-output-token/纯文字失败响应，验证新本地拒绝、原 10k reservation 不退款、原单工具 Named、旧多工具 Auto、新多工具 Required、完整失败记录零接受/零反馈冷重开，以及伪造接受和 Auto 降级拒绝。初次测试误用不存在的 Uncertain 名称而编译失败，改为原 UncertainResponse；失败日志保留，生产门槛未放宽。逐项运行 212 项适配器测试与严格检查通过。
+
+固定源码 `tmp/learning-evidence-v4-qualification-2026-10-20-r9/` 七阶段全部 exit 0、2,468 tests/61 groups、零失败零忽略；883 编译输入/1,326 全输入、13 crate 架构和四份入口程序核对。十项独立核验通过，含实际 Worker 48 查询、Memory 13 查询、公开受控 SDK/只读 CLI、旧公开 API 与真实 v9–v15 冷回放。原 v15 7 调用/6 反馈/纯文字退出保持失败；其 3 Context/1 Memory 的有限送达不被新规则撤销或追认为任务完成。
+
+一项新真实 DeepSeek v16 任务约 40.9 秒后 Supervisor exit 2，非超时。24 请求/24 接受响应/24 确认反馈，原 reservation=240k；独立逐次检查每个响应恰好一个原生工具，全部属于当时集合，单工具 Named 均匹配。这是单项运行的事实，不是供应商普遍可靠性。
+
+任务没有提交候选、试演或动作：18 次 read_evidence 始终选同一 Context 的同一 Reference/source SHA，按 [0,512)、[512,1024)、[1024,1536)、[1536,1878) 完整循环四次后，又读取前 1,024 bytes；原准备读取共 8,536 bytes，唯一保留记录仍只有 1,878 bytes。17 次读取有后续已接受响应，至少一次全保留记录的字节送达经独立原来源核验。但该记录内外部内容原本 truncated=true，不能算外部全文或学习；本次 Evidence 响应均无文字笔记，有效显式笔记为零。没有可观察的模型文字解释循环原因，不能将推测当作已确认根因。原 24 次模型上限正确终止，未重置预算或继续第 25 次调用。最高原供应商输入低于原 8k，没有重现候选纠错后的容量场景，不宣称总体容量问题已解决。
+
+末次重复切片没有下一已接受响应，完整 all-outcome SDK/只读 CLI 因 Binding 拒绝，门槛未放宽；较早已完整送达保留记录的事实独立成立。最终候选/试验/动作=0、task_completed=false。限定验收见 learning-evidence-window16-acceptance.json、actual-v16-verification.json、native-tool-selection-verification.json、actual-v16-reading-loop-diagnosis.json 和 final-source-verification.json。下一步补足完整外部文档及可核对的阅读进度表达，避免把仍未取得的外部全文与已覆盖保留字节混为一谈；不伪造理解、笔记或候选。完整愿景、学习迁移、训练、视频和实机仍未完成。
+
+
+### 2026-10-20：window-v17 完整有限文档与原字节进度，真实任务仍未完成
+
+ReadOnlyResearch 新增 search_complete，只在原两候选仓库、65,536-byte HTTP 与 4,096-byte 内容上限内接纳完整读完的 UTF-8 文档。超过内容上限的候选跳过；无合适完整文档时明确失败，不把前缀改标完整。旧 search 仍按原 1,600-byte UTF-8 边界保留 excerpt。仅显式 Evidence Supervisor 选择完整模式，原 URL/DNS/TLS/重定向、搜索费用、任务期限及控制隔离不变。协议仅修改字段文档说明，没有 wire/容量变更、新依赖、crate 或依赖边。
+
+新 v4 默认 window-v17：从原已保存 Prepared Reference 结果与原 Context 校验选择、完整来源摘要、scope/clock、查询 cause/费用窗口、原 source/manifest record、精确 UTF-8 区间。合并覆盖区间和重复量，保留缺口及原 truncated 标记；不是生成模型理解或授权。当前实际切片保持原文，旧 ledger 由可重算进度替代；未知/篡改的结果保留全部原消息并放弃派生结论。读取完整保留记录后才提供对应精确 retained_reference_text、原 URL 与 reference_id，避免旧片段退休又没有模型笔记时，只剩最后一段资料。未返回的正文不提前注入，已覆盖不等于理解、当前访问或实际完整消费。旧 v9–v16 按原表示回放。原 8k/2k、24/250k、48 查询、100ms、两次纠正及完整可信执行链不变。
+
+三项新检索行为测试和七项新进度行为测试覆盖原 v16 实际请求全值兼容、缺口/重叠、唯一字节、后继拒绝与历史覆盖分离、原文只在完整覆盖后出现、未知/字节/摘要/scope/查询 cause/clock/期限/游标变更的 opaque 保留，以及原实际所有读取输入前缀仍符合原候选估算。原 v16 样本保持完整正文后请求 29,218 bytes、估算 7,307/8,000；这是离线样本，不证明所有新文档的供应商输入都合格。最终逐项 222 项适配器测试通过。开发中的 Optional SHA JSON 类型错误、局部编辑脚本匹配失败、严格 Clippy 的相近命名和测试分号问题均保留原日志，未放宽检查。
+
+固定源码 `tmp/learning-evidence-v4-qualification-2026-10-20-r10/`：七阶段 exit 0，2,478 tests/61 groups、零失败零忽略；886 编译输入/1,329 全输入、13 crate 架构、四入口程序核对。十一项独立核验通过，含实际 Worker、Memory、受控公开 SDK/只读 CLI 和真实 v9–v16 冷回放。原 v16 的 24 调用重复阅读和末切片未消费失败保持，不被新格式追认成功。
+
+一项新真实 DeepSeek v17 任务约 41.9 秒后 Supervisor exit 2，非超时：23 请求/23 接受响应/23 确认反馈、原 reservation=230k，零候选/试验/动作。返回原生工具不等于都匹配当前 offer：逐项原选择记录保留在 actual-v17-capacity-reading-diagnosis.json；当前未提供的搜索提议仍由原拒绝路径处理，未执行或增权。
+
+本次完整获取了 https://api.github.com/repos/dennisss/tansa/readme 的 3,701-byte 原正文，truncated=false，参考 JSON 共 4,039 bytes；内容摘要、原 Worker 文件与模型原搜索结果精确匹配。完整参考对象确实出现在第 6 个零基请求（attempt 06），其后模型响应接受，证明这一有限规范化送达；没有独立 HTTP 请求体捕获、理解或物理执行声明。
+
+后续 16 次证据读取仍发生重叠及重读。唯一准备字节覆盖完整 4,039-byte 记录，但只有 3,836 个唯一字节有下个已接受模型响应；最后补齐尾段的结果已确认反馈，其下一请求尚未发布即 Capacity。最高已返回供应商 input=7,940，原日志没有未发布请求的精确估算，不虚构为供应商报超限。完成覆盖后应显示的原文因这次本地 gate 未进入已发布进度视图。原 model-call 余量没有重启或扩额，整体 SDK/只读 CLI 继续 Binding 拒绝，不能追认完整 Evidence 消费或学习成功。
+
+实际每个进度视图已由独立脚本从原 Worker 选择、区间、正文重算核对；这些事实不解释模型为何回退或重读，没有模型文字就不宣称根因已知。限定验收见 learning-evidence-window17-acceptance.json、complete-reference-source-verification.json、actual-v17-verification.json、actual-v17-capacity-reading-diagnosis.json、final-source-verification.json。下一步减少重复读取元数据并给出明确未覆盖起点，必须继续保留完整参考原文、原始 journal、全部限制和安全边界；不改成只看进度计数或应用虚构摘要。学习迁移、训练、视频、实机及完整愿景仍未完成。
+
+
+### 2026-10-20：window-v18 精确读取视图通过，真实候选因供应商输入容量被拒绝
+
+新 Evidence 会话采用 window-v18：只对已经由原 Context、原选择与精确字节区间校验的 Prepared Reference 结果提供紧凑读取视图。保留原切片正文、selection、status、任务/会话/主体/时钟、查询 cause/次序/时间、原来源版本/记录时间/修订和摘要；完整响应与元数据仍保存在原 journal。进度增加 next_uncovered_offset，完整覆盖时为 null；未知字段或不一致结果保留全部原消息。完整覆盖后的原参考正文继续保留，不生成理解或授权。旧 v9–v17 精确回放行为不变，新视图修正实际投影消息摘要。公开送达核验仍先校验完整原始结果，再对照下一已接受请求的对应视图；缺少原来源或篡改正文继续拒绝。原预算、可信执行路径、crate、依赖边和协议容量均不变。
+
+五项新增测试包括保留原 v17 实际请求与失败历史、精确原文/来源/时间、重复读取后的未覆盖位置、未知状态/manifest/变更字节保留，以及实际 Worker 配合受控模型的下一请求和公开 SDK 送达核验。原 v17 未发布下一请求的离线重建为 32,302 bytes；新视图为 31,284 bytes、估算 7,821/8,000，完整 3,701-byte 正文保持。这是离线样本，不是供应商真实 token 上限保证。最终 227 项适配器测试通过。开发编译/严格检查失败日志和锁定依赖缓存补取日志均保留，无新增依赖或检查放宽。
+
+固定源码 `tmp/learning-evidence-v4-qualification-2026-10-20-r11/` 七阶段全部通过，2,483 tests/61 groups、零失败零忽略；889 编译输入/1,332 全输入、13 crate 架构及四入口程序核对。十三项独立复核通过，含新紧凑读取的公开 SDK/只读 CLI、实际 Worker 与 Memory、旧公开 API 和真实 v9–v17 冷回放。受控模型记录明确不算实际供应商或物理学习。
+
+一次新真实 DeepSeek 任务约 38.14 秒后 Supervisor exit 2，非超时：17 请求/17 响应、16 接受/16 确认反馈，原 reservation=170k。首次检索明确 Content 失败，第二次取得完整 3,701-byte README、4,039-byte 参考记录、truncated=false；原搜索结果、Worker 原文件及 request 07 的完整参考对象精确一致，其后响应接受。这一有限送达不等于理解或独立 HTTP 捕获。
+
+本次 8 次 Evidence 读取从 0 连续到 4,039，重复字节为零。完整阅读进度与精确参考正文确实进入 request 16，最后返回的原生工具是引用匹配原来源的 6 段舞步候选；但供应商报告该请求 input=8,532，高于原 8,000，响应在本地 Capacity 检查被拒绝。此处是供应商响应后拒绝，不是 v17 的请求发布前 Capacity。原始候选没有被接受、校验可行性或交给 Worker；候选入库/试验/动作均为零。只有 3,584 个唯一 Evidence 字节有后继已接受响应，完整 all-outcome SDK/只读 CLI 继续 Binding 拒绝，未将原始候选或已发布请求冒充完成。
+
+限定验收见 learning-evidence-window18-acceptance.json、reference-view-verification.json、actual-v18-verification.json、complete-reference-source-verification.json、actual-v18-capacity-reading-diagnosis.json 和 final-source-verification.json。下一步需要在保留完整资料、原始证据与原 8k 上限的前提下继续压缩重复上下文，验证真实供应商容量，再进入独立试演与反馈修订。该次顺序读取与原始候选是有限进展，不能宣称自主学习闭环、学习迁移、训练、视频、实机或完整愿景完成。
+
+
+### 2026-10-20：window-v19 合并已被替代的 Context 引用；两种真实目标均未完成
+
+新会话将已经被后续 Context 替代、并有后续已接受消息的历史 read_context 原生消息对合并成有界引用表。表中保留原 call_id/raw_arguments、原 turn、替代 turn 和原 wire SHA；投影证明保留原消息对与被合并表示的摘要。最新 Context、完整参考正文、最新实际读取切片、用户目标和不可变任务声明不变。未知元数据/结构/多种内容不作为可合并引用；未知 Evidence 仍保留全部原消息。新版本不授予访问、来源认证或执行权。应用运行说明精简为 1,400 UTF-8 bytes，原预算与全部执行约束保持，旧 v9–v18 按原表示冷重开。
+
+五项新增行为测试覆盖原 v18 全历史摘要和实际请求全值重现、最新完整正文/切片逐消息不变、引用标识与原消息摘要、未知内容保留、实际 Worker/受控模型的 Context 送达与缺失来源拒绝，以及原任务/用户文本不变。原失败样本仅合并引用后为 25,480 bytes（原 26,704），不是供应商 token 保证。固定源码 `tmp/learning-evidence-v4-qualification-2026-10-20-r12/` 七阶段通过，2,488 tests/61 groups、零失败零忽略；892 编译输入/1,335 全输入、13 crate 架构与四入口程序核对。十五项独立复核通过，包含新增 Context 引用表的公开 SDK/只读 CLI、实际 Worker/Memory 和真实 v9–v18 冷回放。开发中的 fixture 构造、缺失测试文件、枚举拼写及严格函数长度检查失败均保留；函数抽取后原门槛不变，无新增依赖、crate、依赖边或协议容量。
+
+详细目标的一次真实 v19 任务约 33.17 秒、Supervisor exit 2，非超时：17 请求/响应、16 接受/反馈、170k reservation。仍完整取得 3,701-byte 原 README（参考 JSON 4,039 bytes、truncated=false），8 次连续读取、零重复。完整正文进入 request 16，但供应商 input=8,007，仍高于原 8,000，最后原生候选因 Capacity 拒绝。原始候选有 7 cues，还超过当时 schema 的 maxItems=6；该事实是离线字段对比，生产流程先因容量拒绝，没有执行候选参数校验、入库或试验。唯一有后继接受的 Evidence 字节为 3,584，完整 all-outcome SDK/CLI 继续 Binding 拒绝。本轮比原 v18 的 8,532 减少 525 tokens，但容量问题尚未解决。
+
+另用同一固定源码和同一每任务限制运行一项独立的简短目标，将重复的应用自拟说明从 735 缩为 314 UTF-8 bytes；仍要求公开参考、完整 Reference、每读至多 512 bytes、当前身体/schema 限制、试演、真实反馈修订及仅正式执行通过版本。该任务有独立任务/会话/目录，未续跑上一失败任务，原始两份日志不覆盖。它约 49.47 秒、24 接受/24 反馈、240k reservation 后用尽原模型次数，没有搜索、外部 Reference、候选或动作。18 次 Evidence 查询读取 TaskOrigin/MemoryReply，发生重复读取；最高供应商 input=7,075，但未取得完整外部 Reference，不能据此宣称容量已恢复或任务变简单后成功。末次读取无下个接受响应，整体送达仍 Binding 拒绝。模型没有解释选择来源的原因，不能将推测当成已知根因。
+
+两项独立任务合计 41 次供应商响应、410k 原 reservation，40 接受/40 反馈；两者候选入库/试验/动作均为零，未建立自主学习闭环。下一步同时处理剩余重复元数据和来源种类/任务阶段的明确表达；简短目标的失败说明产品仍依赖过于详细的应用提示，不能只追求长提示下的单次成功。原预算、安全边界和完整原文继续保留。证据见 learning-evidence-window19-acceptance.json、actual-v19-capacity-reading-diagnosis.json、context-ledger-verification.json、concise-goal-live/concise-goal-outcome-diagnosis.json 与 final-source-verification.json。完整愿景、迁移、训练、视频、更多身体与实机均未完成。
+
+
+### 2026-10-20：window-v20 进展与愿景缺口
+
+新增历史来源种类/Reference 索引与当前 schema 限制提示，保留完整原文、来源、查询与控制边界。固定源码七阶段、2,493 tests/61 groups 和17项独立检查通过；真实简短目标仍耗尽24次调用，仅有一次失败检索，无 Reference、候选、试演或动作。两个旧 Context 查询被正确拒绝，附加 probe 的旧来源选择假设在独立脚本中修正，未改生产 SDK、原始记录或失败结局。
+
+因此28.12的参考驱动创作及反馈学习尚未完成，不能用正确提示或较低 input 计数证明学习或容量恢复。28.7实机、28.10-D与28.12的视频/训练/更多身体、跨任务迁移等仍分别缺失。后续继续处理普通目标的规划输入和完整来源下的容量，保留全愿景范围；完整记录见 [来源与模型输入审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-20：window-v21 进展与未验收项
+
+工具用途已与原 Context/范围/搜索失败绑定，新根冷验证拒绝说明篡改；2,499 tests/61 groups与18项独立检查通过。真实普通目标11次响应后仍失败：没有外部Reference，两个TaskOrigin片段送达，未声明notes提议被拒绝，下一请求Capacity。查询送达已核验，规划/学习/完整Reference容量恢复均未完成，候选/试演/动作仍零。
+
+28.12参考驱动反馈创作、跨任务迁移以及视频/训练/更多身体，28.7实机与28.10-D真实感知仍分别待独立验收。下一步处理决策上下文及笔记与参数契约，保持全愿景范围和原安全边界。细节见[来源与输入审计](audit-0.9-learning-context-model-projection.md)。
+
+
+### 2026-10-20：window-v22 进展与未验收项
+
+有界决策数据及完整原日志回放实施完成；新版本保留来源/数值/拒绝原文并核验可逆字典，旧 v9–v21 继续按原算法回放。r15 保留两项失败，修正后 r16 七阶段、2,507 tests / 61 groups、19项独立检查通过。真实任务11次响应/10次确认反馈后因原研究额度耗尽失败：三次公开搜索 Content 失败，第四次提议没有检索预留或确认反馈。SDK/CLI 核验五个 Context/一项 Memory 送达，无 Evidence read、外部 Reference、候选、试演或动作；最高输入4,654 tokens。本轮没有遇输入 Capacity，完整 Reference 容量、规划/反馈修订/学习/迁移均未验收。全愿景、视频、训练、更多身体和实机仍未完成；不能以测试、提议接受或限定查询交付代替任务完成。
+
+
+### 2026-10-20：原研究额度衔接通过，检索与学习仍未验收
+
+r17以已核验typed Context原用量限制当前搜索工具，逐次保留原预留与明确拒绝，恢复历史/公开查询指引；原图、window-v22、工具schema、provider选项、预算与设备权不变。七阶段、2,511 tests/61 groups、21项独立检查通过；旧v22最后搜索待反馈失败保持原样。新真实任务三次检索Content失败后仅获提供取消工具并完整反馈，11次响应/11次确认反馈/110k，Supervisor exit2且无超时。最高输入4,732 tokens；Context5/Memory1交付通过SDK/CLI。没有第四次搜索、Reference、Evidence读取、候选、试演或动作。需要细分真实检索失败原因并继续原参考驱动闭环；完整愿景与反馈学习、迁移、视频、训练、更多身体及实机仍未完成。
+
+
+### 2026-10-20：有界检索诊断通过，参考与学习仍未验收
+
+r18增加版本化客户端失败观察，保留未知值及原两候选、65,536响应、4,096完整UTF8参考上限，无新图边/预算/权限。2,519 tests/61 groups与23项独立检查通过。真实任务三份诊断进入下轮已接受输入：两次空候选页，第三次两份README报告4,787/7,151字节而不能完整保留；原HTTP未独立保存，不能作来源认证。11次响应/11反馈/110k、取消退出2，无第四次搜索；Context5/Memory1送达通过SDK/CLI，无可用Reference、Evidence读取、动作候选、试演或动作。最高输入4,863 tokens。查询缩短不是理解/学习/泛化证据，原参考驱动闭环及全愿景仍未完成。
+
+
+### 2026-10-20：检索能力与完整源读取通过，候选仍因输入容量未获准
+
+r19准确公布既有GitHub仓库/README契约及in:readme，保留原始任务、原边界/权限/依赖。2,522 tests/61 groups、25项独立检查通过。真实任务取得完整3,148字节正文，3,467字节记录被7片读完；随后原始5节点候选因input=8,048>8,000被拒绝。18响应/17接受/17反馈/180k，Supervisor exit2无超时；最后395字节无后续已接受响应，全量规范化送达SDK/CLI仍拒绝。候选、试演、动作均零。全文仅一份，本地估算7,064低于报告8,048；包装压缩与计数边界仍待处理。读取进展不能替代学习、迁移、正式执行或全愿景验收。
+
+
+### 2026-10-28：window-v23包装压缩通过，完整学习链路仍未验收
+
+r20在原adapter内增加精确可逆的已知消息包装省略，逐条摘要移入manifest，额外metadata保持旧包装；正文/反馈/来源/当前权限和原预算不变。原r19/v22被拒真实输入精确回放，消息从23,777压至22,533字节，约5.2%；旧8048-token候选仍拒绝。2,526 tests/61 groups、26独立检查通过，911编译/1,354全输入。首次资料client初始化失败发生在Worker和模型记录之前；原driver尝试标志非API证据、原协调器核验失败均保留。10月28日源码和四程序原摘要核对后，单次新任务11响应/11反馈/110k、22.121897秒、exit2无超时：两空候选页，第三次两README报告32,849/5,738字节均超过原4,096；最终取消，无Reference/Evidence/candidate/trial/motion。Context5/Memory1送达及七个独立恢复核验阶段通过，最高input4,699；这不证明带完整参考的容量或任务成功。检索、反馈修订、经验复用/学习/迁移、视频、训练、更多身体及实机仍未完成，完整愿景保持未完成。
+
+
+### 2026-10-28：window-v24查询契约与真实历史命中，参考创作仍未验收
+
+r21把现有后端和Memory准确语义放进实际当前函数description，以新版本记录；旧v23回放、schema、查询原文、原预算和权限不变。2,528 tests/61 groups、28独立检查通过，913编译/1,356全输入。单次真实任务精确查询stopped-motion-v1并命中1条原失败Episode，来源摘要、作用域、原任务/时钟/失败保留，完整3,994字节结果进入下轮accepted输入；这是查询送达，不是经验已转化为技能。三次搜索均带in:readme，但六README均超过原文档/响应边界，未截断或保留Reference。11响应/11反馈/110k、30.388995秒、exit2无超时，最终取消；Context5/Memory1 SDK/CLI通过，Evidence/candidate/trial/motion为零，maxinput6,256。原协调器因辅助脚本旧描述断言失败保持原样，另存修正核验和后续只读检查通过，无新增模型任务。完整源、反馈创作/学习/迁移、视频、训练、更多身体及实机仍未完成。
+
+
+### 2026-10-28：研究失败恢复建议与真实查询调整，参考闭环仍未验收
+
+r22新增类型化纯恢复建议，仅有实际README大小拒绝时提供可选size:<N仓库KB筛选；不选N/来源、不重写查询、不自动重试/增额/授权，原window24/schema/依赖/控制路径和资源界限不变。2,532 tests/61 groups、30独立检查、十一有限协调阶段通过，915编译/1,358全输入。单次真实任务收到三份匹配原失败的建议并全部进入后续accepted输入；模型自行选择size:<200、size:<50，资料仍过大，未截断保留。11响应/11反馈/110k、21.704915秒、exit2无超时、最终取消；Context5/Memory1送达，Evidence/Reference/candidate/trial/motion均零，最高input6,322。查询调整是可观察行为，不是理解/学习、完整参考容量或任务完成。全愿景的参考创作/修订、经验复用效果/学习迁移、视频、训练、更多身体及实机仍未完成。
+
+
+### 2026-10-28：完整文档读取基础通过，相关性与学习接入仍待实现
+
+r23独立ResearchDocument API在原65,536 HTTP界内持有完整正文，以摘要句柄和≤4,096字节UTF8片读取；正文不能Serialize/Clone进一般模型快照，metadata明确CallerMustBind/历史非可信/无执行权。原4,096学习Reference、window24、原任务预算与控制路径未变，暂无Worker/模型任务接入。2,541 tests/61 groups、32独立检查、四阶段通过，919编译/1,362全输入。单次独立公开源QA零模型/Worker调用，完整取得16,226字节并以32个≤512片精确重组，匹配先前被大小拒绝的body摘要。全文检查发现来源为游戏模组说明、关键词语义不符，未接受或激活为实体动作参考；不是自动相关性分类器或模型理解证明。下一步任务绑定/访问、相关性审阅/激活和有界模型读取、候选/试演/修订仍未完成；全愿景及学习迁移、视频、训练、更多身体和实机继续待验收。
+
+
+### 2026-10-28：被拒超大资料已接入原任务归档与模型有限预览（r25）
+
+本次仅在既有research和Supervisor context模块增加普通实现/测试文件，无新crate/vendor/依赖边。Evidence原研究先取得Worker收费reservation，随后保持原query、单页两候选及65,536 HTTP界；仅完整drained、UTF8有效且因旧4,096 Reference界而拒绝的原文可单独保存，保留原候选ordinal（含只保留第二候选的情形）。小Reference仍走旧完整校验和Worker Reference准入；失败/部分/非法原文不保存为完整source。原始failure/v1 diagnostics/recovery不改；actual_retrieval=false仍表示未获得可用学习Reference，不表示零HTTP字节或零私有归档。
+
+Binding仅Evidence、有效model-call reservation ordinal1..24/candidate0..1/原deadline下允许保存。原task/session/principal、query/固定源URL/原取回UTC、完整长度/body摘要/handle、candidate/order与本地save time进入明确未认证的pin。原任务私有0700目录内create_new0600源与pin，源完整写入、fsync后有限冷读重算摘要，重复源不覆盖；最多原searches×2候选×2文件，超额/软链接目录拒绝。全文件操作经spawn_blocking在非control路径运行，前后验证原deadline。该绑定仅selected process/task association，不是HTTP producer/host writer认证。返回模型的是≤512字节UTF8前片、metadata和紧凑pin引用/摘要，完整body和完整pin留在原任务外部记录。明确incomplete/untrusted/not Reference/reference_activated=false/authority=false，无新增read_evidence来源、隐式额外读取、预算、重试、query替换或通用相关性审批。
+
+ResearchDocument::restore_complete公开纯函数校验显式选中不可信历史归档的metadata/handle/完整正文，拒绝改动/多余/重复字段；不作网络/查询、不重定时间、无scope或执行权。其source_url为历史记录端点，不证明原实际生产者；metadata仍CallerMustBind/HistoricalUntrustedText/None，完整owner无Serialize/Clone，不进入一般快照。
+
+八项新增行为测试通过，四项指定Rust检查、构建/示例/schema七gate均0；2,549 tests/61 groups，35独立检查和修复验收脚本后的有限协调器11阶段全0（原协调器在外部JSON顺序断言处失败，原脚本和失败日志均保留）。编译输入923、全输入1366，13crate图检查通过。外部SDK冷读r23真实16,226字节归档恢复原identity/time，改正文拒绝；整体owner Serialize继续E0277拒绝。旧v9–v24失败与r23真实源/负相关性审阅及旧四程序均保留。
+
+仅一次原goal真实DeepSeek任务，11.704735秒、Supervisor exit2、timeout=False；attempt/accepted/feedback=6/6/5、reservation=60000、最高provider input=5757。新归档完整拒绝源0份，0个预览被独立确认进入随后accepted normalized input；原query与原候选HTTP全量摘要/长度、pin/task/candidate/preview/历史源/原model journal逐一核对。Context/Memory/Evidence读取数=3/1/0，reported candidates/trials/motions={'candidates': 0, 'trials': 0, 'motions': 0}，reported completed=False。源码/原四程序在全检查及本次真实任务间不变，未重跑直到成功。预览送达不是模型理解或参考相关性证明，更不是全文消费、试演或学习成功。
+
+本次是原任务拒绝源的保存/有限预览接入；不是完整大文档Reference激活/全文任务读取，未完成一般语义相关性门禁、参考驱动改编/隔离试演/依据实际反馈修订/正式执行、经验复用效果/迁移、视频、训练、更多身体或实机。证据见tmp/learning-evidence-v4-qualification-2026-10-28-r25/rejected-source-preview-acceptance.json、controlled-preview-verification.json、actual-preview-verification.json、actual-v24-inspection.json及全量qualification/independent/source verification。
+
+前一r24全量检查保留为失败：2,548通过/1失败。原始canonical command/World因果回放确认physical Completed，但反馈304,978,542ns超过原100,000,000ns而StaleFeedback拒绝，未刷新观察、未完成任务；墙钟调度延迟根因未证实。随后仅一次命名用例新复现通过，再启动本r25独立全量检查，无源码/策略/时效放宽、无r24模型任务。failed-checkpoint.json和所有原失败源/日志/归档持续保留，并在本轮独立冷验。
+
+本次真实检索两候选声明238,045/443,825字节，均在原65,536响应界拒绝，完整正文/归档/预览均0；真实preview路径未被触发，不声明送达已证实。第6 accepted call为read_context：Worker在原100ms内Prepared，Supervisor整段往返过期，未交付本次Context feedback，CallerFailed带pending feedback关闭；整体normalized delivery=Binding/false、readonly CLI=2。此前一份stopped-motion历史Memory在随后accepted输入中与原文完全相同，独立核对通过；不等于整段上下文交付或学习成功。独立验收脚本曾把结构体字段顺序和排序JSON字符串比较误判；保留原失败，另建修正版按完整JSON值比较（不删字段），35个逻辑检查恢复通过，产品源码及策略不变。下一步应先处理原Context过期的有界拒绝/恢复，再验证真实preview路径及大文档任务读取与相关性/引用激活。
+
+
+### 2026-10-28：Context调用方过期拒绝与原预算内有界恢复（r27）
+
+此前实际失败显示Worker Prepared并不保证调用方整段往返及时。本次仅在显式Evidence模式将有效Prepared但原100ms往返过期转为learning-context-delivery-refusal-v1；不改Worker health或原wire。模型仅收到历史不可用拒绝、原task/session/context/query/status、wire摘要及调用方elapsed；packet、source body/handles不进入拒绝反馈，available/prepared_sources_usable/freshness/authority/delivery/authentication均false，墙钟独立认证false。原来源清空，下一次Context须重新计费；至多一次恢复机会，第二次拒绝只允许Cancel。无隐式重试/返还/加预算/改原时间/延长会话；旧非Evidence模式保留原过期行为。
+
+闭合回放重建完整新投影并比对原字节摘要/范围/查询/model收费；elapsed不得小于100ms、不得超过原任务时长或原Decision至ToolResult记录区间。必须在随后accepted模型输入精确出现。计数中的Context拒绝不是已交付Prepared；拒绝会清除证据读取依据，新付费成功Context才可恢复。旧缺feedback的r25实际记录继续Binding/false，未被新代码追溯修复；原bootstrap及Prepared context-06是字节一致的回归fixture。新格式是结果数据版本1，window24/工具schema不改；原24calls/250k、8k/2k、3研究/48查询、4KiB Reference、64KiB独立source及512预览不变。无新crate/vendor/依赖边，core/runtime、Worker生产代码、device/control/safety代码无改动。
+
+七项新增测试、七gate、2,556 tests/61 groups、39独立检查及13有限协调器阶段通过；编译输入930、全输入1373。受控调用方时钟+真实Worker证明第一次拒绝无可用来源、两次付费而非自动重试、成功新Context恢复或第二次失败取消；受控模型callback闭合原记录证明精确送达拒绝及恢复，错误读取被拒Context的SDK/CLI拒绝。受控替身与真正API实验分开记录；旧失败/旧四程序/源码快照全部保留。
+
+仅一次原goal真实模型实验，对已选无执行器Supervisor在首次Context持久化时至多注入一次约150ms停顿；不向Worker发送信号，无新来源运动或预算增加。实际摘要（不能由gate通过替代）：{"accepted": 14, "caller_refusals": [{"execution_authority": false, "following_accepted_input": true, "new_charged_context_query": 2, "next_tool": "read_context", "observed_roundtrip_nanos": 178042792, "original_model_turn": 0, "prepared_context_delivered": false, "query_ordinal": 1, "source_time_refreshed": false}], "candidate_admitted": false, "controlled_fault_injections": 1, "fault_exercised_caller_expiry": true, "feedback": 14, "final_capacity_refused": true, "final_local_input_estimate": 7315, "final_provider_input_reported": 8215, "highest_reported_input_tokens": 8215, "model_attempts": 15, "previews_with_next_accepted_input": 1, "raw_candidate_cues": 3, "real_model_received_refusal_and_queried_again": true, "reference_read_bytes_with_next_accepted_response": 2048, "reference_record_read_bytes": 2241, "reference_retained": true, "rejected_source_archives": 1, "reported_status_maximum": {"candidates": 0, "motions": 0, "trials": 0}, "reported_task_completed": false, "reservation": 150000, "retained_small_reference_semantically_accepted": false, "seconds": 36.228768, "supervisor_exit": 2, "timed_out": false, "whole_normalized_delivery": {"error": "Binding", "verified": false}}。拒绝后新计费读取若被确认，仅证明这一有限恢复行为；不证明通用模型理解、参考相关性/全文学习、技能或实机成功。完整愿景继续未完成；资料相关性/正式激活、大文档有界任务读取、候选/隔离试演/实际反馈修订/正式验收、经验效果/迁移、视频/训练/更多身体/硬件仍须独立完成。证据见tmp/learning-evidence-v4-qualification-2026-10-28-r27/context-delivery-acceptance.json、context-delivery-verification.json、actual-context-delivery-verification.json、actual-v24-inspection.json及qualification/independent/source verification。
+
+前一r26全量检查保留为失败：2,555通过/1失败，真正冷Memory停止查询前的无关运动seed因161,492,708ns旧反馈在原100,000,000ns界正确拒绝。仅该停止测试改用已有真实Worker发布的任务声明记忆、按原tag查询，无准备动作；真实Worker/冷源/原查询计费/停止/零运动/仓库不变断言保留，World/动作/目标验收源码及其测试不变。旧失败原件、冷回放、四程序及日志均保留；新准备数据经独立公开archive接口复核。
+
+实际任务终点：最后响应提出3个cue，但provider input=8,215超过原8,000界；local estimate=7,315、normalized bytes=29,257，差900。原响应在准入前capacity拒绝，该turn无feedback；15次attempt/14accepted/14feedback、150k预约，候选/试演/运动均0。已保留Reference正文1,976字节、记录2,241字节；全文人工审阅为儿童艺术游戏介绍，dance/stop-motion仅列于艺术门类，没有支持该机器人cue的舞蹈步骤，未接受为动作学习资料。此为人工QA，不是语义门禁已实现；旧Worker按字节/来源规则保留Reference的原记录不改。2,241记录字节确经512片完整读取，但仅2,048有随后accepted响应；最后193字节片之后响应被capacity拒绝，整体normalized delivery仍Binding/false，不能称全文消费已证实。前缀中真实Context过期恢复和512拒绝源预览送达已独立确认，二者不等于任务或学习完成。下一步须保留原额度改善输入冗余/估算，并在候选创作前审查适用的参考资料。
+
+
+### 2026-10-28：有界输入精确共享元数据（window25，r28）
+
+在原window24决策数据上增加可逆的hex字节/元数据字符串/Task identity字典；原文、query、Memory、参数、原来源时间、当前offer、工具schema/options保留。未知或保留字段、无净字节收益退回旧原样frame；最多512原子/32task、深度及恢复体积有界，坏index/重复表项/循环task/改摘要或正权限/非规范表示拒绝。闭合回放仍从完整原journal独立重建请求，v1–24算法和旧证据不改。无新crate/依赖边或domain/control/device修改；8k/2k、24calls/250k、3研究/48查询、4KiB Reference、64KiB独立source、512预览和原token估算不改。
+
+七工程gate、2,560 tests/61groups、0失败/0忽略；41独立检查通过。原r27超限请求精确可逆，受控请求29,257降至28,227字节，少1,030字节；不是provider配对token测量。编译输入934、全输入1377。旧8,215超8,000的拒绝、缺feedback、失败来源和源码快照均保留，不追溯补为成功。
+
+仅一次原goal真实DeepSeek任务，结果：{"accepted": 12, "caller_expiry_and_new_paid_query_verified": true, "cancelled_without_completion": true, "feedback": 12, "highest_reported_input_tokens": 6381, "model_attempts": 12, "near_8000_capacity_resolution_proved": false, "paired_provider_token_savings_measured": false, "previews_with_next_accepted_input": 3, "rejected_source_archives": 3, "reported_status_maximum": {"candidates": 0, "motions": 0, "trials": 0}, "reported_task_completed": false, "requests_with_shared_metadata": 9, "reservation": 120000, "retained_reference": false, "seconds": 26.299823, "supervisor_exit": 2, "timed_out": false, "whole_normalized_delivery": {"available_slices": 0, "contexts": 6, "memory_reads": 1, "reads": 0, "verified": true}}。相同单次非actuator Supervisor停顿再次验证调用方过期拒绝及新计费Context，未向Worker发信号。12次原生响应均准入，整体normalized delivery冷验通过；3份超大源的有限预览进入随后accepted输入。三次原研究额度后仍无界内完整Reference，模型取消，候选/试演/运动/正式执行均0；此较短路径不证明旧近8k超限彻底解决，也不证明参考学习或完整愿景。
+
+原诊断验收脚本直接比较字典引用与恢复数据而失败；原pin、脚本、协调器失败和日志均保留。另建4个带独立逆变换的只读检查版本，剩余8阶段通过，无产品源码修改或第二次模型任务；不将原协调器改成全绿。资料相关性/激活、大文档任务读取、参考创作/隔离试演/反馈修订/正式验收、经验效果/迁移、视频/训练/更多身体/实机仍未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-28-r28/shared-metadata-acceptance.json、shared-metadata-verification.json、prior-v24-verification.json、actual-v22-verification.json、recovered-verification.json及final-source-verification.json。
+
+
+### 2026-10-29：原始目标观察、会话唤醒及资料读取实测（r33）
+
+动作结算与目标验收分开：新任务在开始前以 origin v2 声明独立设备所有者观察；设备所有者在原始成功动作结算后实际重新采样，保留时间、版本、来源、有效期、原任务与子动作身份。目标日志保存独立观察编号及完整比较字段，回放仍须加入单独原始观察文件，并逐项重建比较。原动作反馈不改时间、不替换；原100ms门槛和新采样50ms有效期均保留；没有额外模型、查询或动作额度。旧 origin/progress v1 字节与验收规则保持，不能自动升级；新版便携进度归档携带完整观察来源。缺失、重复、外来、重新校验后更改的来源以及自身过期的新观察均拒绝。
+
+会话空闲等待改为由原始输入和有界记忆完成队列的通知唤醒，仍从原队列取回结果；10ms后备轮询保留，动作控制tick不改。通知不是结果、预算或权限，原100ms过期和未完成IO额度保留规则不变。旧 r32 Context 实际耗时101,981,500ns的拒绝与246份原件、源码和四个程序保留，冷读确认仍为Expired。本轮保存的同名完整容量流程成功，Context=3,026,417ns；原始窄查询全文digest、确切历史记录、World来源因果回放及零读取者动作经公开SDK/只读CLI验证。此为不同运行的记录，不是配对性能测量，也不证明旧超时的具体阶段原因或硬实时保证。
+
+七工程gate、依赖架构与协议生成检查通过；2,582 tests/61 groups，0失败/0忽略；50独立冷检查通过。编译输入947、全输入1390。原 r29 CLI启动失败、r30旧反馈过期、r31不支持版本旧断言、r32 Context超时及其原日志/来源/源码快照/精确程序均保留。r31版本测试修正为明确不支持的版本3，没有撤销旧版本兼容/禁止静默升级检查。
+
+v5资料读取现在经过完整工程验收：独立保存的超大文档仍为未激活、不可信来源；任务内工具以已发现的handle、原搜索attempt/candidate、pin digest及有界字节窗口发起读取，每次消耗原模型/查询额度。Worker先登记原始100ms读预约，Supervisor在非控制IO路径冷读原文件，反馈及SDK回放要求确切原来源/字节/计费/下一次准入输入。4KiB Reference、64KiB完整独立文档、512-byte预览、24 calls/250k、8k/2k及48查询/3搜索均未扩大；读取不等于相关性、Reference激活、理解或学习。
+
+仅一次真实DeepSeek任务：14.831022s，8次请求/响应/准入/反馈、80k预约，最高实际input=7,197。单次非执行器Supervisor停顿使首Context实际往返203,101,333ns，原拒绝进入随后准入输入，模型以新的付费查询2恢复；Worker未被暂停。1次原搜索保留16,226与25,005字节两份超大源及原pin/预览。第8次响应请求读取后者offset=512、maximum=512；原查询7在26,804,208ns取得[512,1024)原文并记录反馈，未激活Reference。随后本地Capacity使生成下一轮输入失败，没有第9次request/response；没有确切失败输入字节/token记录，不由上一轮7,197推断其数值。该512字节没有随后准入模型输入，全文及整体research normalized delivery均未证明；Context/Memory前缀送达已验证。候选、试演、动作、正式执行和学习成功均0，完整愿景未完成。
+
+原只读协调器把research-read文件误纳入research搜索glob而失败，原脚本/pin/日志保持；首次恢复误覆盖旧辅助协调器触发pin拒绝，亦保留，并恢复其原字节。另名的限定搜索文件检查器及独立窗口逆变换检查器完成剩余10项只读核验，没有产品改动或第二次模型任务。下一步须从这份原始v5历史精确重建容量拒绝请求，保留原额度减少冗余表示，再完成资料适用性/激活、参考驱动候选/隔离试演/反馈修订/正式验收和经验效果；视频、训练、更多身体及实机仍独立未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r33/acceptance.json、qualification.json、independent-checks.json、new-goal-observation-verification.json、memory-capacity-wake-verification.json、actual-research-read-verification.json、recovered-verification-v33.json。
+
+
+### 2026-10-29：资料阅读窗口 v26 实施，整体验收未通过（r34）
+
+从 r33 原始8轮规范化请求/响应/工具回执精确重建未准入的下一轮输入：32,662 bytes / 8,166 estimated tokens，超过原8,000限制；这不是原任务第9次调用，也未新增预约。v26仅供明确声明的 v5 资料读取任务使用，旧1–25视图与v4根记录保持原算法。原预约以可逆字段及完整digest保留；已先送达的搜索诊断在随后付费原文读取后，可改为保留原journal digest、完整source metadata及attempt/candidate/pin的历史目录。当前原文字节保持，新增读取范围明确不表示理解、Reference激活或权限。未增加依赖、crate或控制路径；本轮仅11份模型适配层文件变更。
+
+5项针对检查与实际Worker/受控模型回调检查通过。旧历史的受控v26下一输入为28,412 bytes / 7,103 estimated tokens；另13个受控窗口覆盖原25,005 bytes，最高7,606 estimated tokens，仍在原调用/预约/查询限额内。这些是未准入的离线表示检查，不是实际模型全文送达或学习证据；原r33仍为8次调用、未送达完整资料。
+
+冻结950编译输入/1393全输入；构建、examples、schema生成、fmt、check、严格clippy及架构检查通过。完整61组测试为2,586通过、1失败、0忽略，故整体验收失败，未启动后续独立验收批次或真实API任务。失败为旧视觉流程 native_visual_live_ingress_controls_stop_owner_and_replay_original_history 的 WorldCandidate(Deadline)。9份原现场文件、完整失败日志、固定源码和四份精确入口程序保留；公开VisualAttemptArchive冷读确认原Rejected(Deadline)、原输出digest和无local-execution。原请求26,907,375ns、截止2,026,907,375ns、capture36,006,833ns、native completion78,455,542ns；capture至completion的42,448,709ns含其他工作，不能当作纯推理耗时。配置20ms native latency，但内部各阶段时间未记录，具体失败阶段与原因尚未证明，不扩大限制、不通过重试改写失败。下一步补齐原始阶段诊断并修复后重新冻结验证。完整愿景仍未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r34/failed-checkpoint.json、qualification.json、original-failed-native-verification.json、original-failed-native-visual-sha256.json及final-source-verification.json。
+
+
+### 2026-10-29：v26 阅读视图与视觉超时阶段通过工程核验，真实任务仍未完成（r35）
+
+保留 r34 的原失败现场、固定源码、四份精确程序及全部3,469份原文件；公开协议冷读仍为原Rejected(Deadline)，不补写其内部时间或推断旧根因。现有Worker模型线程以私有类型记录Admission、AfterRetention、ManagedCompletion、NativeLatency、AfterDecode及原检查/调用区间，写入现有512-byte不可信诊断字段；不新增协议、依赖、crate、权限或控制等待。原20ms native latency与原请求期限保持。实际ONNX配受控读取延迟验证：模型调用外层原区间39,893,958ns超过20ms时保留16,384-byte完整输出与digest、拒绝World发布；独立冷读核对原区间/配置/期限/全部概率字节。该区间含模型管理和受控读取，不等于纯ONNX算子耗时；不证明旧随机延迟消除或普通宿主机具有硬实时保证。
+
+七工程gate、架构与schema检查通过；2,588 tests/61 groups，0失败/0忽略；53独立冷检查通过。950编译输入/1393全输入冻结。v26明确仅用于v5任务；原r33全部3,903份文件保持。独立逆变换确认r33未准入输入8,166 estimated tokens，新受控视图7,103，原限额8,000；受控13窗口覆盖25,005 bytes，最高7,606。原r33仍只有8次调用、全文未送达，未续跑或新增原预约；受控表示检查不是模型理解或学习。
+
+仅一次真实DeepSeek任务：26.41484s，14 requests/responses/accepted/feedback、140k预约、最高实际input7,235，无超时，Supervisor exit2/Capacity；没有attempt-14-request，确切未准入下一输入尚待重建。单次非执行器Supervisor停顿沿用原过期拒绝/新增付费Context恢复，Worker未被暂停。三次模型自主搜索后保留一份2,727-byte原文（3,029-byte Reference记录，无截断）；资料语义适用性与理解仍未证明。两次ReadEvidence使用错误32-byte来源摘要，原收费查询均SourceUnavailable；两份拒绝进入随后准入输入。第三次提案提供33个字节而被schema拒绝，没有对应evidence-14来源文件。独立核对当前原输入包含正确hex摘要，但current offer没有其完整原生数组；核验器不修正模型参数、不重查、不替换摘要。有效Reference读取片段0、候选/试演/动作/正式执行/学习成功0；没有read_research_document实际调用，此路径的空delivery成功不能当作全文送达。下一步从原记录重建此次Capacity并提供确切可复制的原生读取参数，再验证资料消费、适用性及参考驱动创作/修订/正式执行。
+
+原只读协调器的query-contract检查仍断言窗口25而失败；第一次只读恢复的inspection同样断言25而失败。原脚本/pin/协调器/进度/失败日志均保留；另名v26检查器完成剩余8项只读核验，无产品改动或第二次模型任务。新增参数取证脚本最初错误期待不存在的worker_command_sent字段，原脚本及KeyError日志保留；另名v2依实际proposal_rejected、executed及独立来源文件核对通过，不编造该字段。完整愿景、真实资料学习、视频/训练/更多身体/实机仍未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r35/acceptance.json、native-deadline-stage-verification.json、research-window-v26-verification.json、original-r33-sdk-verification.json、actual-v22-verification.json、actual-native-selector-verification.json、recovered-verification-v35.json及final-source-verification.json。
+
+
+### 2026-10-29：原生参考读取参数 v27，完整搜索文本与付费读取回执分别取证（r36）
+
+从原 r35 14轮请求逐字重建未准入的下一输入：43,310 bytes / 10,829 estimated tokens，原限额8,000，未续跑任务或新增预约。主要增量是schema拒绝后历史Context恢复为包含源文档的完整包。v27仅用于新v5任务，沿用现有严格formatter把历史Context保留为原时间/版本/来源/有效期的元数据，原完整包留journal，并重建所选Message及完整来源digest；不把旧观察刷新或给予权限。当前offer提供原生read_evidence参数：原Context ID、index、确切32个整数摘要、经既有范围证明得到的下一未覆盖字节及512-byte上限。模型仍须自主提案；错误摘要/数组/窗口照旧拒绝，未自动修正或调用。最新Context拒绝或格式损坏时不退回旧prepared Context，未提供该工具时不提供读取参数。重新封装的摘要/Context/offset/上限替换仍被原journal重建拒绝。旧窗口1–26与v4保持原算法；不新增crate、依赖或控制路径。
+
+旧r35历史的新受控表示30,489 bytes / 7,623 estimated tokens，原拒绝反馈保持，仍未预约/调用。实际Worker配受控source/model callback完成5个原收费窗口，完整2,142-byte测试Reference记录进入随后准入输入；公开SDK独立冷读及缺失/更改来源拒绝通过，这不是HTTP/真实模型理解或学习。七工程gate、架构与schema检查通过；2,593 tests/61 groups，0失败/0忽略；56独立冷核验通过。原r35全部4,085份文件及旧r33/r34记录、源码和精确程序不变。
+
+仅一次真实DeepSeek任务：15.533248s，10 requests/responses/accepted/feedback、100k预约，最高实际input7,420；无超时，Supervisor exit2/Capacity。保留2,040-byte完整ChoreoMaster README（2,330-byte Reference记录，无截断）。独立对比原Worker文件、原search回执、字典逆变换后的frame及accepted响应，确认完整参考正文已随search进入原第8、9轮归一化模型输入；这不证明原始provider HTTP字节已另行记录、模型理解、资料语义适用性或学习。search成功包还包含rejected_source_inspection第五字段，未匹配旧四字段参考去重形状；下一输入重复数据需从原件继续重建，尚不将此推断为唯一Capacity原因。
+
+第10次模型响应原样复制了当前offer的完整原生参数，Worker原查询Prepared并返回确切原文记录[0,512)，未改摘要、期限、预算或源文件，反馈已记录并准入。随后没有attempt-10-request；确切失败输入字节/token仍待重建。此最后付费读取片段无随后准入模型输入，公开整批付费读取delivery仍为Binding/false；不能因搜索正文已经送达而改写该拒绝，也不能把最后片段回执未送达说成模型完全没收到参考。取证字段original_roundtrip_ns为Worker completed-requested间隔，非Supervisor往返耗时。候选/试演/运动/正式执行/学习成功均0，没有read_research_document实际调用。完整愿景及视频/训练/更多身体/实机仍未完成。
+
+15项顺序后续阶段全部结束，无新检查器失败或恢复重试，无第二次模型任务。下一步保持本次原任务及失败，重建首个有效读取后的Capacity，审查完整search/Context/reading-progress重复表示，并在后续任务中准确区分参考正文送达与特定读取通道的回执送达，再推进参考驱动候选、隔离试演、反馈修订、正式验收与经验效果。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r36/acceptance.json、native-selections-v27-verification.json、native-selector-model-verification.json、original-r35-sdk-verification.json、actual-native-selections-v27-verification.json、actual-first-literal-read-verification.json、actual-reference-text-delivery-verification.json及final-source-verification.json。
+
+
+### 2026-10-29：v28 已送达替代来源目录与完整正文单份保留（r37）
+
+原r36十轮请求逐一重建一致；首个有效付费读取后的未准入输入为33,091 bytes / 8,285 estimated tokens，原限额8,000，未续跑或新增预约。新v28仅用于新v5任务；不改变v4及旧窗口1–27算法、输入/输出/调用/查询/搜索额度、4KiB完整Reference或64KiB独立文档上限、原100ms期限及执行权限。首次搜索后的模型输入保留完整原search/preview数据；有随后完成的准入响应且后续原Context关联相同Reference和任务后，才把旧替代预览变为历史来源目录，保留原inspection digest、handle、attempt/candidate/pin、来源URL/原获取时间/长度及未激活/无权限声明。未知字段、外来任务或错误元数据身份不精简。全部原件留journal及原pin文件，目录不认证生产者、不自动读取或激活Reference。
+
+部分读取期间完整主参考正文不变；只有既有严格阅读范围证明覆盖完整记录、且完整正文/URL/截断状态/Reference ID逐项一致，才把search中的第二份正文改为指向当前reading_progress完整正文的显式位置，保留一份全文与原元数据。所选Message、entry完整性、共享字典及封闭重放均从原件重建。原r36历史的新受控下一输入31,465 bytes / 7,867 estimated tokens；原首512 bytes后其余4个受控窗口覆盖2,330-byte同源记录，最高7,892估算，无新预约/API。此为未准入表示检查，不是旧任务模型消费或学习。
+
+实际Worker配受控source/model callback同时验证首次search原文/inspection完整送达，以及5次原收费读取后在当前输入保留一份完整2,142-byte参考文本，8轮封闭记录和公开SDK冷读证明来源及随后准入输入；缺失/改变来源仍拒绝。新版本没有增加crate、依赖或控制路径。七工程gate、架构、schema检查通过；2,598 tests/61 groups，0失败/0忽略；59独立冷核验、16顺序后续阶段全部通过，无新验收检查器失败。原r36全部4,153份文件及旧r33/r34/r35记录、源码、精确程序保持。针对测试早期把完整read回执误当所选read-view作精确比较而失败，已按既有接口同时保留完整journal并比较经审查所选视图；另一受控fixture最初缺少由Supervisor补入的完整reference对象，原失败记录保留，修正为读取实际Worker保存的原Reference文件，不伪造来源或放宽产品验证。
+
+仅一次真实DeepSeek任务：19.974975s，12 requests/responses/accepted/feedback、120k预约，最高实际input7,335；无超时，Supervisor exit2且明确取消而非完成。原三搜索结果为NoRetainableReadme、NoRetainableReadme、NoEligibleRepository；有界拒绝文档/预览仍为未激活来源，没有界内完整主Reference。模型未调用read_evidence或read_research_document，最后cancel_task明确task_completed=false；候选/试演/动作/正式执行/学习成功均0。Context/Memory等原结果的整批normalized delivery通过，空research-read delivery不表示文档全文消费。没有新Capacity错误，但本次没有实际走成功Reference目录/全文复用路径，不能据此声称真实近8k问题已完全解决。没有第二次模型任务或直到成功的重试。
+
+下一步继续已批准的学习闭环：审查已完整保留文档的任务作用域阅读/适用性审查与Reference接入，以及真正参考驱动候选、隔离试演、反馈修订、正式验收与经验效果；不能把取消、已保存来源、候选编译或工程全绿当作学习完成。视频/训练/更多身体/实机及完整愿景仍未完成。证据：tmp/learning-evidence-v4-qualification-2026-10-29-r37/acceptance.json、retained-reference-v28-verification.json、retained-reference-model-verification.json、original-r36-sdk-verification.json、actual-retained-reference-v28-verification.json、actual-v22-verification.json及final-source-verification.json。
+
+## 2026-10-29 r38 验收增量
+
+原文关联的显式片段选择与完整源重开核验已实现，所有七工程gate通过（2,602 tests/61 groups，0失败/0忽略），公开SDK核对两份r37原真实大文档并保持r37全部4,264份文件。新增接口无IO、无预算预留、无Reference激活、无当前权限或模型理解证明；原4KiB参考限额保持。尚未接入生产模型工具和参考驱动候选，候选/试演/正式执行/新增学习成功均0。本轮没有新真实API任务；不改写r37取消，不将基础接口或全绿工程检查算作完整具身智能完成。详细范围见audit-0.9-learning-context-model-projection.md的r38记录。
+
+## 2026-10-29 r41：参考选择链路与真实语义适用性缺口
+
+显式v6参考选择已接入适配器、原Worker查询、候选与原试演/正式执行路径，旧模式/4KiB取回限制/安全/预算不变。2,611 tests/61 groups、七工程gate、架构/schema通过；受控来源与受控模型配实际Worker完成候选/隔离试演/正式执行，公开SDK和六Episode冷重开通过，不能据此声明真实AI学习。一次实际DeepSeek任务47.409353s用完24调用/240k预约，最大估算input7,410，退出2、无超时。完整取回并读到的129-byte正文是舞蹈版权合约简介；随后12次错误摘要被原查询拒绝，末次31项数组schema拒绝。无显式参考选择、无候选提交/试演/正式动作，学习成功false。完整正文及已读完提示进入随后准入输入，但当前Candidate阶段没有重新选择/取消工具，适用性审查与失败收敛尚缺。完整愿景、跨任务经验效果、视频、训练、多身体与实机均不能标完成；详细来源见模型投影审计r41。
+
+
+### 2026-10-29 r42：参考适用性审查与取消生命周期
+
+新增明确v7审查模式：完整取回的资料保持未激活，模型可读原文、重选、搜索或取消；只有显式review_research_reference提交原选择、原文字面引文、动作想法和身体适配说明，独立核对完整来源/pin及原收费查询后才可保留Reference。字面引文校验不认证语义适用性或理解。旧v6选择/旧模式、原8k输入及其他预算、期限和安全链保持，无新crate或依赖边。
+
+七工程检查、架构/schema及2,623项测试通过；受控模型配真实Worker的审查拒绝/再次收费审查/候选/隔离试演/正式执行和六份Episode冷核验通过。一次真实DeepSeek任务成功读取1,024字节原文后遇到下一输入Capacity，7次调用、70k记录预约，未提交审查、候选或动作。最后读取回执无随后准入模型输入，公开SDK及只读CLI严格拒绝整批研究读取delivery（Binding）。真实学习及完整愿景仍未完成。详见模型投影审计r42和tmp/learning-evidence-v4-qualification-2026-10-29-r42/acceptance.json。
+
+
+### 2026-10-29 r43：已付费读取关联的来源目录 v29
+
+从原r42七轮逐字重建失败输入：35,654 bytes / 8,914 estimated tokens，超过原8,000限额。新v29仅用于新v7审查任务；完整搜索已送达、后续原任务的实际付费读取匹配同源metadata/handle/attempt/candidate/pin后，才将历史预览和诊断转为带原摘要的未激活来源目录。完整原件保留，当前读取正文不变；旧窗口1–28保持原算法，原来源时间、预算、工具schema和安全链不变。该旧输入的新离线视图为31,612 bytes / 7,903 estimated tokens，不是恢复原失败任务或理解证明。
+
+全部七工程检查、架构/schema及2,628项测试通过。一次真实DeepSeek任务61.331236s、24次调用/240k记录预约、最大输入估算7,746；没有Capacity或超时，但反复读取后耗尽原调用次数，审查/候选/试演/动作均0。15次有效读取中14份回执逐字进入随后准入模型输入，其中2,826-byte来源已覆盖全文；最后读取没有后续接收，整批delivery仍严格Binding。真实学习和完整愿景仍未完成。下一步完善有界文档阅读进度及适用性决策，保留失败，不扩大预算或追加调用覆盖结果。见模型投影审计r43和tmp/learning-evidence-v4-qualification-2026-10-29-r43/acceptance.json。
+
+
+### 2026-10-29 r44：有界原文阅读进度 v30
+
+新v7任务使用窗口30，合并来源字节范围，区分当前可用文字和此前已接纳响应所对应的送达范围，保留最近检查文档最多4096字节的确切UTF-8连续片段。完整覆盖需核对整份内容摘要，覆盖不表示理解或激活Reference。当前读取可从同一文字与来源目录无损恢复；原窗口1–29不变。旧r43的24份输入逐字重建，25份受控视图最高7,749估算tokens，保持原8,000上限；未恢复原任务。
+
+七工程检查、架构/schema及2,635项测试通过；公开SDK独立核对实际Worker三份收费查询及其随后接纳输入，受控试演/正式执行六Episode继续冷核验通过。一次真实DeepSeek任务返回审查提案，但其报告输入8,287超过原8,000上限，响应拒绝；引文也不在提案所选窗口中。没有参考激活、候选或动作。下一步处理用量余量和精确审查选择参数，保留失败与原约束；真实学习及完整愿景仍未完成。见模型投影审计r44及tmp/learning-evidence-v4-qualification-2026-10-29-r44/acceptance.json。
+
+
+### 2026-10-29 r45：精确保留片段审查参数 v31 与简明指导
+
+新v7根使用window31。仅在当前提供review_research_reference、且原任务/来源/收费读取与保留文字有效时，在当前offer给出可复制到selection的完整retained_reference_selection；它覆盖确切保留片段，不代表调用、认证、适用性或权限。旧1–30窗口保持。原任务与用户文字不变，重复指导上下文从4,932缩至3,166 bytes；原r44失败的纯新表示为30,183 bytes/7,547估算tokens，原8k估算/报告上限保持，原8,287报告仍拒绝。
+
+七工程检查、架构/schema及2,639项测试通过。一次真实任务24.479241s、12次接纳/120k记录预约，三次搜索未保留资料，随后取消；一次Context caller超时被拒绝并以新收费Context恢复。未读取资料、未提供新选择模板、无审查/候选/舞蹈执行。本次不证明近8k报告余量或真实模板路径已通过。下一步改进资料搜索决策并验证审查/创作闭环；完整愿景仍未完成。见模型投影审计r45及tmp/learning-evidence-v4-qualification-2026-10-29-r45/acceptance.json。
+
+
+### 2026-10-29 r46：原始观察驱动的搜索决策 v32
+
+新v7根使用window32，旧1–31窗口保持。仅当前提供search_references时，给出原Memory请求、原公共查询、精确子串关系及有限页面/候选结果的可重建决策数据；这些是提示，不自动改写、重试、挑选仓库或增加权限。未知/畸形最新结果不回退到更早失败，未知声明字节保持未知；已有候选资料时提示检查、阅读和审查，不把旧4KiB失败当成没有资料。原8k输入、搜索/调用/期限及控制安全路径不变，无新crate或依赖。旧r45十二轮逐字重建，受控新视图最高5,680估算tokens，未恢复原任务。
+
+七工程检查、架构/schema及2,643项测试通过；公开SDK核对三次受控收费读取、受控审查及六Episode冷重开通过。一次真实DeepSeek任务17.962518s、11次接纳/110k记录预约、最高估算5,550/报告5,397；三次搜索均零条，随后取消，无资料/审查/候选/试演/动作。虽已送达新提示，查询仍混入缩短的历史词和身体约束，不能宣称搜索策略改善、真实模板路径、近8k报告余量或学习成功。下一步处理搜索词与实际检索字段选择，再验真参考驱动创作/试演/修订/正式执行及跨任务效果；视频、训练、多身体与实机仍在完整目标内。完整愿景未完成。见模型投影审计r46及tmp/learning-evidence-v4-qualification-2026-10-29-r46/acceptance.json。
+
+
+### 2026-10-29 r47：原查询字段与关键词交集 v33
+
+新v7根使用window33，旧1–32窗口保持原算法。仅当前提供search_references、最新诊断可识别且没有待检查候选资料时，给出最多三次原搜索的字段和简单关键词交集关系。仅识别ASCII字母数字及明确in:readme/in:name,description选择；引号、连字符、布尔操作、其他限定符和非ASCII文本保持opaque，既不拒绝也不改写原查询。只有原报告total_count=0、incomplete_results=false且HTTP200完整取回的页面支持零结果比较；字段相同并增加正向词的严格扩展标出原尝试号，不据此断言当前网络或全球无资料。无自动重试、新工具、预算、权限、crate或依赖边。
+
+七工程检查、架构/schema及2,648项测试/61组通过。旧r46十一轮逐字重建，受控新视图最高5,801估算tokens。独立SDK核对受控收费读取/审查和六份试演/正式Episode冷重开通过。一次真实DeepSeek任务28.207959s，12请求/响应、11接纳决策/回执、120k记录预约。第三次查询dance choreography in:readme取回两份完整候选README（7,266与5,835 bytes），首份读取4,096 bytes；下一请求估算7,725但供应商报告8,166，超过原8,000，响应拒绝，所提第二次读取未执行。该原文进入下一请求但无随后接纳响应，整批delivery仍严格Binding；无审查、候选或动作。资料取回不证明适用性、理解或学习。下一步解决原文阅读后的报告输入余量，再验证精确审查、创作/试演/修订/正式执行与跨任务效果；视频、训练、多身体与实机仍在完整目标内。完整愿景未完成。见模型投影审计r47及tmp/learning-evidence-v4-qualification-2026-10-29-r47/acceptance.json。
+
+
+### 2026-10-29 r48：完整原文独立消息 v34
+
+新v7根使用window34，旧1–33窗口保持原算法。实际收费资料读取形成有效阅读进度后，把保留片段的全部确切UTF-8字节放入独立的有界User资料消息（最多4,096 bytes）；frame以明确索引指向它，仍标记历史/不可信/无执行权限。重复document handle复用原有十六进制字典，slot用原turn定位同一原call_id；恢复后必须通过旧frame摘要及规范重编码逐值核对。原文、记忆、身体能力、时间、来源和原工具schema均保留。消费核验先恢复并移除该资料消息，再执行原核验，避免把资料内的JSON当作另一份上下文。无新工具、权限、crate或依赖，原8k输入及其它限额不变。
+
+七工程检查、架构/schema及2,651项测试/61组通过，受控SDK三次收费读取与六Episode冷重开继续通过。旧r47十二份输入逐字重建，原失败输入的新表示为30,731 bytes/7,683估算tokens（旧30,898/7,725）；8,166报告与原拒绝保持，离线变化不证明真实报告余量。一次真实DeepSeek任务29.236008s、12请求/响应、11接纳决策/回执、120k记录预约，取回四份完整候选；实际读取vision-demos的4,096 bytes进入独立消息。下一响应报告8,139>8,000，读取提案拒绝、无第二次读取执行；SDK/只读CLI整批delivery仍Binding。无审查/候选/试演/动作，资料适用性与学习未证实。下一步联动有界读取窗口、源文字保留和实际输入余量，保持每次当前读取完整送达及旧拒绝，不抬限或追加调用覆盖失败。创作/修订/正式执行、跨任务效果、视频、训练、多身体与实机仍在完整愿景内；目标未完成。见模型投影审计r48及tmp/learning-evidence-v4-qualification-2026-10-29-r48/acceptance.json。
+
+
+### 2026-10-29 r49：当前读取与保留窗口联动 v35
+
+新v7根使用window35，旧1–34窗口保持原算法。当前研究读取schema/实际接纳/闭合历史校验统一限制每次1,024 bytes；全局协议和旧任务仍可读4,096 bytes。新任务保留最多2,048 bytes连续原文，并要求当前完整读取全部包含在内，不能为省空间截断当前回执；较早文字在原日志和此前送达范围中区分保留。当前审查selection覆盖实际保留片段，审查工具原4KiB上限保持。超大读取提案在派发前变成非执行更正，模型/查询/时间/8k输入等原预算不增加；schema修改后重新封摘要仍不能放宽上限。
+
+七工程检查、架构/schema及2,656项测试/61组通过。独立SDK确认两次受控模型决定中的超大读取没有付费研究查询，真实Worker无读取预约；受控三次合法读取的全部字节分别进入后续接纳输入，当前2,048-byte片段可审查，六Episode继续冷重开。一次真实DeepSeek任务19.547479s、9请求/响应、8接纳决策/回执、90k记录预约。模型按1,024-byte新上限请求，但两次填错source_attempt及pin_sha256，均SourceUnavailable；两次均未获得可用读取片段，保留窗口未实测。下一响应报告8,015>原8,000，第三次读取未派发。无审查/候选/试演/动作，完整愿景与学习未完成。下一步简化模型的来源接口，让可信程序按任务内资源标识解析和校验来源元数据，不再要求模型手动组装来源编号/校验值；保留全部失败和原限额，再验证真实参考驱动创作/修订/正式执行及跨任务效果、视频、训练、多身体和实机。见模型投影审计r49及tmp/learning-evidence-v4-qualification-2026-10-29-r49/acceptance.json。
+
+
+### 2026-10-29 r50 — task-local source-handle resolution
+
+New v7 tasks use window36. The model selects only `document_handle`, `offset`
+and `maximum_bytes` for research reads and review selections. The non-control
+model adapter resolves original search attempt, candidate and pin digest from
+at most six original task-bound search previews. Unknown handles and extra
+private provenance fields are rejected before an owner query. The original
+pin/document reopening, typed domain contracts, paid query ledger and owner
+checks still apply. This resolution authenticates neither web text nor its
+meaning. Original native model responses retain their three fields; derived
+historical arguments and source-pair hashes are explicitly marked as a
+resolution projection. A missing/refused newest Context does not fall back to
+an older source scope. Versions1–35 remain reconstructible.
+
+The original r49 nine model inputs reconstruct exactly, including its invented
+source/pin values and8015-token refusal. The new pre-read comparison binds the
+selected handle to original search5 and the original pin, without resuming the
+old task. Controlled tests bind three1024-byte paid reads to subsequent accepted
+inputs, retain2048 exact bytes from a2680-byte source and reject oversized reads
+before owner research IO. A separate controlled three-field review is resolved
+to the original typed source, checks literal quote membership, and proceeds
+through isolated trial and formal simulation; its six original Episodes are
+independently reopened. These controlled runs are not real-model learning.
+
+Qualification: 2659 tests in 61 groups, zero failed/ignored;
+format/check/strict clippy/all-target tests, architecture graph and protocol
+schema checks pass. The992 compiled inputs and1435 frozen files, four live and
+saved entry programs, previous r48/r49 records and this task's originals are
+separately pinned in `tmp/learning-evidence-v4-qualification-2026-10-29-r50/`.
+
+Exactly one new real DeepSeek task ran: 24 model requests,
+24 accepted decisions,
+240000 recorded reserved tokens,
+17 paid research reads and17 available slices;
+0 reference-retained outcomes and0 formal-verified outcomes.
+The process returned2 after51.976199s
+(timeout=False). General closed-history verification passes;
+source-read association is recorded as
+`{"delivered_available_slices":17,"reads":17,"verified":true}`
+and public CLI replay returned0.
+The complete real-model outcome, source hashes and all refusals remain in
+`actual-source-handles-verification.json`; successful provenance is not a
+claim of useful-source understanding, cross-task learning or full completion.
+
+Original1024 read/2048 retained-byte limits,8000 input-token admission,
+24 model-call limit and250000 token reservation ceiling remain. No new crate,
+dependency edge, video/training backend, body, device authority or physical
+hardware acceptance is introduced. The full vision goal remains active.
+
+The r50 real-task diagnosis is narrower than overall task success:17 paid slices
+are independently bound to17 subsequent accepted model inputs; the highest
+reported input was7072/8000, with no input-capacity refusal. The task consumed
+all24 calls/240000 recorded reservations after repeated reads. Its final review
+omitted `movement_idea` and `body_adaptation` and added top-level `offset` and
+`maximum_bytes`; it was recorded as an unexecuted schema rejection before any
+reference-query reservation. Its purported quote was also absent from the
+complete original source, while the actual2048-byte current source message
+exactly matched the chosen native range. This latter comparison is an offline
+diagnosis, not the cause asserted by the original schema gate. No actual
+reference activation, candidate, trial or formal execution occurred. The next
+work is bounded review-decision/proposal generation from the delivered source,
+without repairing the old malformed response or continuing its exhausted task.
+The first offline verifier wrongly treated a new Context protobuf as an
+Episode; the original Encoding failure is retained. Its v2 selects the six
+original trial/formal cue Episodes explicitly and passes; no task was rerun.
+
+
+### 2026-10-29 r52 — explicit provider strict-tool encoding
+
+New v7 tasks use window37. Inspection of the installed Runifold0.10.1 codec
+showed that a strict declaration in the original domain schema did not set a
+ToolSpec provider metadata flag; that path encoded function `strict:false`.
+New requests explicitly set the selected provider's strict flag. DeepSeek uses
+its documented `https://api.deepseek.com/beta/` endpoint; OpenAI retains its
+Responses endpoint. The adapter uses the same original provider credential,
+HTTPS-only/no-redirect/no-retry transport and task budgets. Missing strict
+transport or provider rejection never falls back to non-strict requests.
+The provider contract is reconstructed from original roots during closed
+history verification; changed endpoint/strict flags or wire schemas are refused.
+
+DeepSeek's strict subset does not support string minLength/maxLength or array
+minItems/maxItems. These four keywords are omitted only from its wire-schema
+view. The original global/local schemas, typed argument parser, source/pin and
+quote checks, candidate bounds, owner safety and budgets remain enforced.
+This does not claim the provider enforces omitted bounds, semantic relevance,
+source truth or physical success. Provider/schema reference:
+[DeepSeek tool calls](https://api-docs.deepseek.com/guides/tool_calls/), observed
+2026-10-29. No new crate, vendor dependency, dependency edge or execution
+permission was introduced. Versions1–36 retain their original representations.
+
+Controlled native HTTP captures verify `/beta/chat/completions`, strict flags
+on every offered function, a200 response and a400 error without lax fallback.
+All24 original r50 inputs, seventeen original paid-read outcomes and the final
+malformed review remain immutable. Offline reconstruction adds no API call or
+reservation and does not repair that proposal. An initial r51 precheck caught
+a missing default-selector update: private strict tests passed, but the default
+v7 constructor still selected36. Its partial qualification was intentionally
+stopped for that verified wiring defect; all four known owned processes were
+confirmed terminal. Original partial logs and source are preserved. The r52
+production default now selects37, and the tests assert that default directly.
+
+Qualification: 2664 tests/61 groups, zero failed/ignored;
+format/check/strict clippy/all-target tests, architecture and schema gates pass.
+The995 compiled inputs and1438 frozen files, four entry programs and original
+r48–r51 checkpoints are pinned independently in
+`tmp/learning-evidence-v4-qualification-2026-10-29-r52/`.
+
+One real DeepSeek task was attempted after qualification: 16
+recorded requests, 16 native responses,
+16 accepted decisions and
+160000 recorded reservations. It produced 8
+paid research reads/8 available slices; highest reported input
+was7385. Process exit=2,
+elapsed=37.269473s, timeout=False.
+All normalized requests declare strict Beta encoding. Observed native calls
+contain their required top-level fields without extra fields:
+`True`
+(None means there was no native tool response, not a success).
+General public SDK history verification passes; source-read association is
+`{"delivered_available_slices":8,"reads":8,"verified":true}`,
+reference association is
+`{"paid_selections":1,"retained":1,"verified":true}`,
+and public CLI replay returns2.
+The actual outcome is separate from the controlled HTTP tests; provider
+availability, task completion, useful-source understanding and learning are not
+inferred from an encoded strict flag. Full-vision completion remains unproven.
+
+The next work follows the actual provider/task outcome: resolve any strict API
+compatibility failure or continue bounded useful-source review, creation,
+trial/revision/formal simulation and cross-task effects. Video, training,
+additional bodies and physical hardware remain separate required work.
+
+The real strict-mode task confirms all16 native responses have the required
+fields without extras. Eight paid source slices and one paid quote-bound
+reference commitment independently verify. The task then fails before model
+request17 is recorded: Candidate-phase `read_evidence` selector construction
+tries to decode the relocated/packed literal-source frame without restoring it,
+so shared-frame integrity refuses the request. This is a renderer/frontier
+failure, not an input-token refusal or completed candidate. Full-context public
+CLI replay refuses Binding because the final captured Context has no next
+accepted model input; the separate read/reference associations still pass.
+
+A scratch-only source probe exactly reconstructs all16 original requests and
+reproduces InvalidResponse. Restoring the literal-source representation before
+native selector frame decoding in that isolated copy constructs the next view
+at7237 estimated tokens under the original8000 limit. No API, reservation,
+Worker, task continuation, policy action or live source change occurred. Original
+compiler failures in the diagnostic probe are retained with its later successful
+versions. This counterfactual is not a qualified production fix or new execution.
+The next implementation is that reversible restoration plus a behavioral
+post-review Context-to-Candidate/read_evidence regression.
+
+The committed quotation is an example that loads and plays an external VMD
+animation. The actual VMD/video motion was not retrieved by this README-only
+research path. Its literal integrity and generic planar adaptation do not prove
+learning concrete dance movements. Useful motion evidence and grounded
+creation/trial/revision/formal execution remain required, as do cross-task
+learning and the rest of the full vision.
+
+
+### 2026-10-29 r54 — evidence selectors after literal-source restoration
+
+The native Context evidence selector now restores and verifies the reversible
+literal-source representation before decoding the shared frame. This fixes the
+real r52 transition from a reviewed research reference through a fresh Context
+to a Candidate offer containing `read_evidence`. The unchanged source, scope,
+SHA, quote, typed argument, actor and safety checks still apply. No profile,
+crate, dependency, model budget or execution permission was added. Existing
+accepted representations retain their original encodings.
+
+The regression exactly reconstructs r52's16 original model inputs, then builds
+the previously refused Candidate/read_evidence/cancel request at7237 estimated
+tokens under the original8000 limit. Its native512-byte evidence selection
+matches the captured Context's actual reference source index and digest.
+Changed source bytes and rehashed forged selector offers are rejected. This is
+an offline view test, not resuming r52. A fresh controlled Worker additionally
+captures Context after reference commitment, offers all three Candidate choices,
+then records isolated trial and formal execution. Eight controlled model
+responses/80000 reservations and the six original cue Episodes are independently
+reopened; controlled sources and model responses are not actual learning.
+
+Qualification: 2667 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture graph and
+protocol schema gates pass. All998 compiled inputs,1441 frozen files and four
+live/saved entry programs are separately pinned. Previous r48–r53 archives,
+including r51's intentionally stopped check, remain unchanged.
+
+One new real DeepSeek task ran after qualification: 24 recorded
+requests, 24 accepted decisions,
+240000 recorded reservations,
+18 paid research reads. Process exit=2,
+elapsed=53.065439s, timeout=False.
+The separate public SDK reports source-read association
+`{"error":"Binding","verified":false}`
+and reference association
+`{"paid_selections":0,"retained":0,"verified":true}`;
+full-context CLI replay exit=2.
+The complete outcome, candidate/trial/formal checks and material limits are in
+`tmp/learning-evidence-v4-qualification-2026-10-29-r54/actual-strict-tools-diagnosis.json`.
+
+Next: Expose the remaining original budget and a bounded reference-review decision clearly, and investigate repeated requests for source spans already supplied in the current model input. Preserve valid rereads of omitted historical text, source rejection, search and cancellation; never auto-approve source relevance, fabricate movement claims, widen budgets or resume the exhausted task. Then qualify a new implementation before one fresh bounded task.
+A literal quote, reference commitment, generated candidate, stopped device or
+successful simulation does not by itself prove source understanding, learned
+movement, cross-task transfer or the full vision. Video, training, more bodies,
+real hardware and other unmet vision requirements remain active work.
+
+
+Additional r54 limits: the prior r53 full qualification failed one positive
+memory-evidence preparation test because its real 141.053418 ms read exceeded
+the unchanged 100 ms deadline. That original expiry and failed qualification
+are preserved. The test setup now permits at most one new, separately charged
+identical query after Expired, with a distinct ID, next ordinal, original limits
+and original duration. It neither changes Worker production code nor repairs
+an expired result; a second expiry remains a failure.
+
+The real r54 task used all 24 calls, including 18 available reads of candidate0
+from search5. Its 512-byte preview and first five paid reads covered the entire
+5132-byte document by attempt10. The remaining 13 reads revisited those bytes;
+attempt16 exactly repeated attempt15. Maximum reported input was
+7492/8000, with no input-capacity refusal.
+There were zero reviews, candidates, trials or formal executions. The final
+read has no subsequent model request: whole-history source-read association
+and full-context CLI replay remain Binding, not successful acceptance.
+This real task never reached the post-review branch; that repair is supported
+by the preserved r52 regression and the separate controlled Worker flow only.
+See `tmp/learning-evidence-v4-qualification-2026-10-29-r54/actual-read-loop-diagnosis.json`.
+
+
+### 2026-10-29 r55 — bounded current research decisions
+
+The new-task model view is version38. The current research offer now exposes
+original document byte coverage, the exact source span retained in this input,
+and the original model-call limit, used count and balance at the last owner
+receipt. The receipt is historical, not a current allowance or refreshed lease;
+unknown evidence stays unknown. A latest Context is checked before using its
+original limits. A newer Context usage receipt takes precedence over an older
+status receipt. Each current call still costs one original reservation.
+
+The model is told to assess the text already present, review only a useful
+literal movement passage with its own idea and body adaptation, or inspect a
+different candidate, search movement topics or cancel. Rereading omitted older
+bytes remains possible and charged. No model action, quotation, relevance,
+new search, movement candidate or completion is automatically supplied. The
+unchanged typed parser, pinned-source owner, quote, trial, authority and both
+safety gates continue to decide acceptance. This is a non-control projection
+within existing crates: no new dependency, actuator access or budget.
+
+A frozen regression exactly reconstructs all24 original r54 provider inputs
+under their original version37, then rederives all24 new version38 views under
+the same8000 estimated-input limit. Seventeen paid-read decision points check
+original coverage, exact retained span and original24-call balance. A forged,
+rehashed balance is rejected. The last view still retains an exact substring
+of the original5132-byte document. This offline test neither resumes the old
+exhausted task nor reserves another call. Version1–37 remain read-only original
+encodings. The new default additionally passes the real controlled Worker
+reference/Context/Candidate/trial/formal recording and public SDK verification;
+its six original simulation cue Episodes are independently reopened. Controlled
+sources and model responses do not prove autonomous learning.
+
+Qualification: 2668 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1001 compiled inputs and
+1444 frozen inputs, four live/saved entry programs, all helper
+sources and old r48–r54 evidence are independently pinned and checked.
+
+Exactly one fresh real DeepSeek task ran: 11 recorded requests,
+11 accepted decisions, 110000
+reserved tokens and 4 paid source reads. Its process exit
+was 2 after 25.466113s, with timeout
+False. Recorded positive outcome counters: {"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 1, "task_completed": 0, "trial_passed": 0}.
+The independent source-read association reports
+`{"delivered_available_slices":4,"reads":4,"verified":true}`; source-review
+association reports `{"error":"Binding","verified":false}`.
+The full-context public CLI replay exits 2.
+These scopes remain separate; a recording or source match is not success.
+
+Actual details and next action:
+`tmp/learning-evidence-v4-qualification-2026-10-29-r55/actual-strict-tools-diagnosis.json`.
+Next: Implement a versioned reversible representation for exact duplicate review arguments and retained source text, with original frame/source digest validation and tamper tests. Reconstruct all11 r55 inputs and its refused next Context at8117/8000; the scratch lossless representation restores identical original JSON and estimates7348, but is not an accepted production codec. Preserve this failed task and all original limits, then qualify before one fresh real task toward source-grounded candidate trial/revision/formal execution and cross-task effects.
+The full vision remains active: useful source-grounded creation, feedback-driven
+revision, measured cross-task effects, video, training, more bodies, actual
+hardware and other unmet requirements require their own implementation and
+acceptance. Finite simulation and tool success do not establish general learning.
+
+
+The actual r55 run made four consecutive nonoverlapping source reads, then
+committed one literal review. Its quoted text is a storyboard prompt example
+about standing, spinning and dancing; no measured movement/video payload was
+retrieved, and the body adaptation remains model interpretation. All four paid
+read deliveries verify independently. The final review has no later accepted
+model input: full review association and full-context CLI replay correctly
+remain Binding. There is no candidate, trial, formal action or task success.
+
+A pure offline source-copy probe reconstructs all11 original provider inputs
+exactly. The next ReadContext representation builds, but the unchanged complete
+normalized-request estimate is8117/8000, so no twelfth API request is recorded.
+The packed review entry repeats model_review arguments and source text already
+present in the same entry/input. A separate scratch JSON experiment references
+only these equal copies, restores the identical full original JSON and estimates
+7348. This is a lossless counterfactual, not an implemented/accepted codec,
+resumed task, allowance extension or model execution. Original source/scope,
+quote and frame digests must still be validated by any production implementation.
+Both old version37 helper assertion failures and their version38 successors are
+retained; the full production qualification passed on unchanged frozen sources.
+
+
+### 2026-10-30 r58 — reversible exact review duplicates
+
+New tasks use model-view version39. A successful review entry may reference its
+own equal proposed arguments instead of repeating model_review. If its selected
+reference content exactly equals the retained literal-source message, it may
+reference that same message's bytes, length and SHA. The frame records a bounded
+list of affected original turns and the original packed-frame digest. Expansion
+checks marker fields, original turn uniqueness, entry type, successful reference
+receipt, source bytes and digests before restoring the existing literal/shared
+frame. Source and authority metadata remain unchanged. Missing equality leaves
+the original values literal. This adds no call, permission, source lookup,
+dependency, crate, lease, automatic proposal or control-path work.
+
+A frozen regression reconstructs all11 actual r55 inputs exactly under their
+original version38. Its previously refused next ReadContext remains8117/8000
+under that old codec. Version39 constructs the same decision at7390/8000 and
+expands to identical original messages. Independent code restores the complete
+old packed frame and verifies its digest and original source bytes. Tampered
+source bytes, marker flags, duplicate turns and changed movement descriptions
+are refused even after resealing the outer projected-message hash. Version1–38
+recordings retain their encodings and limits; the old exhausted/failed task is
+not resumed. Earlier r55's7348 estimate was scratch JSON only;7390 is the
+qualified production representation including codec metadata.
+
+The new default also runs through a controlled real Worker reference review,
+fresh Context, three-choice Candidate offer, isolated trial and formal execution.
+The public SDK reopens its8 decisions/80000 original reservations and all6 cue
+Episodes. These controlled model/source responses are not actual learning.
+
+Qualification: 2670 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema checks pass. 1004 compiled inputs,
+1447 frozen inputs, all4 live/saved entry programs, helper sources
+and old r48–r57 archives are independently pinned and verified.
+
+Exactly one new real DeepSeek task ran: 7 recorded requests,
+7 accepted decisions, 70000
+reserved tokens and 0 paid source reads. Process exit=
+2, elapsed=14.014957s, timeout=False.
+Recorded positive counters: {"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 0, "task_completed": 0, "trial_passed": 0}.
+Independent source-read association:
+`{"delivered_available_slices":0,"reads":0,"verified":true}`.
+Independent review association:
+`{"paid_selections":0,"retained":0,"verified":true}`.
+Full-context public CLI replay exit=0.
+These distinct scopes are not interchangeable with task success or learning.
+
+Actual details and material limits:
+`tmp/learning-evidence-v4-qualification-2026-10-29-r58/actual-strict-tools-diagnosis.json`.
+Next: Expose original bounded search and model-call balances in the current Search/Cancel offer after no retainable document, using a validated typed original Context archive rather than positional JSON counters. Distinguish reported oversized responses from global source absence, clarify existing finite query-recovery choices, preserve the model-selected exact query and cancellation option, and add frozen r58 regression/tamper coverage. Do not resume this cancelled task, widen old budgets, automatically rewrite queries, fabricate source relevance or retry the provider; qualify a meaningful implementation before one fresh task toward grounded candidate/trial/revision/formal execution and cross-task effects.
+The full vision remains active. Source-grounded creation, isolated trial and
+feedback revision, exact passing-revision formal execution, measured cross-task
+effects, video, training, more bodies and actual hardware require their own
+implementation and acceptance. A reference, source match, stopped device or
+finite simulation does not prove general learning or the whole vision.
+
+
+The failed r56 whole qualification (two tests) and failed r57 whole qualification
+(one test), their exact original caller/Worker source copies and the unchanged
+r56 exact-test rechecks remain preserved. Both failures involved positive test
+preparation assuming a timely Context delivery. The owner Prepared replies in
+r56 completed after47.132959 ms and34.107334 ms, within their original100 ms
+query windows; caller delivery was refused. The exact caller elapsed values
+were not recorded and are not invented here. These failed whole checks are not
+reclassified as passes.
+
+After repeated evidence-mode preparation failure, only the research allowance
+test fixture changed. It follows the already-existing evidence retry contract:
+keep the expired receipt, reserve one new original model call and query, use a
+new Context identity/ordinal and the unchanged100 ms duration, and require a
+fresh Ready result. Missing sources, other refusals and a second expiry still
+fail. There is no retry loop or production deadline/budget change. All other
+1003 compiled inputs match r57; production source is unchanged. The subsequent
+r58 complete check and independent evidence checks stand on their own.
+
+This qualified run retained 0 actual test-preparation recovery pairs.
+An unobserved branch is not claimed as exercised. Separate controlled caller
+clock tests use actual Worker queries to verify one new paid recovery and
+cancellation after a second refusal; their controlled timing does not prove
+ordinary-host latency. See
+`tmp/learning-evidence-v4-qualification-2026-10-29-r58/context-preparation-verification.json`
+and `failed-r56-verification.json` in the same directory.
+
+
+Actual r58 outcome: seven accepted model calls/70000 recorded reservations in
+14.014957 seconds, one public search, then cancellation and reported stationary
+Stop with task_completed=false. The exact original query was
+`planar dance choreography body movement sequence in:readme`. The adapter
+reported two HTTP200 candidate responses with declared lengths512000 and379829
+bytes, both above its unchanged65536-byte response cap; neither was fully
+drained or retained as a source. No document was read or reviewed, and no
+candidate, trial or formal movement was produced. One failed finite search does
+not establish global absence of useful material, and model internal reasons
+for cancellation are not inferred.
+
+A separate cold probe decodes the original versioned Context archive through
+its typed protocol API, validates its digest and original declaration, and
+finds3 original search admissions with1 used:2 remained at that last Context.
+The same receipt reports24 model calls with6 used:18 remained before the final
+cancel call. These are historical balances; the task is now cancelled and none
+is a current allowance or permission to resume it. Its final offer contained
+only search_references/cancel_task; the review-gated research_choice overlay
+was absent. Raw sizes/outcomes and query guidance were present, but no explicit
+remaining-search balance was visible there. The public SDK and full-context CLI
+verify the complete cancelled history (CLI exit0), not task success.
+
+The real run therefore did not exercise successful-review duplicate expansion;
+that repair is supported by exact r55 reconstruction and the separately
+controlled Worker history. Next work is a versioned current Search/Cancel
+balance and finite-recovery view derived from a validated typed archive, with
+original failure/scope tests. Keep the exact model-selected query, old budgets
+and cancellation outcome; never auto-rewrite, auto-retry or fabricate relevance.
+See `actual-research-cancellation-diagnosis.json` and
+`actual-original-search-budget-verification.json` in the r58 evidence directory.
+
+
+### 2026-10-30 r59 — typed original research balances and finite recovery
+
+New tasks use model-view version40. When Search is offered without Review, the
+current offer exposes original search/model-call limits, used counts and checked
+remainders at the latest valid Reference Context. Context ID, source task/session,
+assembly time, archive version and complete original archive SHA accompany them.
+The balances remain historical, unauthenticated producer assertions, not current
+allowances, observation renewal or permission to resume a cancelled task. Missing,
+malformed or newer refused Context produces unknown budget rather than falling
+back to an older valid Context or manufacturing healthy zero usage.
+
+The existing protocol archive now supports reopening an exact canonical body
+against the whole original archive SHA. It reconstructs the same version1 envelope
+and delegates to existing bounded canonical/domain validation; existing encoding
+bytes remain unchanged. Capacity, altered digest, noncanonical and invalid usage
+are rejected. This adds an API within the existing codec, not a protocol version,
+new crate/dependency, producer authentication, source access or execution permit.
+The adapter obtains counters from this typed archive rather than interpreting
+positional JSON arrays. Existing local safety, scope and owner checks remain.
+
+The new recovery view distinguishes an unsuccessful finite retrieval from global
+source absence. It offers model-selected topic/field changes and explains the
+existing repository-size qualifier's units/limits while preserving the exact
+model-selected query, original budgets and cancellation option. No query rewrite,
+retrieval, extra admission or retry runs automatically. Data/model work remains
+outside control; Agents/models still own no device or actuator handle.
+
+A frozen regression reconstructs all7 actual r58 model inputs exactly as version39.
+Before its final cancellation, the typed original archive reports search3/used1/
+remaining2 and model24/used6/remaining18. Version40 exposes these in the previously
+missing Search/Cancel view at6596/8000
+estimated input tokens. The exact query and old search/cancel schemas remain.
+Tampered/rehashed offer balances and queries, changed packet bytes/digest, and a
+newer unavailable Context cannot substitute false or stale information. The old
+cancelled task is not resumed. A separate cold SDK probe decodes the original
+archive, binds its declaration and verifies exact new body restoration. Older
+profiles1–39 retain their original representations.
+
+The version40 default also passes the controlled real Worker reference review,
+fresh Context, Candidate/read_evidence/cancel offer, isolated trial and formal
+execution history. Its8 controlled decisions/80000 reservations and6 original cue
+Episodes are independently reopened. Controlled models/sources are not evidence
+of actual autonomous learning. Earlier r56/r57 failed qualifications and the r58
+qualified test-preparation correction remain unchanged; current Context delivery
+and that retry fixture retain their original production limits and implementation.
+
+Qualification: 2675 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1007 compiled inputs,
+1450 frozen inputs and4 live/saved entry programs are pinned, as are all
+helper sources and original r48–r58 archives (including failed checks).
+
+Exactly one new real DeepSeek task ran: 17 recorded requests,
+17 accepted decisions, 170000
+recorded reservations and 4 paid source reads. Process
+exit=2, elapsed=43.090178s,
+timeout=False. Recorded positive counters:
+{"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 1, "task_completed": 0, "trial_passed": 0}.
+Independent source-read association:
+`{"delivered_available_slices":4,"reads":4,"verified":true}`.
+Independent source-review association:
+`{"paid_selections":1,"retained":1,"verified":true}`.
+Full-context public CLI replay exit=2.
+These scopes are reported separately from task success, source understanding
+and learned movement. Details:
+`tmp/learning-evidence-v4-qualification-2026-10-30-r59/actual-strict-tools-diagnosis.json`.
+Next: Implement a bounded reversible representation of the post-read_evidence candidate frontier, preserving exact evidence bytes, source identity, original task allowances and safety gates. Regress all17 original inputs and the8514/8000 refused frontier offline before a separately qualified fresh task; never resume or retry this exhausted task. Then require grounded candidate, isolated trial/revision, exact passing-revision formal execution and cross-task effects.
+
+The full vision remains active: genuinely grounded creation, feedback revision,
+exact passing-revision formal execution, measured cross-task effects, video,
+training, more bodies, actual hardware and other unmet requirements still need
+their own implementation and acceptance. Finite task/tool success is not AGI.
+
+
+r59 actual frontier supplement: all17 original normalized inputs are exactly
+reconstructed by an offline append-only source-copy probe, with zero new model
+calls/reservations or execution. The next Candidate/read_evidence/cancel request
+constructs successfully but measures34055 normalized bytes and8514 estimated
+tokens against the unchanged8000 limit, and is never admitted. The final evidence
+read returns512/4213 bytes of Reference JSON beginning with embedded document
+text; there is no next accepted input proving delivery. Full-context public CLI
+replay remains Binding; independent source-read/review associations pass within
+their separate scopes. The quote concerns Rythm.js CSS translateX shake settings;
+the proposed mobile-base mapping is model interpretation, not measured movement,
+video understanding, training or physical learning. No candidate, trial or formal
+execution occurred. Preserve this failed boundary and all original artifacts.
+See actual-frontier-capacity-diagnosis.json in the r59 qualification directory.
+
+
+### 2026-10-30 r60 — lossless evidence pairs and typed reviewed-reference read progress
+
+New tasks use model-view version41. Repeated historical field/value pairs are
+represented by at most64 indexed pairs with an explicit format legend. A byte-exact
+Reference JSON prefix may refer to the existing bounded literal source message;
+UTF-8 boundaries and JSON escaping are preserved. Restoration rejects unknown or
+duplicate references, collisions, invalid lengths, altered source text, excess
+depth and changed original frame SHA. The resulting historical messages restore
+exactly before existing literal/shared-metadata decoding and source checks. This
+is reversible model representation, not dropped evidence, payload authorization,
+source authentication, current observation, extra budget or physical authority.
+Only a representation strictly smaller than its original is retained.
+
+The frozen regression reconstructs all17 original r59 requests exactly as version40.
+Its next Candidate/read_evidence/cancel request remains an original refused
+8514/8000 input. Version41 admits the corresponding offline view at
+7925/8000 estimated tokens with unchanged tools,
+task allowances and source selections. An independent decoder restores the exact
+original frame, literal JSON prefix and all historical messages against original
+r59 files/digests. No old task is resumed and no model call/reservation occurs in
+this regression. Capacity remains a real limit, not a guaranteed task headroom.
+
+The earlier read-progress parser only accepted legacy FetchedLearningReference
+JSON. A reviewed excerpt instead carries SelectedLearningReference and a typed
+LearningReferenceReview inside its retained envelope. Version41 separately checks
+those types, exact quote membership, source/document identity, original Context,
+manifest, query charges, time bounds and returned UTF-8 range. It then derives the
+next native selector from the contiguous returned prefix: the original r59 next
+offer advertised offset0 after512 returned bytes; the new offer advertises512.
+The original512-byte read and all old offers remain untouched. Complete returned
+ranges are not model consumption, understanding, an untruncated external source
+or permission. Versions1–40 retain their recorded representations and legacy
+progress interpretation. No worker/device/control path, crate, dependency or
+protocol version changes.
+
+Qualification: 2680 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1010 compiled and1453 frozen
+inputs, four live/saved entry programs, verification sources, original r48–r59
+archives and earlier failed qualifications are pinned. Controlled Worker review,
+fresh Context, candidate/trial/formal history and six separate original cue
+Episodes are independently checked; controlled models are not real learning.
+
+Exactly one new bounded real DeepSeek task: 20 recorded requests,
+20 accepted decisions and
+200000 recorded reserved tokens. Process exit
+2, timeout=False, elapsed
+52.258220s. Recorded positive outcome counters:
+{"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 1, "task_completed": 0, "trial_passed": 0}.
+Independent read association:
+`{"delivered_available_slices":2,"reads":2,"verified":true}`.
+Independent review association:
+`{"paid_selections":1,"retained":1,"verified":true}`.
+Full-context public CLI replay exit=2.
+These scopes remain separate from semantic source usefulness, autonomous learning,
+model understanding, formal simulation and physical success. Original records,
+including failures or missing next-input evidence, remain intact.
+Actual diagnosis: tmp/learning-evidence-v4-qualification-2026-10-30-r60/actual-strict-tools-diagnosis.json.
+Next: Repair the Candidate decision view so original validated reviewed-reference identity, completed returned ranges and distinct artifact/excerpt/source digest roles remain explicit after reading; supply no candidate/query or new allowance. Independently isolate and repair the full Context/evidence SDK and public CLI Binding failure without rewriting old results. Regress the20 original r60 inputs, cancellation and all source/identity substitutions, then separately qualify a fresh bounded task. Continue useful movement grounding, model-created candidate, isolated trial/revision, exact passing-revision formal execution and measured cross-task effects; never resume cancelled r60.
+
+The full vision stays active. Grounded creative motion, real feedback revision,
+exact passing-revision formal execution, measurable cross-task effects, video,
+training, more bodies, real cameras and physical hardware require their own
+implementation and acceptance. A finite task is not an AGI acceptance test.
+
+
+r60 actual outcome supplement: the one real task ended after20 accepted decisions
+and200000 reserved tokens,52.258220s, without timeout. It performed one search,
+two pinned source reads, one quoted review, eight available Reference-record reads,
+one refused read and explicit cancellation. The8 slices exactly cover3964 bytes,
+with original offsets0,512,1024,1536,2048,2560,3072,3584; every next offered native
+selector advances correctly and no further native read is listed after complete
+coverage. Original bytes, record SHA and all next model inputs are preserved.
+This actual branch no longer terminates at the first evidence-capacity boundary.
+
+The source is Bailando README prose about temporal coherence; the triangle/zigzag
+mobile-base adaptation is a model interpretation, not measured movement, a new
+policy or proof of understanding. After full record coverage the model proposed
+a foreign source digest (matching neither the retained record, selected excerpt
+nor complete external document digest). The owner returned SourceUnavailable
+with no evidence/motion; the model then cancelled. stopped=true, stationary=true,
+task_completed=false. Its internal reason and the foreign digest's origin are
+not established. No candidate, isolated trial or formal execution occurred.
+
+The selected excerpt identity is literal in input09 and once in a later slice,
+but is absent as a literal reference_id in current Candidate offers after full
+coverage; source_stage also becomes unknown after the first read. This is an
+observed presentation gap, not proof of why the model cancelled. Repair must
+preserve independently validated identity and digest roles without manufacturing
+candidate cues, query choices, source usefulness, authority or additional budget.
+
+Closed model/source-read/source-review SDK checks pass within their separate
+scopes. Full Context/evidence public CLI replay remains Binding. A separate cold
+public SDK probe using all4 original Contexts,9 original evidence outcomes and1
+Memory outcome also returns Binding. Exact returned-byte/next-selector checks do
+not establish that complete delivery/association contract. The failure remains
+unresolved and unmodified for the next implementation; this is not full end-to-end
+acceptance. Earlier offline helper assumptions about the foreign digest and cancel
+schema, and the first standalone probe build failure, remain retained with their
+corrected helper versions; none caused a provider retry or changed original data.
+
+See actual-reference-progress-verification.json, actual-reference-identity-diagnosis.json
+and actual-context-delivery-verification.json in the r60 qualification directory.
+
+
+### 2026-10-30 r61 — complete-reply delivery proof and retained Candidate identity
+
+The r60 binding failure is isolated in an append-only frozen-source inspection:
+all8 prepared evidence replies are present exactly in their next accepted input,
+but the old checker selects an optional compact projection absent from that input.
+Bounded source windows intentionally retain complete replies for unsupported
+progress formats. The corrected read_evidence delivery check accepts either the
+exact original full reply or its exact reversible compact view, with unchanged
+source checks, call identity and next-response acceptance. It does not add this
+fallback to Context/Memory, accept partial fields, rewrite records or resume tasks.
+The diagnostic's raw Context rows are not interpreted as Context API failures:
+that public path first derives the distinct Context decision projection.
+
+All146 original r60 model files are byte-exact in the regression fixture. Original
+root profile41,20 decisions and200000 historical reserved tokens remain unchanged.
+The full public SDK now verifies4 Contexts,9 evidence outcomes,8 available slices
+and1 Memory outcome. An independent cold public SDK probe and new qualified public
+CLI reopen those same cancelled originals; CLI exit=0.
+The old r60 SDK/CLI Binding outcomes remain preserved, and cancellation is still
+not success, understanding, new model work or physical execution. Changed content
+and foreign call identity continue to fail delivery proof.
+
+New tasks use model-view version42. The current source stage is derived from the
+newest checksum/domain-validated historical Context rather than a collapsed
+history frame. Candidate offers expose the typed reviewed excerpt's reference_id,
+a distinct Context-record SHA, original byte extent and checked returned ranges.
+The selected source is parsed through shared closed typed selection/review
+validation, including literal quote membership, trust flags and query/retention
+bounds. Missing, changed or newer refused Context cannot substitute stale identity.
+Returned record coverage is not model understanding, current source access,
+complete external-document selection, a renewed allowance or execution authority.
+No candidate cues or query are supplied; original tools and schemas are unchanged.
+Research-document selector guidance is omitted only from Candidate offers where
+those tools are absent; exact native Context selectors remain.
+
+The regression reconstructs all20 original r60 profile41 requests exactly. Each
+new profile42 historical message and tool set is unchanged; only current guidance
+and its versioned checksums differ. All20 current inputs remain within the original
+8000 limit, with maximum7987 estimated
+tokens. The older r59 first-evidence frontier also retains identity within the
+same bound at7940 estimated tokens. Resealed identity
+or artifact-digest substitutions, changed materials and newest refused Context
+are rejected or explicitly unknown. Earlier scoped capacity/static-check failures
+remain retained. Older1–41 views retain their exact recorded representations.
+
+Qualification: 2685 tests/61 groups, zero failed or ignored;
+format, workspace check, strict clippy, all-target tests, architecture metadata
+and protocol schema gates pass. 1015 compiled and1458 frozen
+inputs, four live/saved entry programs, helpers and original r48–r60 archives are
+pinned. Controlled Worker review/candidate/trial/formal and6 separate original cue
+Episodes are independently verified. No crate, dependency, protocol version,
+worker/device owner, control, authority or safety-path change is introduced.
+
+Exactly one fresh bounded real DeepSeek task: 12 recorded requests,
+12 accepted decisions and
+120000 recorded reserved tokens. Process exit
+2, timeout=False, elapsed
+27.779979s. Recorded positive counters:
+{"candidate_accepted": 0, "formal_verified": 0, "reference_retained": 0, "task_completed": 0, "trial_passed": 0}.
+Independent source-read association:
+`{"delivered_available_slices":3,"reads":3,"verified":true}`.
+Independent source-review association:
+`{"paid_selections":1,"retained":0,"verified":true}`.
+Full Context public CLI exit=0.
+Actual results and limitations remain separate from source usefulness, model
+understanding, learning, trial, formal execution and physical acceptance.
+Actual diagnosis: tmp/learning-evidence-v4-qualification-2026-10-30-r61/actual-strict-tools-diagnosis.json.
+Next: Implement a bounded current-tool and nonexecuting correction view that fits the original8000 limit after a schema rejection, while preserving complete native arguments, source bytes, feedback and replay. Make exact literal quotation (including Markdown) and the existing512 UTF-8 byte review bounds explicit; do not shorten/normalize a model quote, change a source/query, supply candidate cues, renew budgets or weaken membership. Regress all12 original r61 inputs and the8143-token refused frontier, plus previous Candidate identity/full-delivery controls. Then separately qualify one fresh task toward useful movement-source review, model-created candidate, isolated trial/revision, exact passing-revision formal execution and cross-task effects. Never resume ended r61.
+
+The full embodied-intelligence vision remains active. Source-grounded creative
+motion, feedback revision, exact passing-revision formal execution, measured
+cross-task effects, video/training, additional bodies, cameras and real hardware
+still need their respective implementation and acceptance. A finite success
+cannot establish AGI or the complete vision.
+
+
+r61 actual outcome supplement: the one new real task ended after12 accepted
+model decisions/120000 reserved tokens,27.779979s, process exit2 and no timeout.
+Three pinned source reads and one paid rejected reference review are independently
+associated with their original model inputs. The actual full Context public CLI
+now exits0 and verifies4 Contexts,0 Context-evidence reads and1 direct Memory read,
+as well as3 research reads and1 unretained review. No retained reference,
+candidate, trial, formal execution or learning result occurred. The new Candidate
+identity branch is exercised by frozen regressions and controlled Worker history,
+but this real task never reached that branch.
+
+The first review's287-byte quote omits Markdown emphasis present in the original
+selected source and is not a literal member. A diagnostic Markdown-removal check
+matches the phrase, but source/quote bytes were never normalized or replaced;
+the owner correctly returns QuotedTextNotInSelectedSource. The cited passage
+concerns Evolution Strategies, while the motion adaptation is unexecuted model
+interpretation, not measured choreography or a learned policy.
+
+After the required new Context, the model submits another review with647 quoted
+UTF-8 bytes against the existing512-byte limit. The tool name IS currently offered;
+its parameters are invalid. The local nonexecuting schema correction is retained,
+and no corresponding owner review query is dispatched. The generic correction
+reason does not establish an unavailable/unknown tool. Other review text remains
+within512 bytes. This distinction corrects an earlier live commentary inference.
+
+An append-only frozen-source probe reconstructs all12 original requests exactly,
+with no provider calls, reservations or execution. The next request constructs,
+but is32570 normalized bytes/8143 estimated tokens against the unchanged8000
+limit and is not admitted or sent. Its original rejected arguments and full
+expected-tool schema feedback remain intact. This later correction frontier was
+not covered by the earlier first-read/Candidate regressions. Source membership,
+quote limits, task allowance and refusal outcomes must not be weakened to fit.
+
+Next: keep current-tool/review-correction guidance bounded and explicit about
+literal Markdown-inclusive quotation and512 UTF-8 bytes; omit irrelevant tool
+hints or use a declared verifiable representation without dropping original
+records. Do not auto-shortcut quotes, choose sources/queries, supply candidate
+cues or resume this ended task. Require a fresh qualified task for any subsequent
+real model attempt, then genuine candidate/trial/revision/formal/transfer evidence.
+See actual-review-rejection-verification.json and actual-frontier-diagnosis.json
+in the r61 qualification directory.
+
+
+### 2026-10-30 r62：逐字审阅纠错与新的证据读取容量失败
+
+本轮默认视图为43。非执行的本地参数拒绝仍保存完整原生参数和原始反馈；模型视图中的重复工具约束用原工具名、schema SHA及整帧SHA作可逆引用。仅匹配原始完整约束时压缩，恢复后逐消息核对。当前审阅提示明确逐字保留Markdown与标点、引文/想法/身体改编各为1..512个UTF-8字节。最新本地拒绝也进入纠错提示；不会回退采用更早错误，不会截断或规范化模型引文，不会续期或增加预算。
+
+原r61的88个模型文件及12次原始输入逐一匹配；原下一次输入8143/8000，新视图为7953/8000。完整历史及工具约束准确恢复。篡改工具名、重复回合、重封校验值或伪造字节数均被行为测试拒绝。全工作区61组2688项测试零失败、零跳过，格式、编译、严格Clippy、协议和架构检查通过；公开SDK、独立命令入口及六段受控仿真Episode离线回放通过。这些是工程及受控证据，不证明真实任务已完成。
+
+固定代码后只运行一次新的真实DeepSeek任务，原24次调用和250000预留上限保持不变。实际21次请求、21次决策和21次反馈，210000预留，49.719428秒，进程退出2且未超时。三次搜索、七次原生资料读取后，序号17的审阅调用保留了2048字节的Bailando README段落，121字节引文逐字匹配；语义相关性仍未验证。资料包含特征提取、指标评估、训练及演示生成说明，不是已提取的动作轨迹、视频理解、训练结果或舞蹈执行证据。
+
+随后序号18的Context包含3924字节的审阅参考记录，序号19、20的调用按0、512偏移各读取512字节证据。下一次输入可构造，但32308规范化字节估算为8077，超过原8000限制，模型调用前拒绝。冻结代码的独立附加诊断逐一重建21次原始输入，未产生新预留或供应商调用，未恢复已结束任务。公开SDK核验21次决策、原始资料读取和审阅关联通过；完整Context公开命令入口退出2并返回Binding拒绝。独立完整SDK及原始解码器诊断显示，序号20的最后证据回执没有后续已接受的请求/响应，不能证明该段已被模型消费；原require_next约束正确拒绝，不补造消费记录或放宽校验。封存助手v1错误预期CLI退出0而失败，原脚本和失败日志保留，v2按实际拒绝事实记录。实际走到了候选阶段的来源身份提示，但没有提交类型化候选、没有试演、正式执行、新动作或学习成果。
+
+证据目录：`tmp/learning-evidence-v4-qualification-2026-10-30-r62/`，含`review-correction-verification.json`、`actual-strict-tools-verification.json`及`actual-evidence-frontier-verification.json`。下一步修复后续证据读取历史的容量，并核对完整任务剩余预算；保留原文、原生参数、来源和失败结果。目标继续为参考驱动的自主候选、隔离试演、反馈修正、准确版本正式执行及跨任务效果；视频、训练、更多身体、相机和实机仍需独立实施与验收。整体愿景保持未完成。
+
+
+### 2026-10-30 r63：候选调用预算、逐字片段复用与新的容量边界
+
+本轮默认视图为44，新增候选阶段的历史原始调用余额。最新类型化Context与原始调用序列必须一致；异常或失效Context不回退到旧余额，不补足次数。无失败情况下，候选→Context→试演→Context→正式执行至少需要五次调用；提示是历史信息，不授予权限，也不保证试演成功。原r62进入候选时剩五次，额外读取后只剩三次；新提示明确显示这一差额。
+
+历史证据片段仅在与现有原文JSON转义表示的对应字节范围完全相同、原偏移一致时使用可逆引用。记录仍保留完整原生参数、反馈与资料；全帧校验、UTF-8边界、长度/偏移上限、重复字段及篡改检查不放宽。原r62的157个模型文件、21次原始输入和终止位置保持不变；新表示将旧8077/8000输入降至7987/8000。旧任务没有复活，最后一段没有后续已接受输入这一事实保持不变。
+
+全工作区61组2691项测试零失败、零跳过，格式、编译、严格Clippy、协议及架构检查通过；1021个编译输入、1464个冻结输入和四个运行入口核对一致。公开SDK、独立命令入口、受控六段Episode及新预算/片段原始记录核验通过。独立验收曾因漏复制一个辅助脚本而停止；原失败日志保留，补齐已封存版本并核对引用依赖后，仅继续未完成检查。没有修改生产代码或重新运行真实任务。
+
+固定代码后只运行一次新的真实DeepSeek任务：17次请求、17次决策和17次反馈，170000预留，45.339187秒，退出2且未超时。一次搜索、六次资料读取后，序号12的审阅调用保留2048字节README摘录；引文逐字匹配，但语义相关性未验证。摘录讨论遗传算法的基因、编码、适应度及选择，不能当作已提取的舞蹈轨迹、视频理解或训练结果。
+
+序号13的Context包含4042字节参考记录；序号14、15、16的证据读取偏移分别为0、1024、2048，读取1024、1024、512字节。新调用预算分别显示剩余10、9、8次。下一次输入仍剩七次调用，但32176规范化字节估算为8045，超过原8000限制，在新供应商调用前被拒绝。冻结代码的只读诊断逐一重建17次原始输入，无新增模型调用、预留或执行。
+
+真实资料读取和审阅的公开SDK核验通过；完整Context公开命令入口退出2并返回Binding。原始解码器诊断确认四次Context和前两段证据准确进入后续已接受输入，最后一段没有下一次请求/响应，不能宣称已消费。另核对到：模型提出的movement_idea和body_adaptation在序号13输入仍可见，进入候选阶段的14至16输入后不可见。模型继续读取的内部原因未知，不能据此推断其动机。
+
+本轮没有类型化候选、试演、正式执行、新动作或学习证据。下一步保留有来源的原始审阅想法与身体改编作为候选工作材料，并在原预算内处理参考记录跨越原文字节范围后的容量；需明确区分模型解释、源资料及当前授权，不能通过截断、补写候选或续期制造成功。
+
+证据：`tmp/learning-evidence-v4-qualification-2026-10-30-r63/`中的`candidate-budget-verification.json`、`actual-strict-tools-verification.json`、`actual-candidate-budget-verification.json`及`review-working-material-visibility.json`。原始检查助手v1错误假定第三段也是1024字节，失败脚本和日志保留；v2绑定实际512字节及其原始范围。完整愿景、参考驱动创作、反馈修正、跨任务效果、视频、训练、更多身体、相机与实机继续保持未完成。
+
+
+### 2026-10-30 r64：候选工作材料、可逆字节表与真实取消
+
+本轮默认视图为45。仅在最新类型化Context与原始审阅调用、资料身份逐项一致且当前提供候选工具时，显示模型原来的movement_idea和body_adaptation；明确标为模型解释，不是源资料、候选或执行权限。历史字节表采用有界、可逆的四字节到五符号表示，原文及原生参数不变，恢复整帧校验不放宽。当前提示根部的execution_authority:false覆盖整份提示；仅省略其下完全相同的重复false，工具契约、访问和新鲜度字段保持不变。
+
+原r63的127个模型文件、17次原始输入及8045/8000终止位置逐一重建；新输入为31933规范化字节、7984/8000，完整历史可精确恢复。工作材料与原始模型调用及Context一致；改动字节表、重封伪造工作材料或提供失效最新Context均被拒绝。旧任务没有重启，原最后一段未证明消费这一事实保持。全工作区61组2695项测试零失败、零跳过，格式、编译、严格Clippy、协议和架构检查通过；1025个编译输入、1468个冻结输入及四个运行入口参与封存核对。公开SDK、命令入口及六段受控仿真记录独立核验通过。这些受控结果不代表真实任务已创作或学会动作。
+
+固定代码后只运行一次新的真实DeepSeek任务。实际10次请求、10次决策、10次反馈，100000预留，17.121559秒，进程退出2且未超时。序号4搜索后，序号6、7、8读取同一README的512、1536、2560偏移，各1024字节；序号9调用原生空参数cancel_task，回执stopped=true、stationary=true、task_completed=false。最大估算输入7489/8000，取消输入7481/8000；这次没有容量拒绝。没有审阅、类型化候选、试演、正式执行或新运动，因此真实任务未进入新增候选工作材料路径。
+
+公开SDK核验10次决策/反馈、三段实际资料交付及零次审阅关联；完整Context命令入口退出0，核对三次Context与一次直接Memory查询。此处是本轮取消历史的完整记录核验，不是任务成功、物理真值或学习证明。74个原始模型文件、18个原始Worker文件及独立副本保持不变。当前后端仍仅覆盖GitHub仓库/README；这次读取包括配置和进化算法介绍，不能作为已提取的动作轨迹或训练结果。
+
+取消时搜索、读取、审阅和取消工具仍全部提供，原三次搜索仅使用一次，仍有两次未用；原24次模型调用未耗尽。模型没有给出可观察的取消原因，不能据此推断其动机。检查到现有搜索余额提示仅在“提供搜索且不提供审阅”时显示；这次两者同时可用，当前提示没有明确列出原搜索余额。这是提示覆盖缺口，不能宣称已经解释或修复真实取消。下一步在既有边界内，为参考阶段的可选搜索补齐有来源的历史原额度和有限来源范围提示，不选择模型的查询、来源或动作，不强制继续，不放宽取消、原预算或最新Context校验。
+
+证据：`tmp/learning-evidence-v4-qualification-2026-10-30-r64/`中的`candidate-material-verification.json`、`actual-strict-tools-verification.json`、`actual-candidate-material-verification.json`及`actual-reference-options-verification.json`。完整愿景、可用动作资料、参考驱动候选、反馈修正、跨任务效果、视频、训练、更多身体、相机与实机继续保持未完成。
+
+
+### 2026-10-30 r65：参考阶段搜索余额与真实证据读取预算失败
+
+本轮默认视图为46。在参考阶段同时提供搜索与审阅时，新增原始最新类型化Context的历史搜索余额、Context身份、归档SHA与组装时间，并声明当前仅覆盖GitHub仓库/README及原单页/两候选配置。提示不验证当前权限、可用性或语义，不更新额度，不替模型选择查询或限制取消。失效或错误的最新Context保持未知，不回退采用更早余额。旧45及更早记录仍按原版本重开，原生工具契约和历史消息保持。
+
+原r64的74个模型文件、10次原始输入和原取消结果精确核对；新最高估算7680/8000，取消前输入7673/8000，原7481/8000取消输入未被改写。重封伪造余额、无效及被拒绝最新Context均被拒绝。全工作区61组2697项测试零失败、零跳过，模型适配模块393项通过；格式、编译、严格Clippy、协议、架构及独立验收通过。1028个编译输入、1471个冻结输入与四个运行入口参与封存核对。受控试演/正式执行记录不等于真实模型已学会动作。
+
+固定代码后只运行一次新的真实DeepSeek任务：21次请求、21次决策、21次反馈，210000预留，62.183192秒，退出2且未超时。实际三次搜索、三次资料读取、一次审阅；新增搜索余额提示出现在两次输入中，原始审阅想法与身体改编出现在五次候选阶段输入中。模型选择这些工具的内部原因未知，不能由单次任务归因于提示变化。原三次搜索及24次模型调用限制未增加。
+
+序号14审阅保留RoboMimic_Deploy README的2048字节片段（偏移1536，完整文档6898字节）。98字节引文逐字匹配“Charleston dance routine”表格行；原模型想法和身体改编有来源关联，但表格标题及部署介绍不是已提取的动作轨迹、视频理解、训练结果或语义理解证据。序号15的Context包含3801字节参考记录。序号16至20按0、512、1024、1536、2048偏移各读取512字节证据；五次候选输入中都保留原始工作材料，并显示原剩余调用8、7、6、5、4及无失败至少五次的完成路径。没有类型化候选、试演、正式执行、新运动或学习成果。
+
+下一次输入可构造，32555规范化字节估算为8139，超过原8000，在新供应商调用前被拒绝；此时剩三次调用，已少于候选→Context→试演→Context→正式执行的名义五次。冻结副本逐一重建21次原始输入，没有新预留、供应商调用或执行。最后片段跨越可复用的原文JSON前缀进入记录元数据，原来源、偏移及完整反馈不改写。
+
+公开SDK核验21次决策/反馈、三段实际资料读取和一次审阅关联。完整Context SDK与公开命令入口均保留Binding拒绝；原始解码器观察确认七次Context与前四段证据准确进入后续已接受输入，最后序号20没有下一次请求/响应，不能宣称已消费；也不据这次提前拒绝另行宣称完整Memory来源核验。159个原始模型文件、42个原始Worker文件及副本保持不变。
+
+首轮离线核验因300秒观察上限停止，原脚本和失败日志保留；确认进程已终止后，仅用同一固定程序在900秒只读观察上限下重新核验，原真实任务期限、调用和预算完全不变，没有重跑供应商。完整交付诊断首轮缺少源码副本而编译停止，失败脚本/日志保留；从本轮冻结源码补齐副本，仅增加两处观察日志，原require_next与校验逻辑保持。
+
+另核对到：证据工具上限4096字节，原示例及模型本次选择均为512。整份3801字节记录的无损尺寸原型保留原始LF，但当前原型仍大于8000；它使用构造回执，仅是非执行尺寸测算，不能作为有效请求、消费或执行证明。下一步先明确参考记录包装与当前创作材料的角色，并对照真实Worker契约证明完整包装读取不是候选提交前提；继续研究有界表示与完整路径调用成本，不能增加原预算、补写模型动作或复活旧任务。
+
+证据：`tmp/learning-evidence-v4-qualification-2026-10-30-r65/`中的`reference-alternatives-verification.json`、`actual-strict-tools-verification.json`、`actual-reference-alternatives-verification.json`、`actual-candidate-material-verification.json`及`actual-reference-budget-path-verification.json`。完整愿景、可用动作资料、参考驱动创作、反馈修正、跨任务效果、视频、训练、更多身体、相机与实机继续保持未完成。
+
+
+### 2026-10-30 r67：工程验收通过，真实创作仍因读取历史容量停止
+
+引用记录角色说明已实现为视图47，受控原始历史重建、防篡改及Worker候选→试演→精确修订正式执行契约通过。r66完整测试的一次原生延迟失败保留；r67只调整成功路径的非实时测试部署为启动前100毫秒，默认20毫秒拒绝、生产限制及原期限不变。重新61组2699项零失败、零跳过，格式、编译、严格Clippy、协议、架构和独立核验通过。旧Memory核验脚本对测试文件逐字不变的假设停止过，原失败及版本化差异核对均保留，没有因此调用供应商或改动生产代码。
+
+唯一真实任务16次调用、160000预留、36.434276秒，下一输入8198/8000被拒绝，未超时。实际两次搜索、八次读取25005字节README，前七段有后续已接受输入逐字交付，末段无下一请求/响应。SDK完整资料交付和公开命令入口保留Binding；116个模型文件、26个Worker文件及副本不变。无审阅、候选、试演、正式执行或新运动，候选角色新提示未被实际使用。
+
+下一步处理历史资料重复原文占用当前上下文的问题，并继续要求真正有用的动作来源、模型自主创作、反馈修正和跨任务效果。阶段A/B的受控契约不能代替真实创作成功；视频、训练、更多身体、相机和实机仍待独立验收，完整愿景保持未完成。证据：`tmp/learning-evidence-v4-qualification-2026-10-30-r67/actual-reference-capacity-path-verification.json`及该检查点完整验收记录。
+
+
+### 2026-10-30 r69：历史空搜索引用与真实任务取消
+
+默认视图48以原日志SHA、原时间、状态和完整零结果页生成可恢复的历史摘要；当前资料与原生工具不变。受控原r67超限输入从8198降至7888/8000，原任务不恢复，缺少后续响应的交付仍拒绝。r68全量2702通过、1失败且未调用供应商；r69仅修复既有cfg(test)矩阵对macOS已断开连接关闭的误报，并加强五种非法请求的ProtocolState断言。生产逻辑、权限和期限不变。
+
+全量61组2703项零失败、零跳过，所有工程与独立检查通过。一次真实DeepSeek任务23次调用、230000预留、52.817681秒后取消，输入最大7677/8000；十二次资料读取中五次重复既有范围，没有审阅、候选、试演、新动作或学习成果。公开SDK与完整命令入口核验五次Context、一次Memory及十二段资料关联；新空搜索引用在五个真实输入核验。完整文档消费、语义相关性及整体愿景仍未证明。165个原始模型文件、33个Worker文件与副本保持不变。
+
+下一步核对参考阶段资料选择及完整路径调用成本，推进有用来源、模型候选、试演修正、正式执行和跨任务效果。详见docs/audit-0.9-learning-context-model-projection.md及tmp/learning-evidence-v4-qualification-2026-10-30-r69/；视频、训练、更多身体、相机和实机继续未完成。

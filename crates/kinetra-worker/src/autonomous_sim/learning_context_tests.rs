@@ -24,6 +24,8 @@ fn held() -> (
         Reader {
             service,
             pending: None,
+            capture: None,
+            evidence: None,
         },
         started,
         release,

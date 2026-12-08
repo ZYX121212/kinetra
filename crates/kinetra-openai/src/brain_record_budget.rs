@@ -127,6 +127,16 @@ impl BrainBudgetHistory {
             {
                 return Err(BrainRecordError::Binding);
             }
+            if crate::brain::window::requires_tool(root)
+                && response
+                    .content
+                    .iter()
+                    .filter(|part| matches!(part, ContentPart::ToolCall(_)))
+                    .count()
+                    != 1
+            {
+                return Err(BrainRecordError::Binding);
+            }
             history.accept(&response, turn.decision, maximum)?;
             at = turn.decision.recorded_nanos();
         }

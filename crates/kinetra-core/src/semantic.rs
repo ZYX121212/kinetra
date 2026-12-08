@@ -62,3 +62,6 @@ pub use task::{
     MAX_TASK_VISIT_TARGETS, TaskContractError, TaskDeclaration, TaskIdentity, TaskLimits,
     VisitAndReturnGoal,
 };
+
+mod goal_observation;
+pub use goal_observation::{TaskGoalObservation, TaskGoalObservationError};

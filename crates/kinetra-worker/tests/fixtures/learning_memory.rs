@@ -85,6 +85,10 @@ impl Repository {
 }
 impl Drop for Repository {
     fn drop(&mut self) {
+        if std::thread::panicking() {
+            eprintln!("learning_memory_failure_repository={}", self.0.display());
+            return;
+        }
         let _ = fs::remove_dir_all(&self.0);
     }
 }
@@ -437,7 +441,15 @@ fn learning_context_memory_keeps_original_prepared_receipt_without_requerying_mi
         .iter()
         .find(|v| v["kind"] == "MemoryReply")
         .expect("original query");
-    assert_eq!(material["document"], memory["memory_query_archive"]);
+    assert_eq!(material["encoding"], "original-json-utf8-v1");
+    assert!(material.get("document").is_none());
+    let original_receipt: Value = serde_json::from_str(
+        material["document_json"]
+            .as_str()
+            .expect("original receipt JSON text"),
+    )
+    .expect("complete original receipt");
+    assert_eq!(original_receipt, memory["memory_query_archive"]);
     private(&path, &snapshot);
     assert_eq!(session.call(LearningSimCommand::Stop)["stopped"], true);
     assert!(session.child.wait().expect("reaped").success());
@@ -512,3 +524,6 @@ fn save_context_memory(
         );
     }
 }
+
+#[path = "learning_memory_evidence.rs"]
+mod evidence;

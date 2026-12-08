@@ -102,24 +102,31 @@ async fn context_versioned(
     let value: serde_json::Value = serde_json::from_str(&feedback).expect("JSON");
     assert_eq!(value["fresh_state_required"], true);
     assert_eq!(value["execution_authority"], false);
-    assert_eq!(
-        value["context_query"]["decision_view"]["missing_goal_observations"],
-        3
-    );
-    let entries = &value["context_query"]["decision_view"]["memory_entries"];
-    let has_history = if legacy {
-        entries
-            .as_str()
-            .expect("legacy readable history")
-            .contains("Historical")
+    if value["context_query"]["health"] == "Rejected" {
+        assert_eq!(value["context_query"]["reason"], "Expired");
+        assert!(value["context_query"]["packet"].is_null());
+        assert!(value["context_query"].get("decision_view").is_none());
+        assert!(value["context_query"]["ordinal"].as_u64().is_some());
     } else {
-        entries
-            .as_array()
-            .expect("structured readable history")
-            .iter()
-            .any(|e| e["kind"] == "Historical")
-    };
-    assert_eq!(has_history, historical);
+        assert_eq!(
+            value["context_query"]["decision_view"]["missing_goal_observations"],
+            3
+        );
+        let entries = &value["context_query"]["decision_view"]["memory_entries"];
+        let has_history = if legacy {
+            entries
+                .as_str()
+                .expect("legacy readable history")
+                .contains("Historical")
+        } else {
+            entries
+                .as_array()
+                .expect("structured readable history")
+                .iter()
+                .any(|e| e["kind"] == "Historical")
+        };
+        assert_eq!(has_history, historical);
+    }
     projection_failures(&raw, original, scope);
     f.conversation
         .submit_tool_result_recorded(
@@ -163,10 +170,10 @@ fn actual_context_model_worker_joint_history_requires_independent_queries_nested
     run(async {
         let (mut session, mut f, original, scope) = setup(&root).await;
         query(&mut f, &mut session, &original, scope, 0).await;
-        let historical = query(&mut f, &mut session, &original, scope, 1).await;
-        context(&mut f, &mut session, &original, scope, 2, historical).await;
-        context(&mut f, &mut session, &original, scope, 3, historical).await;
-        act(&mut f, &mut session, 4).await;
+        let reads = positive_history(&mut f, &mut session, &original, scope).await;
+        context(&mut f, &mut session, &original, scope, reads, true).await;
+        context(&mut f, &mut session, &original, scope, reads + 1, true).await;
+        act(&mut f, &mut session, reads + 2).await;
         session.close().await;
         f.journal
             .close(BrainJournalEnd::CallerReturned)
@@ -176,17 +183,9 @@ fn actual_context_model_worker_joint_history_requires_independent_queries_nested
         let original_copy = original.clone();
         let (close, records, queries, contexts) = tokio::task::spawn_blocking(move || {
             let (close, records, queries) = reopen(&copied, &original_copy);
-            let contexts = [6, 8]
+            let contexts = [2 * reads + 2, 2 * reads + 4]
                 .into_iter()
-                .map(|input| {
-                    ContextQueryArchive::read_from(
-                        &mut std::fs::File::open(
-                            copied.join(format!("worker/context-query-{input}.pb")),
-                        )
-                        .expect("independent context source"),
-                    )
-                    .expect("strict context archive")
-                })
+                .map(|input| delivered_context_archive(&copied, input))
                 .collect::<Vec<_>>();
             (close, records, queries, contexts)
         })
@@ -232,7 +231,7 @@ fn actual_context_model_worker_joint_history_requires_independent_queries_nested
         refuse_context_worker_mutations(
             &h, &close, &records, &original, scope, &queries, &contexts,
         );
-        replay(&f, 5, 12).await;
+        replay(&f, reads + 3, 2 * reads + 8).await;
         references::refuse_resealed_nested_reference(
             &f, &close, &records, &original, scope, &queries, &contexts,
         );
@@ -241,6 +240,37 @@ fn actual_context_model_worker_joint_history_requires_independent_queries_nested
         );
     });
     std::fs::remove_dir_all(root).expect("owned root after process reap");
+}
+async fn positive_history(
+    f: &mut Fixture,
+    session: &mut Session,
+    original: &TaskDeclaration,
+    scope: MemoryScope,
+) -> u16 {
+    for index in 1..4 {
+        if query(f, session, original, scope, index).await {
+            return index + 1;
+        }
+        let recorded = f.read(&format!("attempt-{index:02}-tool-result.json"));
+        let value: Value = serde_json::from_str(
+            recorded.payload()["original_result"]
+                .as_str()
+                .expect("original result"),
+        )
+        .expect("original projection");
+        assert_eq!(value["memory_query"]["health"], "Rejected");
+        assert_eq!(value["memory_query"]["reason"], "Expired");
+        assert!(
+            value["memory_query"]["wall_elapsed_nanos"]
+                .as_u64()
+                .expect("original elapsed")
+                >= 100_000_000
+        );
+        if index < 3 {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+    }
+    panic!("four original paid reads did not produce required historical source");
 }
 fn refuse_context_worker_mutations(
     history: &BrainClosedHistory,
@@ -251,12 +281,26 @@ fn refuse_context_worker_mutations(
     queries: &[MemoryQueryArchive],
     contexts: &[ContextQueryArchive],
 ) {
+    let context_input = records
+        .iter()
+        .find_map(|r| match r.event() {
+            E::Input { bytes, .. } if bytes == b"context\n" => Some(r.input_index()),
+            _ => None,
+        })
+        .expect("original Context input");
+    let invoke_input = records
+        .iter()
+        .find_map(|r| match r.event() {
+            E::Input { bytes, .. } if bytes.starts_with(b"invoke-once ") => Some(r.input_index()),
+            _ => None,
+        })
+        .expect("original physical input");
     for case in 0..6 {
         let changed = records
             .iter()
             .map(|r| {
                 let mut event = r.event().clone();
-                if r.input_index() == 6 {
+                if r.input_index() == context_input {
                     match &mut event {
                         E::Response {
                             bytes,
@@ -278,7 +322,7 @@ fn refuse_context_worker_mutations(
                         _ => {}
                     }
                 }
-                if r.input_index() == 11
+                if r.input_index() == invoke_input
                     && case == 5
                     && let E::Input { bytes, .. } = &mut event
                 {
@@ -368,11 +412,7 @@ fn actual_context_only_model_history_preserves_unknown_scene_and_does_not_invent
         let original_copy = original.clone();
         let (close, records, queries, archive) = tokio::task::spawn_blocking(move || {
             let (close, records, queries) = reopen(&copied, &original_copy);
-            let context = ContextQueryArchive::read_from(
-                &mut std::fs::File::open(copied.join("worker/context-query-2.pb"))
-                    .expect("independent context file"),
-            )
-            .expect("strict original Context");
+            let context = delivered_context_archive(&copied, 2);
             (close, records, queries, context)
         })
         .await
@@ -412,6 +452,27 @@ pub(super) fn projection_contract(raw: &str, original: &TaskDeclaration, scope: 
     );
     let compact: Value = serde_json::from_str(&current).expect("current projection");
     let old_typed: Value = serde_json::from_str(&typed_v2).expect("old typed projection");
+    if compact["context_query"]["health"] == "Rejected" {
+        assert_eq!(compact["context_query"], old_typed["context_query"]);
+        for projected in [&current, &typed_v2, &legacy] {
+            assert!(
+                crate::context_feedback::projected_context_matches(raw, original, scope, projected)
+                    .expect("exact explicit refusal projection")
+            );
+        }
+        let mut forged = compact.clone();
+        forged["context_query"]["health"] = json!("Available");
+        assert!(
+            !crate::context_feedback::projected_context_matches(
+                raw,
+                original,
+                scope,
+                &forged.to_string()
+            )
+            .unwrap_or(false)
+        );
+        return;
+    }
     assert_shared_world(&compact, &old_typed);
     let old: Value = serde_json::from_str(&legacy).expect("original projection");
     assert_eq!(
@@ -523,11 +584,7 @@ fn actual_old_projection(projection: TestProjection) {
             .await
             .expect("original close");
         let (close, records, queries) = reopen(&f.directory, &original);
-        let context = ContextQueryArchive::read_from(
-            &mut std::fs::File::open(f.directory.join("worker/context-query-6.pb"))
-                .expect("original query"),
-        )
-        .expect("independent canonical query");
+        let context = delivered_context_archive(&f.directory, 6);
         assert_eq!(
             history(&f)
                 .verify_worker_context_observations(
@@ -634,4 +691,25 @@ fn actual_saved_expired_reads_keep_unavailable_context_without_inventing_histori
     println!(
         "context_typed_original_unavailable actual_saved_worker=true expired_reads=2 no_invented_historical_entries=true complete_v2_v3_projection=true no_new_query=true provider=none"
     );
+}
+
+/// Selects actual original delivery; a prepared archive alone is not delivery evidence.
+pub(super) fn delivered_context_archive(root: &std::path::Path, input: u16) -> ContextQueryArchive {
+    let prepared = ContextQueryArchive::read_from(
+        &mut std::fs::File::open(root.join(format!("worker/context-query-{input}.pb")))
+            .expect("independent prepared Context"),
+    )
+    .expect("canonical prepared Context");
+    match std::fs::File::open(root.join(format!("worker/context-expired-{input}.pb"))) {
+        Ok(mut file) => {
+            let delivered = ContextQueryArchive::read_from(&mut file)
+                .expect("canonical actual Context refusal");
+            prepared
+                .verify_delivery_expiry(&delivered)
+                .expect("original request and charge binding");
+            delivered
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => prepared,
+        Err(error) => panic!("actual Context delivery source: {error}"),
+    }
 }

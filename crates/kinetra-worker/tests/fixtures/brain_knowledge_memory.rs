@@ -177,7 +177,7 @@ fn actual_knowledge_publication_cross_task_query_correction_revocation_and_delet
     let old = fixture.record();
     assert_eq!(old.evidence(), MemoryEvidence::UnverifiedSummary);
     let mut reader = memory_reader(&fixture.repository);
-    let initial = memory_query(&mut reader, "knowledge-v1");
+    let initial = delivered_memory_query(&mut reader, "knowledge-v1");
     assert_eq!(
         response(&initial)
             .hits()
@@ -213,7 +213,7 @@ fn actual_knowledge_publication_cross_task_query_correction_revocation_and_delet
     assert!(
         matches!(context_memory::packet(&revoked).memory().entries(),[kinetra_core::ContextMemoryEntry::Excluded {revision,..}] if *revision==old.revision())
     );
-    let updated = memory_query(&mut reader, "knowledge-v1");
+    let updated = delivered_memory_query(&mut reader, "knowledge-v1");
     assert_eq!(
         response(&updated)
             .hits()
@@ -223,7 +223,7 @@ fn actual_knowledge_publication_cross_task_query_correction_revocation_and_delet
     );
     let recovery = check_source_restore_and_stale(&fixture, &current, &mut reader);
     remove_knowledge(&fixture, &current);
-    let removed = memory_query(&mut reader, "knowledge-v1");
+    let removed = delivered_memory_query(&mut reader, "knowledge-v1");
     assert!(
         response(&removed)
             .hits()
@@ -333,14 +333,14 @@ fn check_source_restore_and_stale(
     let source = warehouse_path(&fixture.repository, &current.sources()[0], "task");
     let original = std::fs::read(&source).expect("original independent anchor");
     std::fs::remove_file(&source).expect("actual source loss");
-    let missing = memory_query(reader, "knowledge-v1");
+    let missing = delivered_memory_query(reader, "knowledge-v1");
     assert_eq!(response(&missing).exclusions().source_missing, 1);
     std::fs::write(&source, &original).expect("restore exact original bytes");
-    let unsafe_restore = memory_query(reader, "knowledge-v1");
+    let unsafe_restore = delivered_memory_query(reader, "knowledge-v1");
     assert_eq!(response(&unsafe_restore).exclusions().source_corrupt, 1);
     std::fs::set_permissions(&source, std::fs::Permissions::from_mode(0o600))
         .expect("restore original private source mode");
-    let restored = memory_query(reader, "knowledge-v1");
+    let restored = delivered_memory_query(reader, "knowledge-v1");
     assert_eq!(
         response(&restored)
             .hits()

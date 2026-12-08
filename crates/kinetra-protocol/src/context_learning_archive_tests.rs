@@ -265,3 +265,46 @@ impl Write for Broken {
 fn learning_context_archive_io_failure_never_constructs_a_successful_record() {
     assert!(matches!(fixture().write_to(&mut Broken), Err(Error::Io(_))));
 }
+
+#[test]
+fn historical_body_reopen_requires_whole_original_digest_and_preserves_bytes() {
+    let record = fixture();
+    let bytes = record.encode().expect("encode");
+    let (_, digest) = LearningContextArchive::decode_with_digest(&bytes).expect("original");
+    let reopened =
+        LearningContextArchive::decode_body_with_digest(&bytes[48..], digest).expect("exact body");
+    assert_eq!(reopened, record);
+    assert_eq!(reopened.encode().expect("encode"), bytes);
+    assert_eq!(reopened.freshness(), ContextArchiveFreshness::Historical);
+    assert!(matches!(
+        LearningContextArchive::decode_body_with_digest(&bytes[48..], [0; 32]),
+        Err(Error::Checksum)
+    ));
+    let changed = rewritten(&bytes, |v| v["usage"][5] = serde_json::json!(2));
+    assert!(matches!(
+        LearningContextArchive::decode_body_with_digest(&changed[48..], digest),
+        Err(Error::Checksum)
+    ));
+}
+#[test]
+fn historical_body_reopen_rejects_noncanonical_and_oversized_material() {
+    let bytes = fixture().encode().expect("encode");
+    let mut body = bytes[48..].to_vec();
+    body.push(b' ');
+    let changed = rebody(&bytes, &body);
+    let digest = Sha256::digest(&changed).into();
+    assert!(LearningContextArchive::decode_body_with_digest(&body, digest).is_err());
+    let invalid = rewritten(&bytes, |v| v["usage"][5] = serde_json::json!(4));
+    assert!(
+        LearningContextArchive::decode_body_with_digest(
+            &invalid[48..],
+            Sha256::digest(&invalid).into()
+        )
+        .is_err()
+    );
+    let oversized = vec![0; MAX_CONTEXT_ARCHIVE_BYTES - 47];
+    assert!(matches!(
+        LearningContextArchive::decode_body_with_digest(&oversized, [0; 32]),
+        Err(Error::Capacity)
+    ));
+}

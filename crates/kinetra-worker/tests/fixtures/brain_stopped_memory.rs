@@ -89,7 +89,7 @@ fn registered_stopped_memory_actual_operator_and_foreign_task_query_keep_origina
         reader.prefix(0).origin().declaration().identity(),
         record.sources()[0].task()
     );
-    let query = memory_query(&mut reader, "stopped-motion-v1");
+    let query = delivered_memory_query(&mut reader, "stopped-motion-v1");
     assert_eq!(
         response(&query)
             .hits()
@@ -143,28 +143,28 @@ fn registered_stopped_memory_cache_withdraws_each_missing_corrupt_or_ambiguous_s
         let path = fixture.path(suffix);
         let bytes = std::fs::read(&path).expect("current source");
         std::fs::remove_file(&path).expect("source lost");
-        let missing = memory_query(&mut reader, "stopped-motion-v1");
+        let missing = delivered_memory_query(&mut reader, "stopped-motion-v1");
         assert_eq!(
             response(&missing).exclusions().source_missing,
             1,
             "{suffix}"
         );
         private_write(&path, b"corrupt original source");
-        let corrupt = memory_query(&mut reader, "stopped-motion-v1");
+        let corrupt = delivered_memory_query(&mut reader, "stopped-motion-v1");
         assert_eq!(
             response(&corrupt).exclusions().source_corrupt,
             1,
             "{suffix}"
         );
         private_write(&path, &bytes);
-        let restored = memory_query(&mut reader, "stopped-motion-v1");
+        let restored = delivered_memory_query(&mut reader, "stopped-motion-v1");
         assert_eq!(
             response(&restored).hits().expect("fresh recheck").records(),
             snapshot.records()
         );
     }
     private_write(&fixture.path("world"), b"ambiguous format");
-    let ambiguous = memory_query(&mut reader, "stopped-motion-v1");
+    let ambiguous = delivered_memory_query(&mut reader, "stopped-motion-v1");
     assert_eq!(response(&ambiguous).exclusions().source_corrupt, 1);
     std::fs::remove_file(fixture.path("world")).expect("remove ambiguity");
     stop(reader);
@@ -214,7 +214,7 @@ fn registered_stopped_memory_tombstone_survives_cold_query_and_refuses_reinserti
         .publish(snapshot.generation(), &removed)
         .expect("atomic deletion");
     drop(store);
-    let query = memory_query(&mut reader, "stopped-motion-v1");
+    let query = delivered_memory_query(&mut reader, "stopped-motion-v1");
     assert!(
         response(&query)
             .hits()
@@ -224,7 +224,7 @@ fn registered_stopped_memory_tombstone_survives_cold_query_and_refuses_reinserti
     );
     stop(reader);
     let mut cold = memory_reader(&fixture.repository);
-    let query = memory_query(&mut cold, "stopped-motion-v1");
+    let query = delivered_memory_query(&mut cold, "stopped-motion-v1");
     assert!(
         response(&query)
             .hits()

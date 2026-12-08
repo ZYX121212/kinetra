@@ -160,6 +160,18 @@ fn rejected_timing_reports_current_body_bounds_and_hold_occupancy_without_refund
     assert_eq!(guidance["segments"][1]["minimum_linear_ms"], 800.0);
     assert_eq!(guidance["segments"][1]["minimum_angular_ms"], 2800.0);
     assert_eq!(guidance["segments"][1]["necessary_transit_ms"], 2800.0);
+    assert_eq!(
+        rejected["candidate_feasibility"]["transit_shortfall_cues"],
+        json!([1])
+    );
+    assert_eq!(
+        rejected["candidate_feasibility"]["duration_lower_bound_ms"],
+        6200.0
+    );
+    assert_eq!(
+        rejected["candidate_feasibility"]["lower_bound_exceeds_task"],
+        false
+    );
     proposal.cues[1].arrive_ms = 2200;
     let overlap = session.call(LearningSimCommand::Candidate { proposal });
     assert!(
@@ -355,4 +367,146 @@ fn current_model_reservation_is_not_confused_with_future_required_calls() {
     println!(
         "learning_continuation_model actual_worker=true current_reservation_retained=true insufficient_future=stopped_before_motion last_call=24 formal_complete=true no_budget_extension=true provider=none"
     );
+}
+
+fn candidate_wire(session: &mut Session, proposal: DanceCandidateInput) -> (String, Value) {
+    let command = encode_learning_sim_command(LearningSimCommand::Candidate { proposal })
+        .expect("bounded candidate");
+    let input = session.input.as_mut().expect("input");
+    writeln!(input, "{command}").expect("command");
+    input.flush().expect("flush");
+    let mut raw = String::new();
+    session
+        .output
+        .read_line(&mut raw)
+        .expect("original Worker reply");
+    let reply = serde_json::from_str(&raw).expect("complete original reply");
+    (raw, reply)
+}
+fn retain_feasibility(session: &Session, proposal: &DanceCandidateInput, body: &Value, raw: &str) {
+    let Some(path) = std::env::var_os("KINETRA_LEARNING_FEASIBILITY_EVIDENCE") else {
+        return;
+    };
+    let path = std::path::PathBuf::from(path);
+    fs::create_dir(&path).expect("exclusive evidence");
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).expect("private");
+    let source = std::path::Path::new(
+        session.original["evidence_directory"]
+            .as_str()
+            .expect("original source"),
+    );
+    for entry in fs::read_dir(source).expect("source files") {
+        let entry = entry.expect("entry");
+        fs::copy(entry.path(), path.join(entry.file_name())).expect("original source bytes");
+    }
+    for (name,bytes) in [("bootstrap.json",serde_json::to_vec(&session.original).expect("bootstrap")),("submitted.json",serde_json::to_vec(proposal).expect("actual input")),("body.json",serde_json::to_vec(body).expect("actual body")),("rejected.wire.json",raw.as_bytes().to_vec()),("descriptor.json",serde_json::to_vec(&json!({"actual_worker":true,"actual_provider":false,"original_captured_cues":true,"reference_rebound_to_offline_fixture":true,"new_motion":false,"model_calls":0,"candidate_charges":1})).expect("scope"))] {fs::write(path.join(name),bytes).expect("retain");}
+    for entry in fs::read_dir(path).expect("private files") {
+        fs::set_permissions(
+            entry.expect("entry").path(),
+            fs::Permissions::from_mode(0o600),
+        )
+        .expect("private file");
+    }
+}
+#[test]
+fn actual_rejected_cues_report_original_radial_and_total_time_bounds_without_repair() {
+    let fixture: Value =
+        serde_json::from_str(include_str!("learning_rejected_candidate_actual.json"))
+            .expect("captured original cues");
+    let mut proposal: DanceCandidateInput =
+        serde_json::from_value(fixture["proposal"].clone()).expect("captured typed proposal");
+    let mut session = Session::new();
+    let body = session.call(LearningSimCommand::Body);
+    proposal.reference_id = session.prepare().reference_id;
+    let original = proposal.clone();
+    let (raw, rejected) = candidate_wire(&mut session, proposal.clone());
+    assert!(
+        rejected["reason"]
+            .as_str()
+            .expect("reason")
+            .contains("OutsideBodyRange(1)")
+    );
+    let guidance = &rejected["candidate_feasibility"];
+    assert_eq!(guidance["profile"], "planar-necessary-feasibility-v1");
+    assert_eq!(guidance["execution_authority"], false);
+    assert_eq!(guidance["necessary_not_sufficient"], true);
+    assert_eq!(guidance["trial_required"], true);
+    assert_eq!(guidance["radius_mm"], body["radius_mm"]);
+    assert_eq!(guidance["declared_duration_ms"], body["duration_ms"]);
+    assert_eq!(guidance["out_of_radius_cues"], json!([1, 2, 3]));
+    assert_eq!(guidance["transit_shortfall_cues"], json!([1, 2, 3, 4]));
+    assert!(
+        (guidance["geometry"][1][1].as_f64().expect("radius") - 180.0_f64.hypot(180.0)).abs()
+            < 1e-9
+    );
+    assert_eq!(guidance["duration_lower_bound_ms"], 12320.0);
+    assert_eq!(guidance["lower_bound_exceeds_task"], true);
+    assert_eq!(guidance["duration_matches_task"], true);
+    assert_eq!(guidance["final_release_ms"], 8000);
+    assert_eq!(guidance["ends_at_home"], true);
+    assert_eq!(guidance["cue_count"], 5);
+    assert_eq!(guidance["distinct_nonhome_targets"], 4);
+    assert_eq!(proposal, original);
+    assert_eq!(rejected["proposal_rejected"], true);
+    assert_eq!(rejected["executed"], false);
+    assert_eq!(rejected["status"]["candidates"], 1);
+    assert_eq!(rejected["status"]["model_calls"], 0);
+    assert_eq!(rejected["status"]["motions"], 0);
+    assert_eq!(rejected["status"]["trials"], 0);
+    assert_eq!(session.call(LearningSimCommand::Stop)["stopped"], true);
+    assert!(session.child.wait().expect("reap").success());
+    retain_feasibility(&session, &proposal, &body, &raw);
+    println!(
+        "learning_feasibility actual_worker=true captured_cues_only=true offline_reference=true original_radius_mm=250 rejected_cues=1,2,3 transit_shortfalls=1,2,3,4 duration_lower_bound_ms=12320 original_duration_ms=8000 no_repair=true original_candidate_charge=1 models=0 motions=0 provider=false"
+    );
+}
+#[test]
+fn necessary_checks_do_not_grant_reference_binding_or_candidate_acceptance() {
+    let mut session = Session::new();
+    let valid = session.prepare();
+    let mut foreign = valid.clone();
+    foreign.reference_id = "0".repeat(64);
+    let rejected = session.call(LearningSimCommand::Candidate { proposal: foreign });
+    let guide = &rejected["candidate_feasibility"];
+    assert_eq!(guide["out_of_radius_cues"], json!([]));
+    assert_eq!(guide["transit_shortfall_cues"], json!([]));
+    assert_eq!(guide["lower_bound_exceeds_task"], false);
+    assert_eq!(guide["duration_lower_bound_ms"], 3800.0);
+    assert_eq!(guide["execution_authority"], false);
+    assert_eq!(rejected["proposal_rejected"], true);
+    assert_eq!(rejected["executed"], false);
+    assert_eq!(rejected["status"]["candidate_revision"], 0);
+    assert_eq!(rejected["status"]["candidates"], 1);
+    let accepted = session.call(LearningSimCommand::Candidate { proposal: valid });
+    assert_eq!(accepted["candidate_accepted"], true);
+    assert_eq!(accepted["status"]["task_completed"], false);
+    assert_eq!(accepted["status"]["candidates"], 2);
+    assert_eq!(accepted["status"]["motions"], 0);
+    assert_eq!(session.call(LearningSimCommand::Stop)["stopped"], true);
+}
+#[test]
+fn original_duration_and_minimum_cues_are_reported_without_retiming_or_inserting_targets() {
+    let mut session = Session::new();
+    let valid = session.prepare();
+    let mut longer = valid.clone();
+    longer.cues[2].arrive_ms = 7900;
+    let rejected = session.call(LearningSimCommand::Candidate { proposal: longer });
+    let guide = &rejected["candidate_feasibility"];
+    assert_eq!(guide["declared_duration_ms"], 8000);
+    assert_eq!(guide["final_release_ms"], 8100);
+    assert_eq!(guide["duration_matches_task"], false);
+    assert_eq!(rejected["proposal_rejected"], true);
+    let mut shorter = valid;
+    shorter.cues.remove(1);
+    let rejected = session.call(LearningSimCommand::Candidate { proposal: shorter });
+    let guide = &rejected["candidate_feasibility"];
+    assert_eq!(guide["cue_count"], 2);
+    assert_eq!(guide["minimum_cues"], 3);
+    assert_eq!(guide["minimum_cues_met"], false);
+    assert_eq!(guide["distinct_nonhome_targets"], 1);
+    assert_eq!(rejected["proposal_rejected"], true);
+    assert_eq!(rejected["status"]["candidates"], 2);
+    assert_eq!(rejected["status"]["motions"], 0);
+    assert_eq!(rejected["status"]["trials"], 0);
+    assert_eq!(session.call(LearningSimCommand::Stop)["stopped"], true);
 }

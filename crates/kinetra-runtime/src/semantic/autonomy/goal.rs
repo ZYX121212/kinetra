@@ -42,6 +42,7 @@ pub struct VisitTaskCompletion {
     intent: IntentId,
     observation: MotionObservation,
     confirmed_at: Timestamp,
+    observation_id: Option<kinetra_core::EventId>,
 }
 impl VisitTaskCompletion {
     /// Returns original task identity.
@@ -64,6 +65,11 @@ impl VisitTaskCompletion {
     pub const fn observation(self) -> MotionObservation {
         self.observation
     }
+    /// Identifies a separately captured owner measurement, if used.
+    #[must_use]
+    pub const fn observation_id(self) -> Option<kinetra_core::EventId> {
+        self.observation_id
+    }
     /// Returns when fresh feedback confirmed the declared task goal.
     #[must_use]
     pub const fn confirmed_at(self) -> Timestamp {
@@ -83,6 +89,8 @@ pub struct VisitAndReturnEvaluator {
     visited: u8,
     consumed: Box<[Option<ExecutionId>]>,
     consumed_len: usize,
+    consumed_observations: Box<[Option<kinetra_core::EventId>]>,
+    last_observation_version: kinetra_core::StateVersion,
     completion: Option<VisitTaskCompletion>,
 }
 impl VisitAndReturnEvaluator {
@@ -123,11 +131,13 @@ impl VisitAndReturnEvaluator {
         let capacity = usize::from(declaration.limits().motion_attempts());
         Ok(Self {
             declaration,
+            last_observation_version: home.version(),
             home,
             config,
             visited: 0,
             consumed: vec![None; capacity].into_boxed_slice(),
             consumed_len: 0,
+            consumed_observations: vec![None; capacity].into_boxed_slice(),
             completion: None,
         })
     }
@@ -202,6 +212,32 @@ impl VisitAndReturnEvaluator {
         outcome: &WorldChildOutcome,
         received_at: Timestamp,
     ) -> Result<(), VisitGoalError> {
+        self.apply_inner(task, outcome, None, received_at)
+    }
+    /// Verifies a genuinely new source-versioned owner measurement after settlement.
+    /// The original sealed motion receipt is retained unchanged. This measurement
+    /// must independently match the original task, child, device and sensor source;
+    /// both its own validity and the unchanged configured feedback age apply.
+    /// Caller must bind the original trusted sensor producer; metadata is not authentication.
+    /// # Errors
+    /// Rejects reused/foreign/missing source identities, non-new measurements, stale
+    /// snapshots, closed tasks and the same pose/stationary/goal violations as `apply`.
+    pub fn apply_observation(
+        &mut self,
+        task: &mut TaskPlanCoordinator<WorldMotionIntent>,
+        outcome: &WorldChildOutcome,
+        measurement: &kinetra_core::TaskGoalObservation,
+        received_at: Timestamp,
+    ) -> Result<(), VisitGoalError> {
+        self.apply_inner(task, outcome, Some(measurement), received_at)
+    }
+    fn apply_inner(
+        &mut self,
+        task: &mut TaskPlanCoordinator<WorldMotionIntent>,
+        outcome: &WorldChildOutcome,
+        measurement: Option<&kinetra_core::TaskGoalObservation>,
+        received_at: Timestamp,
+    ) -> Result<(), VisitGoalError> {
         if self.completion.is_some() {
             return Err(VisitGoalError::AlreadyCompleted);
         }
@@ -234,6 +270,12 @@ impl VisitAndReturnEvaluator {
         let observation = outcome
             .observation()
             .ok_or(VisitGoalError::MissingFeedback)?;
+        let observation = if let Some(measurement) = measurement {
+            self.require_new_observation(outcome, measurement, received_at)?;
+            *measurement.snapshot().state()
+        } else {
+            observation
+        };
         let acknowledgement = outcome
             .acknowledgement()
             .ok_or(VisitGoalError::MissingFeedback)?;
@@ -272,30 +314,95 @@ impl VisitAndReturnEvaluator {
         let visited = self.visited | index.map_or(0, |index| 1 << index);
         let all = (1_u16 << self.declaration.goal().targets().len()) - 1;
         if is_home && u16::from(visited) == all {
-            task.close_completed_at(
-                settlement.execution_id(),
-                settlement.intent_id(),
-                received_at,
-            )
-            .map_err(VisitGoalError::Plan)?;
+            Self::commit_goal(task, settlement, measurement, true, received_at)?;
             self.completion = Some(VisitTaskCompletion {
                 task: self.declaration.identity().id(),
                 execution: settlement.execution_id(),
                 intent: settlement.intent_id(),
                 observation,
                 confirmed_at: received_at,
+                observation_id: measurement.map(kinetra_core::TaskGoalObservation::id),
             });
         } else {
-            task.accept_goal_fact_at(
-                settlement.execution_id(),
-                settlement.intent_id(),
-                received_at,
-            )
-            .map_err(VisitGoalError::Plan)?;
+            Self::commit_goal(task, settlement, measurement, false, received_at)?;
         }
         self.visited = visited;
         self.consumed[self.consumed_len] = Some(settlement.execution_id());
+        self.consumed_observations[self.consumed_len] =
+            measurement.map(kinetra_core::TaskGoalObservation::id);
+        if let Some(measurement) = measurement {
+            self.last_observation_version = measurement.snapshot().version();
+        }
         self.consumed_len += 1;
+        Ok(())
+    }
+    fn commit_goal(
+        task: &mut TaskPlanCoordinator<WorldMotionIntent>,
+        settlement: crate::ChildSettlement,
+        measurement: Option<&kinetra_core::TaskGoalObservation>,
+        completed: bool,
+        at: Timestamp,
+    ) -> Result<(), VisitGoalError> {
+        if let Some(measurement) = measurement {
+            task.accept_goal_observation_at(
+                settlement.execution_id(),
+                settlement.intent_id(),
+                measurement,
+                completed,
+                at,
+            )
+        } else if completed {
+            task.close_completed_at(settlement.execution_id(), settlement.intent_id(), at)
+        } else {
+            task.accept_goal_fact_at(settlement.execution_id(), settlement.intent_id(), at)
+        }
+        .map_err(VisitGoalError::Plan)
+    }
+    fn require_new_observation(
+        &self,
+        outcome: &WorldChildOutcome,
+        measurement: &kinetra_core::TaskGoalObservation,
+        at: Timestamp,
+    ) -> Result<(), VisitGoalError> {
+        let snapshot = measurement.snapshot();
+        let original = outcome
+            .observation()
+            .ok_or(VisitGoalError::MissingFeedback)?;
+        let settlement = outcome.settlement();
+        if measurement.task() != self.declaration.identity()
+            || measurement.execution_id() != settlement.execution_id()
+            || measurement.intent_id() != settlement.intent_id()
+        {
+            return Err(VisitGoalError::WrongObservationScope);
+        }
+        if snapshot.source() != self.home.source()
+            || snapshot.version() <= self.last_observation_version
+        {
+            return Err(VisitGoalError::WrongObservationSource);
+        }
+        if snapshot.state().pose().frame() != self.home.state().pose().frame()
+            || snapshot.state().velocity().frame() != self.home.state().velocity().frame()
+        {
+            return Err(VisitGoalError::WrongFrame);
+        }
+        if self.consumed_observations[..self.consumed_len].contains(&Some(measurement.id())) {
+            return Err(VisitGoalError::DuplicateEvidence);
+        }
+        snapshot
+            .observed_at()
+            .checked_duration_since(settlement.settled_at())
+            .map_err(VisitGoalError::Time)?;
+        if snapshot
+            .observed_at()
+            .checked_duration_since(original.observed_at())
+            .map_err(VisitGoalError::Time)?
+            .is_zero()
+        {
+            return Err(VisitGoalError::NotNewObservation);
+        }
+        snapshot
+            .require_fresh_at(at)
+            .map_err(VisitGoalError::Freshness)?;
         Ok(())
     }
     fn require_settled_success(
@@ -372,6 +479,12 @@ pub enum VisitGoalError {
     MissingFeedback,
     /// Feedback comes from another device.
     WrongDevice,
+    /// New observation belongs to a different original task or child.
+    WrongObservationScope,
+    /// New observation source differs or its version is not strictly newer.
+    WrongObservationSource,
+    /// A purported new measurement reused the original feedback timestamp.
+    NotNewObservation,
     /// Actual measured feedback is too old at evaluation.
     StaleFeedback,
     /// Goal's independent position/heading/stationary limits were not met.

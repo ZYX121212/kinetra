@@ -97,7 +97,7 @@ fn actual_worker_automatically_publishes_complete_progress_and_only_meaningful_r
                     ..
                 }]
             ));
-            let latest_query = memory_query(&mut reader, "task-progress-v1");
+            let latest_query = delivered_memory_query(&mut reader, "task-progress-v1");
             assert_eq!(
                 response(&latest_query)
                     .hits()
@@ -383,24 +383,7 @@ fn first_views(
     kinetra_protocol::MemoryQueryArchive,
     kinetra_protocol::ContextQueryArchive,
 ) {
-    // A cold preparation may outlive a query's unchanged 100 ms deadline.
-    // Every retry is a distinct original charged request, never a renewed lease.
-    let mut delivered = None;
-    for _ in 0..4 {
-        let query = memory_query(reader, "task-progress-v1");
-        if matches!(
-            query.outcome(),
-            kinetra_protocol::MemoryQueryOutcome::Response(_)
-        ) {
-            delivered = Some(query);
-            break;
-        }
-        assert!(matches!(
-            query.outcome(),
-            kinetra_protocol::MemoryQueryOutcome::Rejected(_)
-        ));
-    }
-    let query = delivered.expect("bounded separately charged query after preparation");
+    let query = delivered_memory_query(reader, "task-progress-v1");
     assert_eq!(
         response(&query)
             .hits()
@@ -427,18 +410,42 @@ fn first_views(
     (query, context)
 }
 fn delivered_context(reader: &mut Recorded) -> kinetra_protocol::ContextQueryArchive {
-    for _ in 0..4 {
+    use kinetra_protocol::{AgentContextRejectionCode, ContextQueryOutcome};
+    let mut previous: Option<(kinetra_protocol::AgentContextQueryRequest, u16)> = None;
+    for attempt in 0..4 {
         let context = context_memory::context(reader);
-        if matches!(
-            context.outcome(),
-            kinetra_protocol::ContextQueryOutcome::Response(_)
-        ) {
+        let request = context.outcome().request();
+        let ordinal = match context.outcome() {
+            ContextQueryOutcome::Response(response) => response.ordinal(),
+            ContextQueryOutcome::Rejected(rejected) => {
+                assert_eq!(rejected.code(), AgentContextRejectionCode::Expired);
+                let wait = request
+                    .declaration()
+                    .identity()
+                    .deadline()
+                    .checked_duration_since(request.requested_at())
+                    .expect("original window")
+                    .min(std::time::Duration::from_millis(100));
+                assert!(
+                    rejected
+                        .wall_elapsed()
+                        .is_some_and(|elapsed| elapsed >= wait)
+                );
+                rejected.ordinal().expect("original paid Context")
+            }
+        };
+        if let Some((original, charge)) = &previous {
+            assert_eq!(request.declaration(), original.declaration());
+            assert_eq!(request.context_id().get(), original.context_id().get() + 1);
+            assert_eq!(ordinal, charge + 1);
+        }
+        if matches!(context.outcome(), ContextQueryOutcome::Response(_)) {
             return context;
         }
-        assert!(
-            matches!(context.outcome(), kinetra_protocol::ContextQueryOutcome::Rejected(r)
-            if r.code() == kinetra_protocol::AgentContextRejectionCode::Expired)
-        );
+        previous = Some((request.clone(), ordinal));
+        if attempt < 3 {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+        }
     }
     panic!("complete current Context within separately charged original deadlines");
 }

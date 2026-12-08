@@ -38,16 +38,8 @@ impl MemoryTaskProjection {
         {
             return Err(MemoryTaskError::Binding);
         }
-        let summary = TaskJournalReplay::world(
-            declaration,
-            input,
-            context.home,
-            physical,
-            context.capabilities,
-            context.profile,
-            context.goal_config,
-        )
-        .map_err(|e| MemoryTaskError::Replay(Box::new(e)))?;
+        let summary = TaskJournalReplay::world_with_context(context, input, physical)
+            .map_err(|e| MemoryTaskError::Replay(Box::new(e)))?;
         let mut body = header(declaration, last_at, &summary)?;
         let accepted = attempts(&mut body, input, physical)?;
         append(&mut body, format_args!(". Unresolved targets=["))?;
@@ -172,7 +164,8 @@ fn attempts(
             TaskTransition::StopRequested { reason, .. } => {
                 append(body, format_args!(" stop_requested={reason:?}"))?;
             }
-            TaskTransition::GoalAccepted { execution, .. } => {
+            TaskTransition::GoalAccepted { execution, .. }
+            | TaskTransition::GoalObserved { execution, .. } => {
                 let outcome = physical
                     .iter()
                     .find(|p| p.settlement().execution_id() == *execution)
@@ -206,6 +199,7 @@ pub(super) struct ProgressProof {
     capabilities: Box<[kinetra_core::CapabilityDescriptor]>,
     records: Box<[TaskReplayRecord]>,
     physical: Box<[WorldChildOutcome]>,
+    observations: Option<Box<[kinetra_core::TaskGoalObservation]>>,
 }
 impl ProgressProof {
     fn new(
@@ -236,6 +230,7 @@ impl ProgressProof {
             capabilities: capabilities.into_boxed_slice(),
             records: input.records.into(),
             physical: physical.into(),
+            observations: context.goal_observations.map(Into::into),
         })
     }
     fn extends(&self, previous: &Self) -> bool {
@@ -243,6 +238,11 @@ impl ProgressProof {
             && self.home == previous.home
             && self.profile == previous.profile
             && self.goal == previous.goal
+            && match (&self.observations, &previous.observations) {
+                (None, None) => true,
+                (Some(new), Some(old)) => new.starts_with(old),
+                _ => false,
+            }
             && self.records.starts_with(&previous.records)
             && previous
                 .physical

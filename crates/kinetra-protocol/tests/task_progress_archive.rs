@@ -98,11 +98,11 @@ fn progress_archive_refuses_resealed_versions_counts_component_lengths_and_unbou
         .encode()
         .expect("bytes");
     let mut version = bytes.clone();
-    version[8..12].copy_from_slice(&2u32.to_le_bytes());
+    version[8..12].copy_from_slice(&3u32.to_le_bytes());
     reseal(&mut version);
     assert!(matches!(
         Archive::decode(&version),
-        Err(TaskProgressArchiveError::Version(2))
+        Err(TaskProgressArchiveError::Version(3))
     ));
     let mut count = bytes.clone();
     let offset = count.len() - 2;

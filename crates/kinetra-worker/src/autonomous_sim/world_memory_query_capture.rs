@@ -15,6 +15,7 @@ struct Proof {
 pub(in crate::autonomous_sim) struct CapturedMemory {
     pub(in crate::autonomous_sim) snapshot: MemorySnapshot,
     proofs: Vec<Proof>,
+    original_snapshot_sha256: [u8; 32],
 }
 impl MemorySource for CapturedMemory {
     fn world_selection(
@@ -285,10 +286,12 @@ fn read_selected(
     if before.dev() != after.dev() || before.ino() != after.ino() || before.uid() != after.uid() {
         return Err(LookupError::Unsafe);
     }
+    let original_snapshot_sha256 = super::digest(&bytes)?;
     check_deadline(Some(deadline))?;
     Ok(CapturedMemory {
         snapshot: archive.snapshot().clone(),
         proofs,
+        original_snapshot_sha256,
     })
 }
 
@@ -355,3 +358,7 @@ fn inspect_record(
 #[cfg(test)]
 #[path = "task_progress_query_tests.rs"]
 mod progress_tests;
+
+#[path = "world_memory_evidence_access.rs"]
+mod evidence_access;
+pub(in crate::autonomous_sim) use evidence_access::{MemoryEvidenceAccess, MemoryEvidenceReader};

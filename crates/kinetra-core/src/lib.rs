@@ -185,3 +185,5 @@ pub use world::{
     WorldFrameError, WorldFrameMetadata, WorldModelPublication, WorldModelPublicationError,
     WorldSceneRevision, WorldSceneRevisionError,
 };
+
+pub use semantic::{TaskGoalObservation, TaskGoalObservationError};

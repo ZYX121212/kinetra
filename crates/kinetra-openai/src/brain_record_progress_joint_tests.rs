@@ -23,6 +23,7 @@ fn actual_task_progress_model_context_joint_history_requires_full_original_chain
             Some(model.clone()),
         )
         .await;
+        let original_model_deadline = f.conversation.deadline;
         session.call("record").await;
         let path = model.join("worker/origin.pb");
         let original = tokio::task::spawn_blocking(move || {
@@ -33,44 +34,41 @@ fn actual_task_progress_model_context_joint_history_requires_full_original_chain
         })
         .await
         .expect("root reopen");
-        let scope = MemoryScope::new(
-            original.identity().principal(),
-            RobotId::new(77).expect("robot"),
-        )
-        .expect("scope");
+        let scope = task_scope(&original);
         act_entity(&mut f, &mut session, 0, 4).await;
-        progress_query(&mut f, &mut session, &original, scope).await;
-        progress_context(&mut f, &mut session, &original, scope).await;
-        act_entity(&mut f, &mut session, 4, 5).await;
-        act_entity(&mut f, &mut session, 6, 6).await;
-        drop(session.input);
-        assert!(
-            tokio::time::timeout_at(session.deadline.into(), session.child.wait())
-                .await
-                .expect("original deadline")
-                .expect("reap")
-                .success()
-        );
+        let mut next = 2;
+        let mut extra = 2;
+        let memory_turn = progress_query(
+            &mut f,
+            &mut session,
+            &original,
+            scope,
+            &mut next,
+            &mut extra,
+        )
+        .await;
+        let context_turn = progress_context(
+            &mut f,
+            &mut session,
+            &original,
+            scope,
+            &mut next,
+            &mut extra,
+        )
+        .await;
+        act_entity(&mut f, &mut session, next, 5).await;
+        act_entity(&mut f, &mut session, next + 2, 6).await;
+        let last = next + 3;
+        reap_completed(session, &f, original_model_deadline, last).await;
         f.journal
             .close(BrainJournalEnd::CallerReturned)
             .await
             .expect("original model close");
-        let copied = model.clone();
-        let declaration = original.clone();
-        let (close, records, queries, contexts) = tokio::task::spawn_blocking(move || {
-            let (close, records, queries) = reopen(&copied, &declaration);
-            let context = ContextQueryArchive::read_from(
-                &mut std::fs::File::open(copied.join("worker/context-query-8.pb"))
-                    .expect("independent complete Context"),
-            )
-            .expect("canonical Context");
-            (close, records, queries, vec![context])
-        })
-        .await
-        .expect("cold sources");
+        let (close, records, queries, contexts) =
+            cold_sources(model.clone(), original.clone()).await;
         let h = history(&f);
-        assert_memory_link(&f);
-        assert_context_reference(&f);
+        assert_memory_link(&f, memory_turn, context_turn);
+        assert_context_reference(&f, context_turn);
         assert_eq!(
             h.verify_worker_context_observations(
                 &close, &records, &original, scope, &queries, &contexts
@@ -93,14 +91,61 @@ fn actual_task_progress_model_context_joint_history_requires_full_original_chain
             );
         }
         refuse_worker_chain(&h, &close, &records, &original, scope, &queries, &contexts);
-        replay_complete(&f).await;
+        replay_complete(&f, last).await;
         retain_joint_sources(&root).await;
         println!(
-            "model_task_progress_joint actual_worker=true normalized_model_fixture=true original_model_records=true progress_query_original=true complete_context_v2=true original_query_digest=true fresh_state_each_action=true original_goal_complete=true verified_actions=3 original_admissions=8 original_reservation=80000 provider=none"
+            "model_task_progress_joint actual_worker=true normalized_model_fixture=true original_model_records=true progress_query_original=true complete_context_v2=true original_query_digest=true fresh_state_each_action=true original_goal_complete=true verified_actions=3 original_admissions={} original_reservation={} provider=none",
+            last + 1,
+            u64::from(last + 1) * 10_000
         );
     });
     std::fs::remove_dir_all(root).expect("owned after reap");
 }
+fn task_scope(original: &TaskDeclaration) -> MemoryScope {
+    MemoryScope::new(
+        original.identity().principal(),
+        RobotId::new(77).expect("robot"),
+    )
+    .expect("independent original scope")
+}
+/// Action reads consume the observation deadline declared before bootstrap.
+/// Already-completed stationary cleanup consumes the original model deadline.
+async fn reap_completed(mut session: Session, f: &Fixture, original_deadline: Instant, last: u16) {
+    assert!(session.deadline <= original_deadline);
+    assert_eq!(
+        f.conversation.deadline, original_deadline,
+        "no renewed model lifetime"
+    );
+    let source = f.read(&format!("attempt-{last:02}-tool-result.json"));
+    let result: serde_json::Value = serde_json::from_str(
+        source.payload()["original_result"]
+            .as_str()
+            .expect("original final result"),
+    )
+    .expect("complete final feedback");
+    assert_eq!(result["verified"], true);
+    assert_eq!(result["feedback"]["task_completed"], true);
+    assert_eq!(result["feedback"]["stationary"], true);
+    assert_eq!(result["feedback"]["steps"], 3);
+    drop(session.input);
+    let exit = tokio::time::timeout_at(original_deadline.into(), session.child.wait()).await;
+    if exit.is_err() {
+        session
+            .child
+            .start_kill()
+            .expect("terminate this fixture's child only");
+        tokio::time::timeout(Duration::from_secs(5), session.child.wait())
+            .await
+            .expect("bounded failed-child reap")
+            .expect("reap before preserving failure");
+    }
+    assert!(
+        exit.expect("original predeclared model deadline bounds completed cleanup")
+            .expect("actual exit")
+            .success()
+    );
+}
+
 async fn retain_joint_sources(root: &std::path::Path) {
     let Some(destination) = std::env::var_os("KINETRA_MODEL_PROGRESS_JOINT_EVIDENCE") else {
         return;
@@ -135,73 +180,130 @@ async fn progress_query(
     session: &mut Session,
     original: &TaskDeclaration,
     scope: MemoryScope,
-) {
-    session.call("model").await;
-    let turn = proposal(
-        f,
-        ToolKind::ReadMemory,
-        json!({"query":"task-progress-v1"}),
-        2,
-    )
-    .await;
-    let raw = session
-        .call("memory-hex 7461736b2d70726f67726573732d7631")
-        .await;
-    let feedback = crate::memory_tool_feedback(
-        &raw,
-        original,
-        scope,
-        &MemorySearchTerms::new("task-progress-v1").expect("terms"),
-    )
-    .expect("actual progress projection");
-    let data: serde_json::Value = serde_json::from_str(&feedback).expect("projection");
-    assert_eq!(data["memory_query"]["health"], "Available");
-    let records = data["memory_query"]["snapshot"]["records"]
-        .as_array()
-        .expect("exact original records");
-    assert_eq!(records.len(), 1);
-    assert_eq!(records[0]["revision"], 1);
-    assert!(
-        records[0]["body"]
-            .as_str()
-            .expect("full progress")
-            .contains("physical_outcomes=1")
-    );
-    f.conversation
-        .submit_tool_result_recorded(
-            &mut f.journal,
-            turn.tool_call().expect("call").call_id(),
-            &feedback,
+    next: &mut u16,
+    extra: &mut u8,
+) -> u16 {
+    loop {
+        let index = *next;
+        session.call("model").await;
+        let turn = proposal(
+            f,
+            ToolKind::ReadMemory,
+            json!({"query":"task-progress-v1"}),
+            index,
         )
-        .await
-        .expect("original progress delivery");
+        .await;
+        let raw = session
+            .call("memory-hex 7461736b2d70726f67726573732d7631")
+            .await;
+        let feedback = crate::memory_tool_feedback(
+            &raw,
+            original,
+            scope,
+            &MemorySearchTerms::new("task-progress-v1").expect("terms"),
+        )
+        .expect("original progress projection");
+        let data: serde_json::Value = serde_json::from_str(&feedback).expect("projection");
+        f.conversation
+            .submit_tool_result_recorded(
+                &mut f.journal,
+                turn.tool_call().expect("call").call_id(),
+                &feedback,
+            )
+            .await
+            .expect("original paid result recorded");
+        *next += 1;
+        if data["memory_query"]["health"] == "Available" {
+            let records = data["memory_query"]["snapshot"]["records"]
+                .as_array()
+                .expect("exact original records");
+            assert_eq!(records.len(), 1);
+            assert_eq!(records[0]["revision"], 1);
+            assert!(
+                records[0]["body"]
+                    .as_str()
+                    .expect("full progress")
+                    .contains("physical_outcomes=1")
+            );
+            return index;
+        }
+        retry_expired(&data, "memory_query", extra).await;
+    }
 }
 async fn progress_context(
     f: &mut Fixture,
     session: &mut Session,
     original: &TaskDeclaration,
     scope: MemoryScope,
+    next: &mut u16,
+    extra: &mut u8,
+) -> u16 {
+    loop {
+        let index = *next;
+        session.call("model").await;
+        let turn = proposal(f, ToolKind::ReadContext, json!({}), index).await;
+        let raw = session.call("context").await;
+        super::context_tests::projection_contract(&raw, original, scope);
+        let archive =
+            crate::context_feedback::context_bridge_archive(&raw).expect("actual original archive");
+        let feedback = crate::context_tool_feedback(&raw, original, scope)
+            .expect("normalized complete domain");
+        let data: serde_json::Value = serde_json::from_str(&feedback).expect("projection");
+        f.conversation
+            .submit_tool_result_recorded(
+                &mut f.journal,
+                turn.tool_call().expect("call").call_id(),
+                &feedback,
+            )
+            .await
+            .expect("original paid Context result");
+        *next += 1;
+        if let ContextQueryOutcome::Response(response) = archive.outcome() {
+            assert_eq!(response.archive().encode().expect("original format")[8], 2);
+            return index;
+        }
+        retry_expired(&data, "context_query", extra).await;
+    }
+}
+/// Two additional paid model attempts share the pre-existing 100,000-token ceiling.
+/// Refusals are delivered and retained before another admission; neither deadline renews.
+async fn retry_expired(data: &serde_json::Value, field: &str, extra: &mut u8) {
+    assert_eq!(data[field]["health"], "Rejected");
+    assert_eq!(data[field]["reason"], "Expired");
+    assert!(
+        data[field]["wall_elapsed_nanos"]
+            .as_u64()
+            .expect("original elapsed")
+            >= 100_000_000
+    );
+    assert!(*extra > 0, "original model reservation allowance exhausted");
+    *extra -= 1;
+    tokio::time::sleep(Duration::from_secs(1)).await;
+}
+async fn cold_sources(
+    model: PathBuf,
+    original: TaskDeclaration,
+) -> (
+    TaskCommandCloseRecord,
+    Vec<TaskCommandRecord>,
+    Vec<MemoryQueryArchive>,
+    Vec<ContextQueryArchive>,
 ) {
-    session.call("model").await;
-    let turn = proposal(f, ToolKind::ReadContext, json!({}), 3).await;
-    let raw = session.call("context").await;
-    super::context_tests::projection_contract(&raw, original, scope);
-    let archive =
-        crate::context_feedback::context_bridge_archive(&raw).expect("actual original archive");
-    let ContextQueryOutcome::Response(response) = archive.outcome() else {
-        panic!("actual complete Context");
-    };
-    assert_eq!(response.archive().encode().expect("original format")[8], 2);
-    let feedback =
-        crate::context_tool_feedback(&raw, original, scope).expect("normalized complete domain");
-    f.conversation
-        .submit_tool_result_recorded(
-            &mut f.journal,
-            turn.tool_call().expect("call").call_id(),
-            &feedback,
-        )
-        .await
-        .expect("original Context delivery");
+    tokio::task::spawn_blocking(move || {
+        let (close, records, queries) = reopen(&model, &original);
+        let contexts = records
+            .iter()
+            .filter_map(|r| match r.event() {
+                E::Input { bytes, .. } if bytes == b"context\n" => Some(
+                    super::context_tests::delivered_context_archive(&model, r.input_index()),
+                ),
+                _ => None,
+            })
+            .collect();
+        (close, records, queries, contexts)
+    })
+    .await
+    .expect("complete original cold sources")
 }
 fn refuse_worker_chain(
     h: &BrainClosedHistory,
@@ -212,12 +314,20 @@ fn refuse_worker_chain(
     queries: &[MemoryQueryArchive],
     contexts: &[ContextQueryArchive],
 ) {
+    let context_input = records
+        .iter()
+        .filter_map(|r| match r.event() {
+            E::Input { bytes, .. } if bytes == b"context\n" => Some(r.input_index()),
+            _ => None,
+        })
+        .next_back()
+        .expect("original selected Context input");
     for case in 0..4 {
         let changed = records
             .iter()
             .map(|r| {
                 let mut event = r.event().clone();
-                if r.input_index() == 8 {
+                if r.input_index() == context_input {
                     match &mut event {
                         E::Response { bytes, .. } if case < 2 => {
                             let mut value: serde_json::Value =
@@ -258,7 +368,7 @@ fn refuse_worker_chain(
         "model_task_progress_joint_fault original_context_missing=refused original_memory_missing=refused legacy_skip=refused authority_forgery=refused source_substitution=refused missing_delivery=refused wrong_input=refused provider=none"
     );
 }
-async fn replay_complete(f: &Fixture) {
+async fn replay_complete(f: &Fixture, last: u16) {
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
         || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target"),
         PathBuf::from,
@@ -269,9 +379,9 @@ async fn replay_complete(f: &Fixture) {
         .arg(f.directory.join("worker/origin.pb"))
         .arg(f.directory.join("root.json"))
         .arg(format!("{:032x}", f.clock.get()))
-        .arg("7")
+        .arg(last.to_string())
         .arg(&f.directory)
-        .arg("16")
+        .arg((2 * (last + 1)).to_string())
         .arg("--model-close")
         .arg(f.directory.join("close.json"))
         .arg("--planning-observations")
@@ -302,24 +412,27 @@ async fn replay_complete(f: &Fixture) {
     );
 }
 
-fn assert_memory_link(f: &Fixture) {
-    let next = f.read("attempt-04-request.json");
+fn assert_memory_link(f: &Fixture, memory_turn: u16, context_turn: u16) {
+    let next = f.read(&format!("attempt-{:02}-request.json", context_turn + 1));
     let links =
         next.payload()["request"]["metadata"]["kinetra_state_window"]["context_linked_memory"]
             .as_array()
             .expect("versioned duplicate-memory references");
     assert_eq!(links.len(), 1);
-    assert_eq!(links[0]["memory_turn"], 2);
-    assert_eq!(links[0]["context_turn"], 3);
+    assert_eq!(links[0]["memory_turn"], memory_turn);
+    assert_eq!(links[0]["context_turn"], context_turn);
 }
 
-fn assert_context_reference(f: &Fixture) {
-    let original = f.read("attempt-05-request.json").payload().clone();
+fn assert_context_reference(f: &Fixture, context_turn: u16) {
+    let original = f
+        .read(&format!("attempt-{:02}-request.json", context_turn + 2))
+        .payload()
+        .clone();
     let refs = &original["request"]["metadata"]["kinetra_state_window"]["retired_contexts"];
     assert_eq!(refs.as_array().expect("retired Context sources").len(), 1);
-    assert_eq!(refs[0]["context_turn"], 3);
-    assert_eq!(refs[0]["fresh_state_turn"], 4);
-    let source = f.read("attempt-03-tool-result.json");
+    assert_eq!(refs[0]["context_turn"], context_turn);
+    assert_eq!(refs[0]["fresh_state_turn"], context_turn + 1);
+    let source = f.read(&format!("attempt-{context_turn:02}-tool-result.json"));
     let context: serde_json::Value = serde_json::from_str(
         source.payload()["original_result"]
             .as_str()
@@ -336,7 +449,7 @@ fn assert_context_reference(f: &Fixture) {
             let runifold::model::ContentPart::ToolResult(result) = part else {
                 return None;
             };
-            if result.call_id != "joint-call-3" {
+            if result.call_id != format!("joint-call-{context_turn}") {
                 return None;
             }
             let runifold::model::ContentPart::Text { text } = &result.content[0] else {
@@ -355,43 +468,54 @@ fn assert_context_reference(f: &Fixture) {
     );
     assert_eq!(retained["context_projection"], "journal-window-v1");
     for case in 0..2 {
-        super::super::history_tests::repair(f, "attempt-05-request.json", |frame| {
-            let mut request: runifold::model::ModelRequest =
-                serde_json::from_value(frame.payload["request"].clone()).expect("original request");
-            if case == 0 {
-                request
-                    .metadata
-                    .get_mut("kinetra_state_window")
-                    .expect("manifest")["retired_contexts"][0]["original_state_pair_sha256"] =
-                    json!("ff".repeat(32));
-            } else {
-                for message in &mut request.messages {
-                    for part in &mut message.content {
-                        if let runifold::model::ContentPart::ToolResult(result) = part
-                            && result.call_id == "joint-call-3"
-                        {
-                            let runifold::model::ContentPart::Text { text } =
-                                &mut result.content[0]
-                            else {
-                                panic!("original text")
-                            };
-                            let mut value: serde_json::Value =
-                                serde_json::from_str(text).expect("original projection");
-                            value["context_query"]["packet"]["retained_memory"]["history"]["entries"]
-                                [0]["record"]["revision"] = json!(99);
-                            *text = value.to_string();
+        super::super::history_tests::repair(
+            f,
+            &format!("attempt-{:02}-request.json", context_turn + 2),
+            |frame| {
+                let mut request: runifold::model::ModelRequest =
+                    serde_json::from_value(frame.payload["request"].clone())
+                        .expect("original request");
+                if case == 0 {
+                    request
+                        .metadata
+                        .get_mut("kinetra_state_window")
+                        .expect("manifest")["retired_contexts"][0]["original_state_pair_sha256"] =
+                        json!("ff".repeat(32));
+                } else {
+                    for message in &mut request.messages {
+                        for part in &mut message.content {
+                            if let runifold::model::ContentPart::ToolResult(result) = part
+                                && result.call_id == format!("joint-call-{context_turn}")
+                            {
+                                let runifold::model::ContentPart::Text { text } =
+                                    &mut result.content[0]
+                                else {
+                                    panic!("original text")
+                                };
+                                let mut value: serde_json::Value =
+                                    serde_json::from_str(text).expect("original projection");
+                                value["context_query"]["packet"]["retained_memory"]["history"]["entries"]
+                                    [0]["record"]["revision"] = json!(99);
+                                *text = value.to_string();
+                            }
                         }
                     }
                 }
-            }
-            frame.payload["request"] = serde_json::to_value(&request).expect("resealed request");
-            frame.payload["input_budget"] =
-                crate::brain::input_budget::request_record(&request).expect("same bounded request");
-        });
+                frame.payload["request"] =
+                    serde_json::to_value(&request).expect("resealed request");
+                frame.payload["input_budget"] =
+                    crate::brain::input_budget::request_record(&request)
+                        .expect("same bounded request");
+            },
+        );
         assert!(history(f).verify().is_err());
-        super::super::history_tests::repair(f, "attempt-05-request.json", |frame| {
-            frame.payload = original.clone();
-        });
+        super::super::history_tests::repair(
+            f,
+            &format!("attempt-{:02}-request.json", context_turn + 2),
+            |frame| {
+                frame.payload = original.clone();
+            },
+        );
     }
     println!(
         "model_context_window_joint actual_worker=true original_context_delivered=true subsequent_original_state=true complete_memory_retained=true guide_retained=true forged_state_reference=refused changed_history=refused provider=none"

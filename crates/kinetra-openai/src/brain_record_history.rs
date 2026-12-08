@@ -86,6 +86,13 @@ impl BrainClosedHistory {
     /// Rejects renewed counters/limits, missing checks, changed messages/tool snapshots,
     /// malformed accepted responses, repeated identities or inconsistent feedback.
     pub fn verify(&self) -> Result<BrainClosedEvidence, BrainRecordError> {
+        let mut scan = self.scan()?;
+        for attempt in 0..self.close.attempts() {
+            scan.turn(self, attempt)?;
+        }
+        Ok(scan.evidence)
+    }
+    fn scan(&self) -> Result<Scan<'_>, BrainRecordError> {
         let root = &self.objects[0];
         crate::brain_record::profile::Mode::read(root)?;
         crate::brain::reservation::validate_root(root)?;
@@ -99,7 +106,7 @@ impl BrainClosedHistory {
             .as_str()
             .filter(|s| !s.is_empty() && s.len() <= MAX_CONTEXT_BYTES)
             .ok_or(BrainRecordError::Binding)?;
-        let mut scan = Scan {
+        Ok(Scan {
             messages: crate::brain::initial_messages(context),
             evidence: BrainClosedEvidence {
                 close: self.close,
@@ -116,11 +123,21 @@ impl BrainClosedHistory {
             calls: Vec::new(),
             prior: root.recorded_nanos(),
             tool_calls: 0,
-        };
-        for attempt in 0..self.close.attempts() {
+        })
+    }
+    /// Replays the original checked prefix without querying a service or executing an action.
+    pub(crate) fn verified_messages_before(
+        &self,
+        next: u16,
+    ) -> Result<Vec<Message>, BrainRecordError> {
+        if next > self.close.attempts() {
+            return Err(BrainRecordError::Binding);
+        }
+        let mut scan = self.scan()?;
+        for attempt in 0..next {
             scan.turn(self, attempt)?;
         }
-        Ok(scan.evidence)
+        Ok(scan.messages)
     }
     /// Associates every accepted navigation invocation with complete original Worker
     /// input/response/local-write evidence, in original model order. At least one
@@ -391,7 +408,12 @@ impl<'a> Scan<'a> {
         }) {
             self.feedback(history, request, normalized, call, id)?;
         }
-        crate::brain_record_store::payload(&self.messages, MAX_CONTEXT_BYTES)?;
+        crate::brain_record_store::payload(
+            &self.messages,
+            crate::brain_record::profile::Mode::read(root)?
+                .history()
+                .capacity(),
+        )?;
         Ok(())
     }
     fn feedback(

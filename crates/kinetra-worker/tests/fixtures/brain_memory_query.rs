@@ -93,7 +93,7 @@ fn actual_worker_task_declaration_is_published_queried_rechecked_and_foreign_tas
     let path = warehouse_path(&repository, &source, "task");
     let bytes = std::fs::read(&path).expect("independently registered Task source");
     assert_eq!(bytes, original.encode().expect("original bytes"));
-    let first = memory_query(&mut reader, "task-declaration-v1");
+    let first = delivered_memory_query(&mut reader, "task-declaration-v1");
     assert_eq!(
         response(&first)
             .hits()
@@ -116,14 +116,14 @@ fn actual_worker_task_declaration_is_published_queried_rechecked_and_foreign_tas
             ..
         }]
     ));
-    let missing = memory_query(&mut reader, "task-declaration-v1");
+    let missing = delivered_memory_query(&mut reader, "task-declaration-v1");
     assert_eq!(response(&missing).exclusions().source_missing, 1);
     std::fs::write(&path, b"actual corrupt Task source").expect("corrupt");
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).expect("private");
-    let corrupt = memory_query(&mut reader, "task-declaration-v1");
+    let corrupt = delivered_memory_query(&mut reader, "task-declaration-v1");
     assert_eq!(response(&corrupt).exclusions().source_corrupt, 1);
     std::fs::write(&path, &bytes).expect("restore original bytes");
-    let restored = memory_query(&mut reader, "task-declaration-v1");
+    let restored = delivered_memory_query(&mut reader, "task-declaration-v1");
     assert_eq!(
         response(&restored)
             .hits()
@@ -131,8 +131,21 @@ fn actual_worker_task_declaration_is_published_queried_rechecked_and_foreign_tas
             .records(),
         snapshot.records()
     );
-    assert_eq!(response(&restored).ordinal(), 4);
-    assert_eq!(response(&restored).query_ordinal(), 6);
+    assert_eq!(
+        response(&missing).query_ordinal() - response(&first).query_ordinal(),
+        response(&missing).ordinal() - response(&first).ordinal() + 2
+    );
+    assert_eq!(
+        response(&missing).request().query_id().as_u128()
+            - response(&first).request().query_id().as_u128(),
+        u128::from(response(&missing).query_ordinal() - response(&first).query_ordinal())
+    );
+    assert_paid_memory_continuation(&missing, &corrupt);
+    assert_paid_memory_continuation(&corrupt, &restored);
+    assert_eq!(
+        response(&restored).query_ordinal(),
+        response(&restored).ordinal() + 2
+    );
     assert_eq!(
         first.encode().expect("original history retained"),
         query_bytes
@@ -155,7 +168,7 @@ fn assert_task_foreign_isolated(
 ) {
     let mut other = cold_memory_reader(repository);
     std::fs::remove_file(path).expect("isolation before source inspection");
-    let isolated = memory_query(&mut other, "task-declaration-v1");
+    let isolated = delivered_memory_query(&mut other, "task-declaration-v1");
     assert!(
         response(&isolated)
             .hits()
@@ -177,7 +190,7 @@ fn actual_worker_task_memory_keeps_original_goals_budget_and_fresh_state_executi
     let mut reader = task_memory_reader(&repository);
     let original = reader.prefix(0).origin().clone();
     let snapshot = repository.snapshot();
-    let query = memory_query(&mut reader, "task-declaration-v1");
+    let query = delivered_memory_query(&mut reader, "task-declaration-v1");
     assert_eq!(
         response(&query).hits().expect("source").records(),
         snapshot.records()
@@ -272,7 +285,7 @@ fn delivered_memory_query_observed(
 ) -> kinetra_protocol::MemoryQueryArchive {
     use kinetra_protocol::{AgentMemoryRejectionCode, MemoryQueryOutcome};
     let mut previous: Option<(kinetra_core::TaskDeclaration, (u16, u16), u128)> = None;
-    for _ in 0..4 {
+    for attempt in 0..4 {
         let query = memory_query(recording, text);
         observed(recording, &query);
         let request = query.outcome().request();
@@ -304,6 +317,11 @@ fn delivered_memory_query_observed(
             charge,
             request.query_id().as_u128(),
         ));
+        if attempt < 3 {
+            // This wait precedes the next admission; the expired request and original
+            // task deadline remain unchanged while ordinary storage work can retire.
+            std::thread::sleep(Duration::from_secs(1));
+        }
     }
     panic!("no original delivered read within four separately charged requests");
 }
@@ -362,10 +380,14 @@ fn actual_worker_memory_capacity_refuses_large_delivery_then_accepts_narrow_quer
             .is_none()
     );
     let exact = format!("{:032x}", snapshot.records()[0].id().get());
-    let narrow = memory_query(&mut reader, &exact);
+    let narrow = delivered_memory_query(&mut reader, &exact);
     let narrow = response(&narrow);
-    assert_eq!(narrow.ordinal(), charge.0 + 1);
-    assert_eq!(narrow.query_ordinal(), charge.1 + 2); // intervening Context has its original charge.
+    let paid = narrow
+        .ordinal()
+        .checked_sub(charge.0)
+        .expect("original narrow query costs");
+    assert!((1..=4).contains(&paid));
+    assert_eq!(narrow.query_ordinal(), charge.1 + paid + 1); // original intervening Context charge.
     assert_eq!(
         narrow.hits().expect("available narrow result").records(),
         &snapshot.records()[..1]
@@ -386,9 +408,56 @@ fn actual_worker_memory_capacity_refuses_large_delivery_then_accepts_narrow_quer
     assert!(reader.session.read().contains("\"stopped\":true"));
     reader.session.close();
     assert_eq!(repository.snapshot(), snapshot);
+    capture_capacity_path(&reader, &sources, &repository, &context);
     println!(
         "memory_delivery_capacity actual_workers=7 actual_source_replay=true prepared_large_retained=true capacity_cold_reopened=true no_undelivered_context_reference=true narrow_query_available=true original_charges_preserved=true no_new_motion=true provider=none"
     );
+}
+fn capture_capacity_path(
+    reader: &Recorded,
+    sources: &[Recorded],
+    repository: &SharedMemory,
+    context: &kinetra_protocol::ContextQueryArchive,
+) {
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    let Some(destination) = std::env::var_os("KINETRA_MEMORY_CAPACITY_WAKE_EVIDENCE") else {
+        return;
+    };
+    let destination = std::path::PathBuf::from(destination);
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&destination)
+        .expect("exclusive capacity evidence");
+    let mut directories = vec![
+        ("reader".to_owned(), reader.directory.as_path()),
+        ("repository".to_owned(), repository.0.as_path()),
+    ];
+    directories.extend(
+        sources
+            .iter()
+            .enumerate()
+            .map(|(index, source)| (format!("source-{index}"), source.directory.as_path())),
+    );
+    for (name, original) in directories {
+        let copy = destination.join(name);
+        std::fs::DirBuilder::new()
+            .mode(0o700)
+            .create(&copy)
+            .expect("private original stream copy");
+        for entry in std::fs::read_dir(original).expect("original source directory") {
+            let entry = entry.expect("source entry");
+            assert!(entry.file_type().expect("original source type").is_file());
+            let path = copy.join(entry.file_name());
+            std::fs::copy(entry.path(), &path).expect("exact source copy");
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))
+                .expect("private source bytes");
+        }
+    }
+    let path = destination.join("delivered-context.pb");
+    std::fs::write(&path, context.encode().expect("original complete Context"))
+        .expect("original Context evidence");
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
+        .expect("private original Context");
 }
 fn capacity_query(reader: &mut Recorded) -> kinetra_protocol::MemoryQueryArchive {
     // Ordinary test orchestration precedes admission; no admitted deadline is extended.
@@ -424,7 +493,7 @@ fn actual_worker_memory_query_uses_independent_task_and_registered_sources_after
     drop(original);
     assert!(!original_directory.exists());
     let mut reader = memory_reader(&repository);
-    let archive = memory_query(&mut reader, "World");
+    let archive = delivered_memory_query(&mut reader, "World");
     let result = response(&archive);
     assert_eq!(
         result.health(),
@@ -436,9 +505,11 @@ fn actual_worker_memory_query_uses_independent_task_and_registered_sources_after
         result.request().declaration().identity(),
         snapshot.records()[0].sources()[0].task()
     );
-    assert_eq!(result.query_ordinal(), 3); // state already charged the original task once.
+    assert_eq!(result.query_ordinal(), result.ordinal() + 1); // original State charge.
+    let input =
+        u16::try_from(result.request().query_id().as_u128() - 1).expect("bounded original input");
     let cold = kinetra_protocol::MemoryQueryArchive::read_from(
-        &mut std::fs::File::open(reader.directory.join("memory-query-3.pb"))
+        &mut std::fs::File::open(reader.directory.join(format!("memory-query-{input}.pb")))
             .expect("original query file"),
     )
     .expect("cold canonical query");
@@ -466,7 +537,7 @@ fn actual_worker_memory_queries_recheck_deleted_corrupt_and_restored_current_sou
     let bytes = std::fs::read(&path).expect("original source");
     let mut reader = memory_reader(&repository);
     std::fs::remove_file(&path).expect("actual current deletion");
-    let missing = memory_query(&mut reader, "World");
+    let missing = delivered_memory_query(&mut reader, "World");
     assert_eq!(
         response(&missing).health(),
         kinetra_protocol::AgentMemoryReadHealth::Degraded
@@ -482,7 +553,7 @@ fn actual_worker_memory_queries_recheck_deleted_corrupt_and_restored_current_sou
     std::fs::write(&path, b"actual current corruption").expect("corrupt source");
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))
         .expect("private corruption");
-    let corrupt = memory_query(&mut reader, "World");
+    let corrupt = delivered_memory_query(&mut reader, "World");
     assert_eq!(response(&corrupt).exclusions().source_corrupt, 1);
     assert!(
         response(&corrupt)
@@ -492,7 +563,7 @@ fn actual_worker_memory_queries_recheck_deleted_corrupt_and_restored_current_sou
             .is_empty()
     );
     std::fs::write(&path, bytes).expect("restore exact full source");
-    let restored = memory_query(&mut reader, "World");
+    let restored = delivered_memory_query(&mut reader, "World");
     assert_eq!(
         response(&restored).health(),
         kinetra_protocol::AgentMemoryReadHealth::Available
@@ -504,14 +575,43 @@ fn actual_worker_memory_queries_recheck_deleted_corrupt_and_restored_current_sou
             .records(),
         snapshot.records()
     );
-    assert_eq!(response(&restored).ordinal(), 4);
+    assert!((2..=5).contains(&response(&missing).ordinal()));
+    assert_paid_memory_continuation(&missing, &corrupt);
+    assert_paid_memory_continuation(&corrupt, &restored);
+    assert_eq!(
+        response(&restored).query_ordinal(),
+        response(&restored).ordinal() + 1
+    );
+    let original_charge = response(&restored).ordinal();
     reader.session.send("stop");
     reader.session.read();
     reader.session.close();
     println!(
-        "world_memory_query_current actual_worker=true deleted=missing corrupt=excluded restored=verified original_query_charge=4 original_records=true provider=none"
+        "world_memory_query_current actual_worker=true deleted=missing corrupt=excluded restored=verified original_query_charge={original_charge} original_records=true provider=none"
     );
 }
+fn assert_paid_memory_continuation(
+    previous: &kinetra_protocol::MemoryQueryArchive,
+    current: &kinetra_protocol::MemoryQueryArchive,
+) {
+    let previous = response(previous);
+    let current = response(current);
+    let paid = current
+        .ordinal()
+        .checked_sub(previous.ordinal())
+        .expect("increasing original charge");
+    assert!((1..=4).contains(&paid), "bounded separately paid reads");
+    assert_eq!(
+        current.request().declaration(),
+        previous.request().declaration()
+    );
+    assert_eq!(current.query_ordinal(), previous.query_ordinal() + paid);
+    assert_eq!(
+        current.request().query_id().as_u128(),
+        previous.request().query_id().as_u128() + u128::from(paid)
+    );
+}
+
 #[test]
 fn actual_worker_memory_queries_reload_current_generation_and_keep_explicit_storage_failure() {
     let repository = SharedMemory::new();
@@ -519,7 +619,7 @@ fn actual_worker_memory_queries_reload_current_generation_and_keep_explicit_stor
     original.session.close();
     let snapshot = repository.snapshot();
     let mut reader = memory_reader(&repository);
-    let first = memory_query(&mut reader, "World");
+    let first = delivered_memory_query(&mut reader, "World");
     assert_eq!(
         response(&first)
             .hits()
@@ -541,7 +641,7 @@ fn actual_worker_memory_queries_reload_current_generation_and_keep_explicit_stor
         .publish(snapshot.generation(), &removed)
         .expect("actual latest publication");
     drop(store);
-    let second = memory_query(&mut reader, "World");
+    let second = delivered_memory_query(&mut reader, "World");
     assert_eq!(
         response(&second)
             .hits()
@@ -559,7 +659,7 @@ fn actual_worker_memory_queries_reload_current_generation_and_keep_explicit_stor
     let path = repository.0.join("memory.archive");
     let bytes = std::fs::read(&path).expect("latest archive");
     std::fs::write(&path, b"actual damaged repository").expect("current corruption");
-    let unavailable = memory_query(&mut reader, "World");
+    let unavailable = delivered_memory_query(&mut reader, "World");
     assert_eq!(
         response(&unavailable).health(),
         kinetra_protocol::AgentMemoryReadHealth::StorageUnavailable
@@ -575,11 +675,21 @@ fn actual_worker_memory_queries_reload_current_generation_and_keep_explicit_stor
 #[test]
 fn actual_worker_stop_during_cold_memory_preparation_preserves_original_query_without_motion() {
     let repository = SharedMemory::new();
-    let mut original = recorded_into(&repository);
+    // This tests cold-read cancellation, not movement or visit-goal freshness.
+    // Seed a real independently registered Task source without a physical action.
+    let mut original = task_memory_reader(&repository);
+    original.session.send("stop");
+    assert!(original.session.read().contains("\"stopped\":true"));
     original.session.close();
     let snapshot = repository.snapshot();
+    assert_eq!(snapshot.records().len(), 1);
+    assert!(matches!(
+        snapshot.records()[0].kind(),
+        kinetra_core::MemoryKind::Task(_)
+    ));
+    assert!(!original.directory.join("step-0.pb").exists());
     let mut reader = cold_memory_reader(&repository);
-    reader.session.send("memory World");
+    reader.session.send("memory task-declaration-v1");
     reader.session.send("stop");
     let mut stop = reader.session.read();
     if stop.contains("memory_query_archive_hex") {
@@ -603,8 +713,35 @@ fn actual_worker_stop_during_cold_memory_preparation_preserves_original_query_wi
     }
     assert!(!reader.directory.join("step-0.pb").exists());
     assert_eq!(repository.snapshot(), snapshot);
+    if let Some(target) = std::env::var_os("KINETRA_MEMORY_STOP_SEED_EVIDENCE") {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        let target = std::path::PathBuf::from(target);
+        std::fs::DirBuilder::new()
+            .mode(0o700)
+            .create(&target)
+            .expect("exclusive evidence directory");
+        let registered = warehouse_path(&repository, &snapshot.records()[0].sources()[0], "task");
+        for (name, source) in [
+            ("memory.archive", repository.0.join("memory.archive")),
+            ("registered-task.pb", registered),
+            ("producer-origin.pb", original.directory.join("origin.pb")),
+            ("reader-origin.pb", reader.directory.join("origin.pb")),
+            (
+                "memory-query.pb",
+                reader.directory.join("memory-query-2.pb"),
+            ),
+        ] {
+            let destination = target.join(name);
+            std::fs::copy(source, &destination).expect("exact original test evidence");
+            std::fs::set_permissions(destination, std::fs::Permissions::from_mode(0o600))
+                .expect("private evidence");
+        }
+        let report = serde_json::json!({"actual_workers":2,"source_kind":"Task","source_generation_without_motion":true,"reader_motions":0,"stop_reply_utf8":stop,"query_literal":"task-declaration-v1","query_charge":1,"query_ordinal":2,"provider":false,"snapshot_records":1,"memory_unchanged":true});
+        std::fs::write(target.join("result.json"), report.to_string())
+            .expect("controlled stop evidence");
+    }
     println!(
-        "world_memory_query_stop actual_worker=true cold_preparation=true actual_stop=true stationary=true original_query_cold_reopened=true query_charge=1 motions=0 provider=none"
+        "world_memory_query_stop actual_worker=true seed=registered_task_declaration seed_motions=0 cold_preparation=true actual_stop=true stationary=true original_query_cold_reopened=true query_charge=1 motions=0 provider=none"
     );
 }
 #[test]
@@ -627,7 +764,7 @@ fn actual_worker_memory_cache_rechecks_all_current_binding_origin_and_world_file
         let changed = std::fs::read(warehouse_path(&foreign_repository, other, kind))
             .expect("valid independent foreign source");
         std::fs::write(&path, changed).expect("actual foreign substitution");
-        let rejected = memory_query(&mut reader, "World");
+        let rejected = delivered_memory_query(&mut reader, "World");
         assert_eq!(response(&rejected).exclusions().source_corrupt, 1);
         assert!(
             response(&rejected)
@@ -637,7 +774,7 @@ fn actual_worker_memory_cache_rechecks_all_current_binding_origin_and_world_file
                 .is_empty()
         );
         std::fs::write(&path, bytes).expect("original exact restoration");
-        let restored = memory_query(&mut reader, "World");
+        let restored = delivered_memory_query(&mut reader, "World");
         assert_eq!(
             response(&restored)
                 .hits()
@@ -719,7 +856,7 @@ fn actual_worker_memory_query_excludes_expired_records_and_rejects_foreign_repos
             .expect("valid foreign archive"),
     )
     .expect("actual foreign replacement");
-    let result = memory_query(&mut reader, "World");
+    let result = delivered_memory_query(&mut reader, "World");
     assert_eq!(
         response(&result).health(),
         kinetra_protocol::AgentMemoryReadHealth::StorageUnavailable

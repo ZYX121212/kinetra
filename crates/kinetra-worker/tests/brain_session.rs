@@ -862,6 +862,45 @@ fn original_command_producer_end_distinguishes_eof_refusal_and_input_limit() {
     assert!(!r.directory.join("step-0.pb").exists());
 }
 #[test]
+fn stopped_worker_does_not_wait_for_open_stdin_or_claim_its_producer_ended() {
+    let mut r = Recorded::new();
+    r.session.send("stop");
+    let response: serde_json::Value =
+        serde_json::from_str(&r.session.read()).expect("stop receipt");
+    assert_eq!(response["stopped"], true);
+    assert_eq!(response["stationary"], true);
+    assert_eq!(response["task_completed"], false);
+    let until = std::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        let mut child = r.session.child.lock().expect("child");
+        assert!(
+            child.stdin.is_some(),
+            "input producer deliberately remains open"
+        );
+        if let Some(status) = child.try_wait().expect("actual process status") {
+            assert!(status.success());
+            break;
+        }
+        drop(child);
+        assert!(
+            std::time::Instant::now() < until,
+            "stop never waits for EOF"
+        );
+        thread::sleep(Duration::from_millis(1));
+    }
+    let close = command_close(&r);
+    assert!(
+        close.ingress_end().is_none(),
+        "never invent EOF from accepted stop"
+    );
+    assert!(matches!(
+        close.require_closed_history(&command_records(&r)),
+        Err(kinetra_protocol::TaskCommandCloseError::Incomplete)
+    ));
+    assert!(!r.directory.join("step-0.pb").exists());
+}
+
+#[test]
 fn command_close_collision_retains_original_and_never_claims_final_success() {
     let mut r = Recorded::new();
     let path = r.directory.join("command-close.pb");

@@ -55,7 +55,13 @@ fn read_frame(
 ) -> Option<RelayFrame> {
     let mut bytes = [0; HEADER_LEN];
     // EOF and timeout both close this finite test relay; neither fabricates a receipt.
-    stream.read_exact(&mut bytes).ok()?;
+    if let Err(error) = stream.read_exact(&mut bytes) {
+        eprintln!(
+            "relay_header_read_ended expected_sequence={} error={error:?}",
+            sequence.get()
+        );
+        return None;
+    }
     let header = Header::decode(&bytes, FrameContext::new(runtime, generation, *sequence))
         .expect("original scoped contiguous header before injection");
     let mut body = vec![0; header.body_len()];
@@ -70,8 +76,17 @@ fn read_frame(
     })
 }
 fn forward(target: &mut UnixStream, frame: &RelayFrame) -> std::io::Result<()> {
-    target.write_all(&frame.bytes)?;
-    target.write_all(&frame.body)
+    let result = target
+        .write_all(&frame.bytes)
+        .and_then(|()| target.write_all(&frame.body));
+    if let Err(error) = &result {
+        eprintln!(
+            "relay_frame_write_failed kind={:?} sequence={} error={error:?}",
+            frame.header.kind(),
+            frame.header.sequence().get()
+        );
+    }
+    result
 }
 fn mutate(
     frame: &mut RelayFrame,
@@ -277,7 +292,7 @@ fn relayed_session(
     std::fs::create_dir(directory).expect("unique relay control directory");
     let executable = directory.join("relay.sh");
     let test_binary = std::env::current_exe().expect("actual test binary");
-    std::fs::write(&executable, format!("#!/bin/sh\nexport KINETRA_TEST_RELAY_ROOT={}\nexport KINETRA_TEST_RELAY_CASE={}\nexport KINETRA_TEST_RELAY_PARENT=\"$7\"\nexport KINETRA_TEST_RELAY_GENERATION=\"$8\"\nexec {} --exact {} --nocapture\n", quote(directory.to_str().expect("path")), case, quote(test_binary.to_str().expect("path")), quote(FIXTURE))).expect("private test relay wrapper");
+    std::fs::write(&executable, format!("#!/bin/sh\nexport KINETRA_TEST_RELAY_ROOT={}\nexport KINETRA_TEST_RELAY_CASE={}\nexport KINETRA_TEST_RELAY_PARENT=\"$7\"\nexport KINETRA_TEST_RELAY_GENERATION=\"$8\"\nexec {} --exact {} --nocapture >{} 2>{}\n", quote(directory.to_str().expect("path")), case, quote(test_binary.to_str().expect("path")), quote(FIXTURE), quote(directory.join("relay.stdout").to_str().expect("owned stdout")), quote(directory.join("relay.stderr").to_str().expect("owned stderr")))).expect("private test relay wrapper");
     std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700))
         .expect("owned executable wrapper");
     let paths: Vec<_> = visual_file_arguments(native, root, "validation_00.rgb")
@@ -345,7 +360,10 @@ fn relayed_session(
             .args(&paths)
             .args(&values)
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .stderr(Stdio::from(
+                File::create_new(directory.join("actuator.stderr"))
+                    .expect("exclusive actual Worker diagnostics"),
+            ))
             .spawn()
             .expect("root-owned actual actuator Worker"),
     );
@@ -372,12 +390,24 @@ fn native_visual_public_supervisor_rejects_delivered_receipt_faults() {
         let directory = native.path.join("relay");
         let (session, mut child) = relayed_session(&native, &root, &directory, case);
         let generation = session.generation_id();
-        let request = supervised_public_request(
-            &session,
-            native.profile.visual.entity,
-            Duration::from_secs(4),
-        );
+        let request = source_bounded_fault_request(&session, native.profile.visual.entity);
         let result = session.invoke_agent_world(&request);
+        eprintln!(
+            "visual_fault_result fault={fault:?} result={:?} fixture={}",
+            result
+                .as_ref()
+                .map(|_| ())
+                .map_err(|error| format!("{error:?}")),
+            native.path.display()
+        );
+        let injected = std::fs::read_to_string(directory.join("fault.trace"))
+            .unwrap_or_else(|error| panic!("{fault:?}: actual fault injection was not reached: {error}; result={:?}; fixture={}",
+                result.as_ref().map(|_| ()).map_err(|error| format!("{error:?}")), native.path.display()));
+        assert!(
+            injected.contains(&format!("fault={fault:?} "))
+                && injected.contains("original_outcome=Succeeded"),
+            "original successful receipt required before fault classification"
+        );
         if fault == Fault::Transparent {
             let result = result.expect("transparent actual transport control");
             assert_eq!(result.receipt.outcome(), SkillRunOutcome::Succeeded);
@@ -487,4 +517,35 @@ fn native_visual_public_supervisor_rejects_delivered_receipt_faults() {
     eprintln!(
         "native_visual_public_supervisor_wire_faults=true actual_worker=true actual_parent_monitor=true test_relay=true actuator_worker_owned_by_test_root=true transparent_control=true receipt_field_substitutions=7 foreign_correlation=true historical_generation=true replayed_sequence=true invalid_outcome=true truncated_receipt=true lost_receipt=true faults_after_exact_final_ack=true original_completed_archive_unchanged=true independent_sdk_reopen=true no_joint_success=true worker_and_relay_reaped=true"
     );
+}
+
+/// Fault injection needs a valid original request, not a renewed source lifetime.
+fn source_bounded_fault_request(
+    session: &kinetra_platform::process::WorkerSession,
+    entity: kinetra_core::WorldEntityId,
+) -> AgentInvocationRequest {
+    let discovery = session
+        .visual_agent_discovery()
+        .expect("original discovery");
+    let response = kinetra_agent::decode_agent_state_response(discovery.world_response().clone())
+        .expect("original scoped World response");
+    let AgentState::WorldScene(scene) = response.state() else {
+        panic!("original World scene");
+    };
+    let until = scene.entity(entity).expect("original entity").valid_until();
+    let remaining = until
+        .checked_duration_since(response.at())
+        .expect("comparable original source window");
+    let duration = remaining.min(Duration::from_secs(4));
+    assert!(!duration.is_zero(), "original source must still be live");
+    let request = supervised_public_request(session, entity, duration);
+    assert!(request.deadline().as_nanos() <= until.as_nanos());
+    eprintln!(
+        "visual_fault_original_window request_at={} source_until={} duration={} deadline={} source_renewed=false",
+        response.at().as_nanos(),
+        until.as_nanos(),
+        duration.as_nanos(),
+        request.deadline().as_nanos()
+    );
+    request
 }

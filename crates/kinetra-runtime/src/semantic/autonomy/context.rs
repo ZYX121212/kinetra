@@ -325,7 +325,8 @@ fn progress(
                     proposal.intent().selection().record().entity_id(),
                 ));
             }
-            TaskTransition::GoalAccepted { execution, .. } => {
+            TaskTransition::GoalAccepted { execution, .. }
+            | TaskTransition::GoalObserved { execution, .. } => {
                 let (id, entity) = activated.ok_or(TaskContextAssemblyError::Binding)?;
                 if id != *execution {
                     return Err(TaskContextAssemblyError::Binding);

@@ -38,7 +38,7 @@ impl EvidenceCapture {
                 self.origin.declaration().identity(),
                 MemorySourceKind::Task,
                 digest,
-                StateVersion::new(kinetra_protocol::TASK_ORIGIN_ARCHIVE_VERSION.into()),
+                StateVersion::new(self.origin.version().into()),
                 self.origin.declaration().identity().declared_at(),
             ),
         )?;
@@ -317,7 +317,9 @@ mod correction;
 pub(crate) use correction::remove as remove_memory;
 pub(crate) use correction::run as correct_world_memory;
 
-pub(in crate::autonomous_sim) use lookup::PreparedTaskProgress;
+pub(in crate::autonomous_sim) use lookup::{
+    MemoryEvidenceAccess, MemoryEvidenceReader, PreparedTaskProgress,
+};
 
 #[path = "knowledge_publication.rs"]
 mod knowledge;

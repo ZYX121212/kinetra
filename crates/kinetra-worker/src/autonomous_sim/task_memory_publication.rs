@@ -209,7 +209,19 @@ impl EvidenceCapture {
         }
         let archive = setup::build(
             "complete original progress components",
-            ProgressArchive::new(prefix, children),
+            match self.origin.goal_evidence_policy() {
+                kinetra_protocol::TaskGoalEvidencePolicy::OriginalOutcome => {
+                    ProgressArchive::new(prefix, children)
+                }
+                kinetra_protocol::TaskGoalEvidencePolicy::IndependentObservation => {
+                    let sources = super::super::super::goal_sources::read(
+                        &self.origin,
+                        &prefix,
+                        &self.directory,
+                    )?;
+                    ProgressArchive::new_with_goal_observations(prefix, children, sources)
+                }
+            },
         )?;
         let bytes = setup::build("complete original progress bytes", archive.encode())?;
         let digest = setup::build(
@@ -230,7 +242,7 @@ impl EvidenceCapture {
                 self.origin.declaration().identity(),
                 MemorySourceKind::Task,
                 digest,
-                StateVersion::new(kinetra_protocol::TASK_PROGRESS_ARCHIVE_VERSION.into()),
+                StateVersion::new(archive.version().into()),
                 at,
             ),
         )?;

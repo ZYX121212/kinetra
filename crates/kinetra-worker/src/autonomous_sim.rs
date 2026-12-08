@@ -25,6 +25,7 @@ mod dance_trial;
 mod dance_trial_fixture;
 pub(crate) use dance_trial::check as check_dance_trial;
 mod evidence;
+mod goal_sources;
 pub(crate) use evidence::collect_knowledge_sources;
 pub(crate) use evidence::correct_world_memory;
 pub(crate) use evidence::expire_memory;
@@ -76,6 +77,8 @@ struct AutonomousSim {
     profile: WorldMotionProfile,
     capabilities: CapabilityRegistry,
     descriptor: kinetra_core::SkillDescriptor,
+    goal_evidence: kinetra_protocol::TaskGoalEvidencePolicy,
+    goal_observations: Box<[Option<kinetra_core::TaskGoalObservation>]>,
 }
 impl AutonomousSim {
     fn id(&self, offset: u128) -> u128 {
@@ -100,6 +103,49 @@ impl AutonomousSim {
             STATE_TTL,
         )
         .map_err(OwnerError::Snapshot)
+    }
+    fn sample_goal(
+        &mut self,
+        slot: usize,
+        outcome: &WorldChildOutcome,
+        at: Timestamp,
+    ) -> Result<kinetra_core::TaskGoalObservation, OwnerError> {
+        // One bounded native postcondition sample per settled motion. No model,
+        // network, file IO, new command, or query allowance enters this path.
+        if self.goal_observations.get(slot).is_none_or(Option::is_some) {
+            return Err(OwnerError::Scope);
+        }
+        let identity = self.task.declaration().identity();
+        setup::build(
+            "original measurement lifetime",
+            identity.require_live_at(at),
+        )?;
+        let observation = self.feedback(at)?;
+        self.state_version = self.state_version.checked_add(1).ok_or(OwnerError::Scope)?;
+        let remaining = setup::build(
+            "original goal sample window",
+            identity.deadline().checked_duration_since(at),
+        )?;
+        let snapshot = setup::build(
+            "new goal measurement snapshot",
+            StateSnapshot::with_ttl(
+                observation,
+                StateVersion::new(self.state_version),
+                self.goal.home_anchor().source(),
+                observation.observed_at(),
+                STATE_TTL.min(remaining),
+            ),
+        )?;
+        setup::build(
+            "new goal measurement",
+            kinetra_core::TaskGoalObservation::new(
+                kinetra_core::EventId::from_u128(self.step_id(slot, 9500)),
+                identity,
+                outcome.settlement().execution_id(),
+                outcome.settlement().intent_id(),
+                snapshot,
+            ),
+        )
     }
     fn phase(&self) -> TaskPlanPhase {
         self.task.phase()
@@ -220,8 +266,45 @@ impl AutonomousSim {
         // Clear the active slot only after original physical/task settlement.
         self.active = None;
         if outcome.settlement().kind() == kinetra_runtime::ChildSettlementKind::VerifiedSuccess {
-            let at = now();
-            if let Err(source) = self.goal.apply(&mut self.task, &outcome, at) {
+            let result = if self.goal_evidence
+                == kinetra_protocol::TaskGoalEvidencePolicy::IndependentObservation
+            {
+                let sampled_at = now();
+                let measurement = self.sample_goal(active.slot, &outcome, sampled_at);
+                match measurement {
+                    Ok(measurement) => {
+                        self.goal_observations[active.slot] = Some(measurement);
+                        let at = now();
+                        let measurement = self.goal_observations[active.slot]
+                            .as_ref()
+                            .ok_or(OwnerError::Scope)?;
+                        (
+                            self.goal
+                                .apply_observation(&mut self.task, &outcome, measurement, at),
+                            at,
+                        )
+                    }
+                    Err(source) => {
+                        let at = now();
+                        let closing = self
+                            .task
+                            .stop(kinetra_core::CancellationReason::Shutdown, at)
+                            .err()
+                            .map(Box::new);
+                        return Err(OwnerError::GoalObservation {
+                            source: Box::new(source),
+                            outcome: Box::new(outcome),
+                            evaluated_at: at,
+                            closing,
+                        });
+                    }
+                }
+            } else {
+                let at = now();
+                (self.goal.apply(&mut self.task, &outcome, at), at)
+            };
+            let (result, at) = result;
+            if let Err(source) = result {
                 let closing = self
                     .task
                     .stop(kinetra_core::CancellationReason::Shutdown, at)
@@ -230,6 +313,9 @@ impl AutonomousSim {
                 return Err(OwnerError::Goal {
                     source: Box::new(source),
                     closing,
+                    outcome: Box::new(outcome),
+                    evaluated_at: at,
+                    reporting: None,
                 });
             }
         }
@@ -248,9 +334,18 @@ pub(crate) enum OwnerError {
         stage: &'static str,
         source: Box<dyn Error + Send + Sync>,
     },
+    GoalObservation {
+        source: Box<OwnerError>,
+        outcome: Box<WorldChildOutcome>,
+        evaluated_at: Timestamp,
+        closing: Option<Box<kinetra_runtime::TaskPlanError>>,
+    },
     Goal {
         source: Box<kinetra_runtime::VisitGoalError>,
         closing: Option<Box<kinetra_runtime::TaskPlanError>>,
+        outcome: Box<WorldChildOutcome>,
+        evaluated_at: Timestamp,
+        reporting: Option<Box<OwnerError>>,
     },
     Device(SimMobileBaseError),
     Runtime(MotionExecutionError),
@@ -264,9 +359,25 @@ impl fmt::Display for OwnerError {
             Self::Setup { stage, source } => {
                 write!(f, "persistent simulation {stage} failed: {source}")
             }
-            Self::Goal { source, closing } => write!(
+            Self::GoalObservation {
+                source,
+                outcome,
+                evaluated_at,
+                closing,
+            } => write!(
                 f,
-                "persistent simulation goal failed: {source}; closing={closing:?}"
+                "persistent simulation goal observation failed: {source}; physical_child={:?}; evaluated_at={evaluated_at:?}; closing={closing:?}",
+                outcome.settlement().execution_id()
+            ),
+            Self::Goal {
+                source,
+                closing,
+                evaluated_at,
+                reporting,
+                ..
+            } => write!(
+                f,
+                "persistent simulation goal failed: {source}; closing={closing:?}; evaluated_at={evaluated_at:?}; reporting={reporting:?}"
             ),
             _ => write!(f, "persistent simulation failed: {self:?}"),
         }
@@ -277,6 +388,7 @@ impl Error for OwnerError {
         match self {
             Self::Setup { source, .. } => Some(source.as_ref()),
             Self::Goal { source, .. } => Some(source.as_ref()),
+            Self::GoalObservation { source, .. } => Some(source.as_ref()),
             Self::Device(e) => Some(e),
             Self::Runtime(e) => Some(e),
             Self::Snapshot(e) => Some(e),
@@ -294,3 +406,6 @@ mod replay_tests;
 mod transition_codec_tests;
 
 pub(crate) use evidence::publish_stopped_memory;
+
+#[cfg(test)]
+mod goal_observation_tests;
